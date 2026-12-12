@@ -1,5 +1,24 @@
 # Änderungen
 
+## v1.0.0-rc.62 – 2026-12-12
+
+- **2D-Adaptiv, Flächen mit offenen Kanten:** Bei einer gewählten Fläche (Auswahlarten „Flächenkonturen“ und „Taschen“) gelten Kanten, neben denen keine Wand steht, als offen. Der Fräser fährt über diese Kanten hinaus und kommt von dort herein, statt in der Fläche einzutauchen; Wände und alles, was vom Teil höher steht, behalten ihren Abstand. Eine Tasche, die zu einer Seite offen ist, wird damit bis an die offene Kante sauber geräumt, eine frei liegende Fläche ganz überfahren.
+- **2D-Tasche, Flächen mit offenen Kanten:** Die 2D-Tasche nimmt dieselbe Auswahl: Ihre Bahnen laufen über die offenen Kanten der gewählten Fläche hinaus, die Wände bleiben stehen. Ein Steuerungszyklus wird für solche Flächen nicht ausgegeben, nur die Bahn.
+- **Adaptives 3D-Schruppen:** Eine neu angelegte Operation geht vom Material aus, das die Operationen davor übrig gelassen haben („Rohteil definieren nach: Vorherige Operationen“); ohne Operation davor ist das das Rohteil des Setups. Bestehende Operationen bleiben, wie sie sind.
+- **3D-Schlichtstrategien, Richtung:** Bei HSC-Kontur, Spirale, Radial, Morph-Spirale, Projizieren, Hohlkehle, Flach und den Leitkurven-Strategien gibt es die Einstellung „Richtung“: „Beide Richtungen“ (die Bahnen wechseln sich ab, wie bisher) oder „Eine Richtung“ (alle Bahnen laufen gleich herum, dazwischen hebt der Fräser ab).
+- **Flach:** Eine neu angelegte Operation fährt Bahnen, die dem Umriss folgen („Versatz“), statt paralleler Bahnen. Neu sind „Tiefenschnitte“: Die flachen Bereiche werden in mehreren Schnitten abgetragen, die oberen zuerst (größte Tiefenzustellung und Anzahl einstellbar).
+- **Bohrfräsen:** „Rampenwinkel verwenden“ – die Schraubenlinie läuft unter einem Winkel abwärts (Vorgabe 2°), die Steigung ergibt sich aus dem Kreis. Bei einer neu angelegten Operation ist das eingeschaltet; bestehende behalten ihre Steigung je Umdrehung.
+- **Projektion und Nut:** „Durchgänge wiederholen“ bzw. „Schlichtdurchgang wiederholen“ fährt die letzte Tiefe noch einmal ohne Zustellung.
+- **Projektion:** „Axialer Versatz“ hebt oder senkt die ganze Bahn gegenüber der Kurve.
+- **Nut:** „Tangentiale Verlängerung“ lässt Nuten entlang einer Linie an beiden Enden um ein Maß weiterlaufen.
+- **Simulation:** Das Rohteil wird mit doppelt so feinem Raster und scharf schattiert gezeigt – Wände, Stufen und stehen gebliebene Reste sind klar zu erkennen. Der Vergleich mit dem Fertigteil (grün = auf Maß, blau = Rest, rot = zu tief) ist beim Öffnen eingeschaltet; wer ihn abschaltet, behält das.
+- **Planfräsen:** Mit Gleichlauf oder Gegenlauf gibt es „Reihenfolge für kürzere Verbindungen“: Die Bahnen wechseln zwischen den beiden Seiten und laufen zur Mitte hin, der Rückweg im Eilgang wird kürzer.
+- **Erklärungen mit Bildern an den Einstellungen:** Wer in einer Operation mit der Maus auf dem Namen einer Einstellung stehen bleibt (gepunktet unterstrichen), bekommt eine Erklärung mit zwei Bildern nebeneinander – ohne und mit der Einstellung. In der Fertigung für 24 Einstellungen (darunter Aufmaß, Bahnabstand, Bahnwinkel, Tiefenschnitte, Haltestege, Eckenfreistich), im Setup (Rohteilversatz, Sicherheits- und Rückzugshöhe) und in der Konstruktion für über 40 Einstellungen von Extrusion, Rotation, Verrundung, Fase, Schale, Bohrung, Muster, Spiegeln, Formschräge, Gewinde, Feder, Rohr, Torus, Prägen, Rippe, Blech, Aufdicken, Versatzfläche, Versatzebene, Kombinieren, Verschieben, Skalieren, Erhebung und Neu vernetzen.
+- **Flach, „Offene Taschen optimieren“:** Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite bekommen Bahnen, die der Wand folgen und über die offenen Kanten hinauslaufen; der Fräser kommt von außen herein. Bei einer neu angelegten Operation eingeschaltet.
+- **Leitkurven-Blend:** „Einfahrdurchgänge“ und „Ausfahrdurchgänge“ – zusätzliche Bahnen vor der ersten und nach der zweiten Leitkurve, auf Wunsch mit einer ersten Höhe, von der aus sie sich schrittweise dem Modell nähern.
+- **Horizontal:** „Minimaler Schneidradius“ – die Bahnen biegen in Innenecken nicht enger als dieser Radius ab.
+- **Hohlkehle:** Mit zusätzlichen Bahnen je Seite lässt sich die Reihenfolge wählen: von außen nach innen (wie bisher) oder von innen nach außen.
+
 ## v1.0.0-rc.61 – 2026-12-09
 
 - **Ablage nach Kunde, Projekt und Teilenummer:** Jedes Design kann einen Kunden, ein Projekt und eine Teilenummer tragen. Eingetragen wird das im Browser unter dem Dateinamen (Eintrag „Ablage“, auch per Rechtsklick) oder im Datenpanel; dort lässt sich auch der Speicherort wählen (im Programm oder ein Ordner). Bereits verwendete Kunden und Projekte werden zur Auswahl angeboten.

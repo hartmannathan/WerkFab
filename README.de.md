@@ -239,6 +239,8 @@ WerkFab erzeugt Programme, die echte Maschinen bewegen. Ein falsches Programm ka
 
 WerkFab steht unter der **GNU General Public License v3.0 oder später**, siehe [LICENSE](LICENSE).
 
+**Forks sind willkommen.** Sie dürfen dieses Repository forken, das Programm ändern und Ihre Fassung für sich nutzen – zu Hause, in der eigenen Werkstatt oder im eigenen Betrieb – ohne zu fragen und ohne etwas zu veröffentlichen. Die Bedingungen der Lizenz greifen erst, wenn Sie Ihre Fassung an andere weitergeben: Dann muss sie unter der GPL bleiben, und wer sie bekommt, muss auch den Quelltext bekommen können.
+
 Mitgelieferte Bibliotheken stehen unter ihren eigenen Lizenzen, siehe [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); die Lizenztexte liegen in [`licenses/`](licenses).
 
 Namen von Steuerungen, Maschinen und anderer Software (Heidenhain, Fanuc, Sinumerik, Okuma, LinuxCNC, GRBL, Autodesk Fusion und andere) sind Marken ihrer Inhaber. Sie werden nur genannt, um zu sagen, wofür Ausgabe und Import von WerkFab gedacht sind; WerkFab steht mit keinem dieser Unternehmen in Verbindung.

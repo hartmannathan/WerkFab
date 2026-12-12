@@ -13,7 +13,7 @@ WerkFab is a parametric 3D CAD program with integrated CAM. Parts are designed w
 > [!CAUTION]
 > **Every NC program must be verified before it runs on a machine for the first time – in a dry run on the machine (single block, reduced rapid, in the air or with a safe Z offset) or in an external NC simulator.** The simulation inside WerkFab does not replace this check. WerkFab is free software and comes with no warranty of any kind; there is no liability for damage to machines, tools, workpieces or people. See [Safety](#safety-always-simulate-nc-programs-first).
 
-> **Status: Release Candidate 60 (v1.0.0-rc.61).** Feature complete for 1.0.
+> **Status: Release Candidate 62 (v1.0.0-rc.62).** Feature complete for 1.0.
 
 ![Designing a part on the timeline, then toolpaths and a simulation with stock removal](docs/media/demo.gif)
 
@@ -254,6 +254,8 @@ By default WerkFab computes with **OpenCascade** (through replicad / WebAssembly
 ## License
 
 WerkFab is licensed under the **GNU General Public License v3.0 or later**, see [LICENSE](LICENSE).
+
+**Forks are welcome.** You may fork this repository, change the program and use your version privately – at home or in your own workshop or company – without asking and without publishing anything. The conditions of the license apply only when you pass your version on to others: then it must stay under the GPL and its source code must be available to those who receive it.
 
 Bundled libraries come under their own licenses, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); the license texts are in [`licenses/`](licenses).
 

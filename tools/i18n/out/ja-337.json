@@ -1,0 +1,3 @@
+{
+ "Gewählte Flächen: Kanten ohne Wand daneben gelten als offen. Der Fräser fährt über sie hinaus und kommt von dort herein; Wände und alles, was vom Teil höher steht, bleiben stehen.": "選択した面: 隣に壁のないエッジは開いているものとして扱われます。カッターはそのエッジを越えて外に出て、そこから進入します。壁および部品のより高い部分はすべてそのまま残ります。"
+}

@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "تحسين الجيوب المفتوحة",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "المناطق التي لها جدار من جهة وحافة مفتوحة من الجهة الأخرى: تتبع التمريرات الجدار وتخرج متجاوزةً الحواف المفتوحة؛ والتمريرة التالية تدخل من هناك. المناطق المحاطة بالجدران من كل الجهات أو الخالية تمامًا من الجدران تحتفظ بحلقاتها.",
+ "Einfahrdurchgänge": "تمريرات الدخول",
+ "Ausfahrdurchgänge": "تمريرات الخروج",
+ "Erste Höhe": "الارتفاع الأول"
+}

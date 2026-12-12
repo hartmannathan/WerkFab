@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "Optimize open pockets",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "Areas with a wall on one side and an open edge on the other: the passes follow the wall and run out over the open edges; the next pass comes in from there. Areas with walls all round or with no wall at all keep their rings.",
+ "Einfahrdurchgänge": "Lead-in passes",
+ "Ausfahrdurchgänge": "Lead-out passes",
+ "Erste Höhe": "First height"
+}

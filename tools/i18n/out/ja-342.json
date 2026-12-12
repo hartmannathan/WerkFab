@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "オープンポケットを最適化",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "片側に壁があり、反対側が開いたエッジになっている領域: パスは壁に沿って進み、開いたエッジの外側まで抜けます。次のパスはそこから進入します。全周が壁に囲まれた領域や壁がまったくない領域は、リング状のパスのままです。",
+ "Einfahrdurchgänge": "進入パス",
+ "Ausfahrdurchgänge": "退出パス",
+ "Erste Höhe": "最初の高さ"
+}

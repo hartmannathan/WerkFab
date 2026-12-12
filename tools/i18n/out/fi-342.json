@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "Optimoi avoimet taskut",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "Pinnat, joilla on seinä yhdellä puolella ja avoin reuna toisella: radat seuraavat seinää ja jatkuvat avoimien reunojen yli; seuraava rata tulee sisään sieltä. Pinnat, joilla on seinät joka puolella tai ei seinää lainkaan, säilyttävät renkaansa.",
+ "Einfahrdurchgänge": "Sisäänajokierrokset",
+ "Ausfahrdurchgänge": "Ulosajokierrokset",
+ "Erste Höhe": "Ensimmäinen korkeus"
+}

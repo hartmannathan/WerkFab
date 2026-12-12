@@ -1529,6 +1529,11 @@ body.tb-moving, body.tb-moving * { cursor: grabbing !important; user-select: non
 .tipbox .tip-head + .tip-body { margin-top: 3px; }
 /* Bild der Operation im Hinweis (js/opart.js) */
 .tipbox.has-art { width: 262px; max-width: 262px; }
+.tipbox.has-art.wide { width: 440px; max-width: 440px; }
+.tipbox .pa-pair { display: flex; gap: 2px; }
+.tipbox .pa-pair figure { flex: 1; margin: 0; min-width: 0; }
+.tipbox .pa-pair figcaption { text-align: center; font-size: 11px; font-weight: 600; padding: 0 4px 5px; }
+label.has-tip, .csec span.has-tip { text-decoration: underline dotted color-mix(in srgb, var(--muted) 60%, transparent); text-underline-offset: 3px; cursor: help; }
 .tipbox .tip-art { margin: -1px -4px 7px; border-radius: 4px; background: var(--input); overflow: hidden; }
 .opart { display: block; width: 100%; height: auto; }
 .opart .oa-part { fill: color-mix(in srgb, var(--muted) 34%, var(--panel)); stroke: var(--muted); stroke-width: 1; stroke-linejoin: round; }
@@ -1539,6 +1544,7 @@ body.tb-moving, body.tb-moving * { cursor: grabbing !important; user-select: non
 .opart .oa-cut { fill: color-mix(in srgb, var(--accent) 22%, var(--panel)); stroke: var(--muted); stroke-width: 1; stroke-linejoin: round; }
 .opart .oa-hole { fill: var(--input); stroke: var(--muted); stroke-width: 1; }
 .opart .oa-path { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.opart .oa-fill { fill: color-mix(in srgb, var(--muted) 34%, var(--panel)); stroke: none; }
 .opart .oa-thick { stroke-width: 2.6; }
 .opart .oa-guide { fill: none; stroke: #e0872a; stroke-width: 2.4; stroke-linecap: round; }
 .opart .oa-band { fill: none; stroke: var(--accent); stroke-width: 5; opacity: .75; }

@@ -226,6 +226,7 @@ export function initTips(enabled = () => true, art = () => '') {
     const p = tipFor(el, text) || (pic ? { head: (el.textContent || '').trim(), key: '', body: [] } : null);
     if (!p) return;
     box.classList.toggle('has-art', !!pic);
+    box.classList.toggle('wide', pic.includes('pa-pair'));
     box.innerHTML = (pic ? `<div class="tip-art">${pic}</div>` : '') + (p.head ? `<div class="tip-head"><b>${esc(p.head)}</b>${p.key ? `<kbd>${esc(p.key)}</kbd>` : ''}</div>` : '')
       + p.body.map(s => `<div class="tip-body">${esc(s)}</div>`).join('');
     box.hidden = false;

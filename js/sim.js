@@ -53,9 +53,11 @@ export class StockSim {
   constructor(parent) {
     this.group = new THREE.Group();
     parent.add(this.group);
-    this.mat = new THREE.MeshStandardMaterial({ color: 0xc9a86a, roughness: 0.8, metalness: 0.05, side: THREE.DoubleSide });
+    // flat shading: every facet is lit by itself, so walls, steps and the cusps left between passes stay sharp
+    // instead of being blurred into their neighbours
+    this.mat = new THREE.MeshStandardMaterial({ color: 0xc9a86a, roughness: 0.8, metalness: 0.05, side: THREE.DoubleSide, flatShading: true });
     // comparison with the finished part ("Vergleich"): green = at size, blue = material left, red = cut too deep
-    this.cmpMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.0, side: THREE.DoubleSide });
+    this.cmpMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.0, side: THREE.DoubleSide, flatShading: true });
     this.part = null;
     this.cmpTol = 0.1;
     this.stock = null;
@@ -68,7 +70,9 @@ export class StockSim {
     this.mat.color.setHex(mc);
     this.mat.metalness = /alu|steel|stainless|cast|brass|copper|titanium/.test(stock.material || '') ? 0.35 : 0.05;
     const w = stock.maxX - stock.minX, d = stock.maxY - stock.minY;
-    const res = Math.max(0.15, Math.max(w, d) / 360);
+    // cell size: fine enough that what a pass leaves standing (cusps, corners) shows – about 700 cells along the
+    // longer side, never finer than 0.08 mm
+    const res = Math.max(0.08, Math.max(w, d) / 700);
     const nx = (this.nx = Math.max(2, Math.round(w / res) + 1));
     const ny = (this.ny = Math.max(2, Math.round(d / res) + 1));
     this.dx = w / (nx - 1);

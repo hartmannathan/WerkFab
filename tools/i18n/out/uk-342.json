@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "Оптимізувати відкриті кишені",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "Ділянки зі стінкою з одного боку та відкритою кромкою з іншого: проходи йдуть уздовж стінки й виходять за відкриті кромки; наступний прохід заходить звідти. Ділянки зі стінками по всьому контуру або зовсім без стінок зберігають свої кільця.",
+ "Einfahrdurchgänge": "Проходи підведення",
+ "Ausfahrdurchgänge": "Проходи відведення",
+ "Erste Höhe": "Перша висота"
+}

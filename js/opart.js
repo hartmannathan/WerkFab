@@ -145,3 +145,161 @@ export function opArt(key) {
   return body ? `<svg class="opart" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg">${body}</svg>` : '';
 }
 export const OP_ART_KEYS = [...Object.keys(ART), ...Object.keys(SURF)];
+
+// ---- settings of an operation: an explanation and two pictures side by side (without / with) ----
+const lines = (ys, x0 = 30, x1 = 190, cls = 'oa-path') => ys.map(y => raw(`M${x0} ${y}H${x1}`, cls)).join('');
+const rapid = d => raw(d, 'oa-rapid');
+const ROWS = [26, 42, 58, 74, 90, 106];
+const pocketP = () => plate() + rr(44, 28, 132, 74, 4, 'oa-cut');
+const blendP = (y0, before, after) => rr(24, y0 - 14, 172, 80, 4, 'oa-part') + lines([y0, y0 + 52], 40, 180, 'oa-guide') + lines([13, 26, 39].map(d => y0 + d), 40, 180)
+  + lines(range(before, i => y0 - 13 * (i + 1)), 40, 180) + lines(range(after, i => y0 + 52 + 13 * (i + 1)), 40, 180) + top(40, before ? y0 - 13 * before : y0, 5);
+const stepP = () => raw('M30 114V40H90V86H190V114Z', 'oa-part');
+const diag = (c, x0 = 30, y0 = 22, x1 = 190, y1 = 108) => { const a = [Math.max(x0, c - y1), 0], b = [Math.min(x1, c - y0), 0]; a[1] = c - a[0]; b[1] = c - b[0]; return a[0] < b[0] ? pl([a, b]) : ''; };
+const holeP = turns => block() + rr(88, 58, 44, 44, 0, 'oa-hole') + pl(range(turns * 16, (i, t) => [110 + 12 * Math.cos(TAU * turns * t), 62 + 36 * t])) + mill(122, 100, 16, 50);
+const onOff = ['Ausgeschaltet', 'Eingeschaltet'];
+// label of the setting (as written in the dialog) → [explanation, caption, picture, caption, picture]
+const PARAM = {
+  'Reihenfolge für kürzere Verbindungen': ['Die Reihen wechseln von beiden Seiten zur Mitte. Der Fräser schneidet weiter nur in einer Richtung, fährt aber im Eilgang nicht jedes Mal über das ganze Teil zurück.', onOff[0],
+    () => plate() + lines(ROWS) + ROWS.slice(1).map((y, i) => rapid(`M190 ${ROWS[i]}L30 ${y}`)).join('') + top(30, 26, 6), onOff[1],
+    () => plate() + lines(ROWS) + rapid('M190 26V106M30 106V42M190 42V90M30 90V58M190 58V74') + top(30, 26, 6)],
+  'Offene Taschen optimieren': ['Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus, der Fräser kommt von außen herein.', onOff[0],
+    () => plate() + rr(24, 16, 172, 34, 6, 'oa-side2') + [0, 11, 22].map(d => rr(32 + d, 57 + d, 156 - 2 * d, 50 - 2 * d, 3, 'oa-path')).join('') + top(54, 82, 5), onOff[1],
+    () => plate() + rr(24, 16, 172, 34, 6, 'oa-side2') + lines([58, 72, 86, 100, 114], 10, 210) + top(10, 114, 5)],
+  'Einfahrdurchgänge': ['Zusätzliche Bahnen vor der ersten Leitkurve. Der Fräser nähert sich dem Modell Bahn für Bahn, statt gleich mit voller Breite zu beginnen.', 'Keine Einfahrdurchgänge', () => blendP(42, 0, 0), 'Zwei Einfahrdurchgänge', () => blendP(42, 2, 0)],
+  'Ausfahrdurchgänge': ['Zusätzliche Bahnen nach der zweiten Leitkurve. Der Fräser läuft Bahn für Bahn aus dem Modell heraus.', 'Keine Ausfahrdurchgänge', () => blendP(26, 0, 0), 'Zwei Ausfahrdurchgänge', () => blendP(26, 0, 2)],
+  'Tiefenschnitte': ['Das Material wird in mehreren Schnitten übereinander abgetragen statt in einem. Jeder Schnitt geht höchstens um die Tiefenzustellung tiefer.', 'Ein Schnitt',
+    () => rr(36, 30, 148, 28, 0, 'oa-stock') + block() + lines([58], 30, 190) + mill(36, 58, 12, 34), 'Drei Schnitte', () => rr(36, 30, 148, 28, 0, 'oa-stock') + block() + lines([38, 48, 58], 30, 190) + mill(36, 38, 12, 20)],
+  'Tangentiale Verlängerung': ['Die Bahn wird an beiden Enden um dieses Maß geradeaus verlängert.', 'Ohne Verlängerung', () => plate() + rr(58, 54, 104, 22, 11, 'oa-cut') + raw('M69 65H151') + top(69, 65, 9),
+    'Mit Verlängerung', () => plate() + rr(34, 54, 152, 22, 11, 'oa-cut') + raw('M45 65H175') + top(45, 65, 9)],
+  'Minimaler Schneidradius': ['Innenecken der Bahn werden mit diesem Radius gerundet. Der Fräser muss in der Ecke nicht abbremsen und rattert weniger.', 'Scharfe Ecken',
+    () => pocketP() + [0, 11, 22].map(d => rr(52 + d, 36 + d, 116 - 2 * d, 58 - 2 * d, 0, 'oa-path')).join('') + top(52, 65, 5), 'Gerundete Ecken', () => pocketP() + [0, 11, 22].map(d => rr(52 + d, 36 + d, 116 - 2 * d, 58 - 2 * d, 12 - d / 3, 'oa-path')).join('') + top(52, 65, 5)],
+  'Schlichtdurchgang am Umriss': ['Nach den parallelen Bahnen fährt der Fräser einmal am Rand der Fläche entlang und nimmt die Zacken weg, die an den Wendepunkten stehen bleiben.', onOff[0],
+    () => pocketP() + pl(zig(54, 38, 166, 92, 6)) + top(54, 38, 5), onOff[1], () => pocketP() + pl(zig(54, 38, 166, 92, 6)) + rr(52, 36, 116, 58, 2, 'oa-path oa-thick') + top(52, 65, 5)],
+  'Bahnabstand': ['Abstand von Bahn zu Bahn. Ein kleiner Abstand gibt eine glattere Fläche, braucht aber länger.', 'Großer Abstand', () => plate() + pl(zig(34, 26, 186, 104, 5)) + top(34, 26, 6), 'Kleiner Abstand', () => plate() + pl(zig(34, 26, 186, 104, 12)) + top(34, 26, 6)],
+  'Bahnwinkel': ['Richtung der parallelen Bahnen, gemessen von der X-Achse.', '0°', () => plate() + lines(ROWS) + top(30, 26, 6), '45°', () => plate() + range(12, i => diag(72 + i * 20)).join('') + top(30, 62, 6)],
+  'Zusätzlich um 90° gedrehte Bahnen': ['Die Fläche wird ein zweites Mal quer zu den ersten Bahnen überfahren. Das nimmt die Rillen weg, die zwischen den Bahnen stehen bleiben.', onOff[0],
+    () => plate() + lines(ROWS) + top(30, 26, 6), onOff[1], () => plate() + lines(ROWS) + range(9, i => raw(`M${38 + i * 18} 22V108`)).join('') + top(38, 22, 6)],
+  'Rampenwinkel verwenden': ['Die Wendel taucht mit dem angegebenen Winkel ein statt mit einer festen Steigung je Umdrehung. So bleibt die Belastung des Fräsers bei jedem Durchmesser gleich.', 'Feste Steigung', () => holeP(2), 'Flacher Rampenwinkel', () => holeP(6)],
+  'Radiales Aufmaß': ['Material, das an den Wänden stehen bleibt – für einen späteren Schlichtgang.', 'Ohne Aufmaß', () => stepP() + mill(96, 86, 12, 50), 'Mit Aufmaß', () => stepP() + rr(90, 40, 7, 46, 0, 'oa-cut') + mill(103, 86, 12, 50)],
+  'Axiales Aufmaß': ['Material, das am Boden stehen bleibt – für einen späteren Schlichtgang.', 'Ohne Aufmaß', () => stepP() + mill(96, 86, 12, 50), 'Mit Aufmaß', () => stepP() + rr(90, 79, 100, 7, 0, 'oa-cut') + mill(96, 79, 12, 44)],
+  'Aufmaß': ['Material, das an Wand und Boden stehen bleibt – für einen späteren Schlichtgang.', 'Ohne Aufmaß', () => stepP() + mill(96, 86, 12, 50), 'Mit Aufmaß', () => stepP() + raw('M90 40H97V79H190V86H90Z', 'oa-cut') + mill(103, 79, 12, 44)],
+  'Haltestege': ['Schmale Stege bleiben stehen und halten das Teil im Rohteil, bis es ganz ausgefräst ist. Sie werden danach von Hand getrennt.', 'Ohne Haltestege', () => plate() + rr(15, 7, 190, 116, 14, 'oa-path') + top(15, 65, 8),
+    'Mit Haltestegen', () => plate() + rr(15, 7, 190, 116, 14, 'oa-path') + [[104, 2, 12, 14], [104, 114, 12, 14], [10, 59, 14, 12], [196, 59, 14, 12]].map(q => rr(...q, 0, 'oa-side2')).join('') + top(15, 40, 8)],
+  'Eckenfreistich (Dogbone)': ['In jeder Innenecke fährt der Fräser ein Stück in die Ecke hinein. So passt ein Gegenstück mit scharfen Ecken in die Tasche.', onOff[0],
+    () => plate() + rr(50, 32, 120, 66, 9, 'oa-cut') + rr(59, 41, 102, 48, 0, 'oa-path') + top(59, 65, 9), onOff[1],
+    () => plate() + rr(50, 32, 120, 66, 9, 'oa-cut') + [[53, 35], [167, 35], [53, 95], [167, 95]].map(([x, y]) => circ(x, y, 9, 'oa-cut')).join('') + raw('M59 41L53 35L59 41H161L167 35L161 41V89L167 95L161 89H59L53 95L59 89Z') + top(59, 65, 9)],
+  'Durchgänge wiederholen': ['Die letzte Tiefe wird ein zweites Mal gefahren. Das nimmt weg, was stehen blieb, weil der Fräser beim ersten Mal abgedrängt wurde.'],
+  'Schlichtdurchgang wiederholen': ['Der letzte Durchgang wird ein zweites Mal gefahren. Das nimmt weg, was stehen blieb, weil der Fräser beim ersten Mal abgedrängt wurde.'],
+};
+// ---- modelling: a body seen from above at an angle, and cuts through it ----
+const ip = (x, y, z) => [110 + (x - y) * 0.866, 90 + (x + y) * 0.5 - z];
+// a block from (x0, y0, z0); its top is smaller by "inset" all round (draft)
+const box3 = (x0, y0, z0, dx, dy, dz, inset = 0, topCls = 'oa-part') => {
+  const x1 = x0 + dx, y1 = y0 + dy, z1 = z0 + dz, a = x0 + inset, b = y0 + inset, c = x1 - inset, d = y1 - inset;
+  return pl([ip(x0, y1, z0), ip(x1, y1, z0), ip(c, d, z1), ip(a, d, z1)], 'oa-side', true) + pl([ip(x1, y0, z0), ip(x1, y1, z0), ip(c, d, z1), ip(c, b, z1)], 'oa-side2', true)
+    + pl([ip(a, b, z1), ip(c, b, z1), ip(c, d, z1), ip(a, d, z1)], topCls, true);
+};
+const quad3 = (x0, y0, dx, dy, z, cls) => pl([ip(x0, y0, z), ip(x0 + dx, y0, z), ip(x0 + dx, y0 + dy, z), ip(x0, y0 + dy, z)], cls, true);
+// the sketch plane, as a line round the visible sides of a block
+const waist = (x0, y0, dx, dy, z) => pl([ip(x0, y0 + dy, z), ip(x0 + dx, y0 + dy, z), ip(x0 + dx, y0, z)], 'oa-guide');
+const cyl3 = (half = false) => half
+  ? raw('M62 46V96A48 20 0 0 0 158 96V46Z', 'oa-side2') + raw('M62 46A48 20 0 0 1 158 46Z', 'oa-part')
+  : raw('M62 46V96A48 20 0 0 0 158 96V46Z', 'oa-side') + '<ellipse class="oa-part" cx="110" cy="46" rx="48" ry="20"/>';
+const corner2 = (r, round) => raw('M40 112V28H' + (180 - r) + (round ? 'A' + r + ' ' + r + ' 0 0 1 180 ' + (28 + r) : 'L180 ' + (28 + r)) + 'V112Z', 'oa-part')
+  + raw('M' + (180 - r) + ' 28' + (round ? 'A' + r + ' ' + r + ' 0 0 1 180 ' + (28 + r) : 'L180 ' + (28 + r)), 'oa-path oa-thick');
+const holes2 = pts => pts.map(([x, y]) => circ(x, y, 7, 'oa-hole')).join('');
+const blockS = () => rr(36, 30, 148, 84, 0, 'oa-part');
+const MODEL = {
+  'extrude|Abstand': ['Höhe, um die das Profil ausgetragen wird. Ein negativer Wert zieht in die Gegenrichtung.', 'Kleiner Abstand', () => box3(-30, -30, 0, 60, 60, 12) + waist(-30, -30, 60, 60, 0),
+    'Großer Abstand', () => box3(-30, -30, 0, 60, 60, 48) + waist(-30, -30, 60, 60, 0)],
+  'extrude|Ausdehnung': ['Eine Seite: von der Skizzenebene aus in eine Richtung. Symmetrisch: nach beiden Seiten gleich weit. Zwei Seiten: nach jeder Seite mit eigenem Abstand.', 'Eine Seite',
+    () => box3(-30, -30, 0, 60, 60, 44) + waist(-30, -30, 60, 60, 0), 'Symmetrisch', () => box3(-30, -30, -10, 60, 60, 44) + waist(-30, -30, 60, 60, 12)],
+  'extrude|Schrägungswinkel': ['Die Seitenwände neigen sich um diesen Winkel. Positiv: der Körper wird nach oben schmaler.', 'Ohne Schräge', () => box3(-30, -30, 0, 60, 60, 44), 'Mit Schräge', () => box3(-30, -30, 0, 60, 60, 44, 11)],
+  'extrude|Richtung': ['Dreht die Richtung um, in die das Profil ausgetragen wird.', 'Nach oben', () => box3(-30, -30, 0, 60, 60, 40) + waist(-30, -30, 60, 60, 0), 'Nach unten', () => box3(-30, -30, -30, 60, 60, 40, 0, 'oa-part') + quad3(-30, -30, 60, 60, 10, 'oa-guide')],
+  'extrude|Operation': ['Neuer Körper legt einen eigenen Körper an. Verbinden fügt Material an einen vorhandenen Körper an, Ausschneiden nimmt Material weg, Schnittmenge behält nur das Gemeinsame.', 'Material anfügen',
+    () => box3(-36, -36, -8, 72, 72, 14) + box3(-16, -16, 6, 32, 32, 30, 0, 'oa-cut'), 'Material wegnehmen', () => box3(-36, -36, -8, 72, 72, 30) + quad3(-16, -16, 32, 32, 22, 'oa-hole')],
+  'revolve|Winkel': ['Winkel, um den das Profil um die Achse gedreht wird. 360° ergibt einen vollen Drehkörper.', '360°', () => cyl3(), '180°', () => cyl3(true)],
+  'fillet|Radius': ['Radius, mit dem die gewählten Kanten abgerundet werden.', 'Kleiner Radius', () => corner2(12, true), 'Großer Radius', () => corner2(40, true)],
+  'fillet|Alle Kanten': ['Rundet alle Kanten des Körpers ab statt nur die gewählten.', 'Gewählte Kante', () => corner2(22, true), 'Alle Kanten', () => rr(40, 28, 140, 84, 22, 'oa-part') + rr(40, 28, 140, 84, 22, 'oa-path oa-thick')],
+  'chamfer|Abstand': ['Breite der Fase, gemessen von der Kante aus.', 'Kleiner Abstand', () => corner2(12, false), 'Großer Abstand', () => corner2(40, false)],
+  'shell|Wandstärke': ['Dicke der Wand, die beim Aushöhlen stehen bleibt.', 'Dünne Wand', () => raw('M40 28H47V105H173V28H180V112H40Z', 'oa-part'), 'Dicke Wand', () => raw('M40 28H58V94H162V28H180V112H40Z', 'oa-part')],
+  'hole|Typ': ['Einfache Bohrung, Bohrung mit zylindrischer Senkung für Schraubenköpfe oder mit Kegelsenkung für Senkschrauben.', 'Zylindersenkung', () => blockS() + raw('M92 30V54H102V114H118V54H128V30Z', 'oa-hole'),
+    'Kegelsenkung', () => blockS() + raw('M90 30L102 46V114H118V46L130 30Z', 'oa-hole')],
+  'hole|Durchgehend': ['Die Bohrung geht durch den ganzen Körper, die Tiefe wird nicht gebraucht.', 'Sackloch', () => blockS() + raw('M102 30V78L110 83L118 78V30Z', 'oa-hole'), 'Durchgehend', () => blockS() + raw('M102 30V114H118V30Z', 'oa-hole')],
+  'hole|Bohrerspitze 118°': ['Der Grund der Bohrung bekommt den Kegel, den die Spitze des Bohrers hinterlässt.', 'Flacher Grund', () => blockS() + raw('M102 30V82H118V30Z', 'oa-hole'), 'Mit Bohrerspitze', () => blockS() + raw('M102 30V78L110 83L118 78V30Z', 'oa-hole')],
+  'pattern|Art': ['Rechteckig: in Reihen und Spalten. Kreisförmig: rund um eine Achse. Entlang Pfad: an einer Skizzenlinie entlang.', 'Rechteckig', () => plate() + holes2(range(8, i => [56 + (i % 4) * 36, 46 + Math.floor(i / 4) * 38])),
+    'Kreisförmig', () => plate() + holes2(range(6, i => [110 + 34 * Math.cos(TAU * i / 6), 65 + 34 * Math.sin(TAU * i / 6)]))],
+  'pattern|Anzahl': ['Wie oft das Feature insgesamt vorkommt, das Original mitgezählt.', '3', () => plate() + holes2(range(3, i => [50 + i * 60, 65])), '5', () => plate() + holes2(range(5, i => [50 + i * 30, 65]))],
+  'pattern|Abstand': ['Abstand von einem Exemplar zum nächsten.', 'Kleiner Abstand', () => plate() + holes2(range(4, i => [50 + i * 20, 65])), 'Großer Abstand', () => plate() + holes2(range(4, i => [50 + i * 40, 65]))],
+  'mirror|Spiegelebene': ['Ebene, an der das Feature gespiegelt wird. Das Spiegelbild folgt jeder Änderung am Original.', 'Original', () => plate() + rr(40, 40, 36, 50, 4, 'oa-cut') + raw('M110 8V122', 'oa-axis'),
+    'Mit Spiegelbild', () => plate() + rr(40, 40, 36, 50, 4, 'oa-cut') + rr(144, 40, 36, 50, 4, 'oa-cut') + raw('M110 8V122', 'oa-axis')],
+  'draft|Winkel': ['Winkel, um den die gewählten Flächen geneigt werden – damit das Teil aus der Form kommt.', 'Ohne Formschräge', () => raw('M24 112V88H70V30H150V88H196V112Z', 'oa-part'), 'Mit Formschräge', () => raw('M24 112V88H62L78 30H142L158 88H196V112Z', 'oa-part')],
+  'thread|Modelliert': ['Das Gewinde wird als echte Geometrie in das Modell geschnitten. Ausgeschaltet bleibt es eine Angabe für Zeichnung und Fertigung – das rechnet schneller.', onOff[0], () => rr(84, 16, 52, 98, 0, 'oa-part'),
+    onOff[1], () => pl([...range(17, i => [84 + (i % 2 ? 6 : 0), 16 + i * 6.1]), ...range(17, i => [136 - (i % 2 ? 0 : 6), 113.6 - i * 6.1])], 'oa-part', true)],
+  'coil|Windungen': ['Anzahl der Umläufe der Wendel auf ihrer ganzen Höhe.', '3', () => pl(range(120, (i, t) => [110 + 42 * Math.cos(TAU * 3 * t), 16 + 98 * t]), 'oa-path oa-thick'), '7', () => pl(range(240, (i, t) => [110 + 42 * Math.cos(TAU * 7 * t), 16 + 98 * t]), 'oa-path oa-thick')],
+  'pipe|Wandstärke': ['Dicke der Rohrwand. Der Außendurchmesser bleibt, das Rohr wird innen enger.', 'Dünne Wand', () => circ(110, 65, 48, 'oa-part') + circ(110, 65, 41, 'oa-hole'), 'Dicke Wand', () => circ(110, 65, 48, 'oa-part') + circ(110, 65, 26, 'oa-hole')],
+  'plane|Abstand': ['Abstand der neuen Ebene von der Bezugsebene.', 'Kleiner Abstand', () => quad3(-34, -34, 68, 68, -14, 'oa-part') + quad3(-34, -34, 68, 68, -2, 'oa-cut'), 'Großer Abstand', () => quad3(-34, -34, 68, 68, -14, 'oa-part') + quad3(-34, -34, 68, 68, 34, 'oa-cut')],
+  'combine|Operation': ['Verbinden macht aus beiden Körpern einen. Ausschneiden zieht den Werkzeugkörper vom Zielkörper ab. Schnittmenge behält nur, was beide gemeinsam haben.', 'Verbinden',
+    () => circ(88, 65, 40, 'oa-part') + circ(136, 65, 34, 'oa-part') + circ(88, 65, 39, 'oa-fill') + circ(136, 65, 33, 'oa-fill'), 'Ausschneiden', () => circ(88, 65, 40, 'oa-part') + circ(136, 65, 34, 'oa-hole')],
+  'move|Als Kopie': ['Der Körper bleibt an seinem Platz, an der neuen Stelle entsteht ein zweiter.', 'Verschieben', () => rr(30, 60, 60, 44, 4, 'oa-stock') + rr(126, 24, 60, 44, 4, 'oa-part') + rapid('M60 82L156 46'),
+    'Als Kopie', () => rr(30, 60, 60, 44, 4, 'oa-part') + rr(126, 24, 60, 44, 4, 'oa-part') + rapid('M60 82L156 46')],
+  'loft|Geradlinig': ['Die Profile werden mit geraden Flächen verbunden statt mit einem weichen Übergang.', 'Weicher Übergang', () => raw('M40 112C40 70 88 70 88 24H132C132 70 180 70 180 112Z', 'oa-part'), 'Geradlinig', () => raw('M40 112L88 24H132L180 112Z', 'oa-part')],
+};
+// ---- more settings: holes, sheet metal, surfaces, the setup, depth of cut ----
+const holeS = (w, depth, cbW = 0, cbD = 0) => blockS() + raw('M' + (110 - w / 2) + ' 30V' + (30 + depth) + 'H' + (110 + w / 2) + 'V30Z', 'oa-hole') + (cbW ? rr(110 - cbW / 2, 30, cbW, cbD, 0, 'oa-hole') : '');
+const sinkS = e => blockS() + raw('M' + f(102 - e) + ' 30L102 46V114H118V46L' + f(118 + e) + ' 30Z', 'oa-hole');
+const ringT = (R, r) => circ(110, 65, R + r, 'oa-part') + circ(110, 65, R - r, 'oa-hole');
+const threadS = n => pl([[84, 16], ...range(n, i => [84 + (i % 2 ? 6 : 0), 16 + i * 6.1]), [84, 16 + n * 6.1], [84, 113.6], [136, 113.6], [136, 16 + n * 6.1], ...range(n, i => [136 - ((n - 1 - i) % 2 ? 6 : 0), 16 + (n - 1 - i) * 6.1]), [136, 16]], 'oa-part', true);
+const bendS = (r, t) => raw('M40 112V' + (112 - t) + 'H' + (150 - r) + 'A' + r + ' ' + r + ' 0 0 0 150 ' + (112 - t - r) + 'V30H' + (150 + t) + 'V' + (112 - t - r) + 'A' + (r + t) + ' ' + (r + t) + ' 0 0 1 ' + (150 - r) + ' 112Z', 'oa-part');
+const slabS = t => raw('M30 84C80 34 140 34 190 84V' + (84 + t) + 'C140 ' + (34 + t) + ' 80 ' + (34 + t) + ' 30 ' + (84 + t) + 'Z', 'oa-part');
+const gridM = n => rr(40, 25, 140, 80, 0, 'oa-part') + range(n - 1, i => raw('M' + f(40 + (i + 1) * 140 / n) + ' 25V105', 'oa-faint')).join('') + range(Math.round(n * 4 / 7) - 1, (i, t, m = Math.round(n * 4 / 7)) => raw('M40 ' + f(25 + (i + 1) * 80 / m) + 'H180', 'oa-faint')).join('')
+  + range(n, i => { const m = Math.round(n * 4 / 7), w = 140 / n, hh = 80 / m; return range(m, j => raw('M' + f(40 + i * w) + ' ' + f(25 + (j + 1) * hh) + 'L' + f(40 + (i + 1) * w) + ' ' + f(25 + j * hh), 'oa-faint')).join(''); }).join('');
+const levelsS = ys => rr(36, 22, 148, 36, 0, 'oa-stock') + block() + lines(ys, 30, 190) + mill(36, ys[0], 12, 14);
+const clearS = y => block() + rapid('M56 58V' + y + 'H164V58') + mill(56, y + 0.01, 10, 12);
+const tabsP = w => plate() + rr(15, 7, 190, 116, 14, 'oa-path') + [[110 - w / 2, 2, w, 14], [110 - w / 2, 114, w, 14], [10, 65 - w / 2, 14, w], [196, 65 - w / 2, 14, w]].map(q => rr(...q, 0, 'oa-side2')).join('') + top(15, 34, 8);
+const stepTip = 'Tiefe, die der Fräser je Schnitt höchstens abnimmt. Kleine Zustellung schont den Fräser, braucht aber mehr Schnitte.';
+const stepPics = ['Große Zustellung', () => levelsS([40, 58]), 'Kleine Zustellung', () => levelsS([29, 36, 43, 50, 58])];
+const MORE = {
+  'hole|Durchmesser': ['Durchmesser der Bohrung.', 'Kleiner Durchmesser', () => holeS(10, 84), 'Großer Durchmesser', () => holeS(34, 84)],
+  'hole|Tiefe': ['Tiefe der Bohrung, gemessen von der Fläche bis zum Grund.', 'Geringe Tiefe', () => holeS(16, 24), 'Große Tiefe', () => holeS(16, 66)],
+  'hole|Senk-Ø': ['Durchmesser der Senkung – so groß, dass der Schraubenkopf hineinpasst.', 'Kleine Senkung', () => holeS(14, 84, 26, 20), 'Große Senkung', () => holeS(14, 84, 54, 20)],
+  'hole|Senktiefe': ['Tiefe der Senkung – so tief, dass der Schraubenkopf nicht übersteht.', 'Flache Senkung', () => holeS(14, 84, 40, 10), 'Tiefe Senkung', () => holeS(14, 84, 40, 36)],
+  'hole|Senkwinkel': ['Winkel des Senkkegels, passend zum Kopf der Senkschraube.', '90°', () => sinkS(16), '120°', () => sinkS(27.7)],
+  'torus|Ringradius': ['Abstand von der Mitte des Rings bis zur Mitte des Rohrs.', 'Kleiner Ringradius', () => ringT(22, 10), 'Großer Ringradius', () => ringT(40, 10)],
+  'torus|Rohrradius': ['Radius des runden Querschnitts.', 'Kleiner Rohrradius', () => ringT(34, 5), 'Großer Rohrradius', () => ringT(34, 16)],
+  'fillet|Veränderlicher Radius': ['Der Radius wächst gleichmäßig vom Anfang zum Ende der Kante.', 'Gleicher Radius', () => plate() + rr(24, 16, 172, 9, 4, 'oa-cut'), 'Veränderlicher Radius', () => plate() + raw('M24 16H196V44L24 20Z', 'oa-cut')],
+  'thread|Volle Länge': ['Das Gewinde läuft über die ganze Länge der Fläche. Ausgeschaltet gilt die angegebene Länge.', onOff[0], () => threadS(8), onOff[1], () => threadS(17)],
+  'emboss|Art': ['Erhaben: Skizze oder Text stehen aus der Fläche heraus. Vertieft: sie werden in die Fläche gesenkt.', 'Erhaben', () => raw('M36 114V60H90V44H130V60H184V114Z', 'oa-part'), 'Vertieft', () => raw('M36 114V60H90V76H130V60H184V114Z', 'oa-part')],
+  'emboss|Tiefe': ['Wie weit Skizze oder Text aus der Fläche heraustreten oder in sie hineingehen.', 'Geringe Tiefe', () => raw('M36 114V60H90V53H130V60H184V114Z', 'oa-part'), 'Große Tiefe', () => raw('M36 114V60H90V32H130V60H184V114Z', 'oa-part')],
+  'rib|Dicke': ['Dicke der Rippe, quer zu ihrer Linie gemessen.', 'Dünne Rippe', () => plate() + rr(40, 63, 140, 4, 0, 'oa-cut'), 'Dicke Rippe', () => plate() + rr(40, 57, 140, 16, 0, 'oa-cut')],
+  'sheet|Biegeradius innen': ['Radius an der Innenseite der Biegung. Zu kleine Radien lassen das Blech reißen.', 'Kleiner Biegeradius', () => bendS(4, 10), 'Großer Biegeradius', () => bendS(30, 10)],
+  'sheet|Blechdicke': ['Dicke des Blechs. Sie gilt für das ganze Teil.', 'Dünnes Blech', () => bendS(12, 5), 'Dickes Blech', () => bendS(12, 16)],
+  'thicken|Dicke': ['Wandstärke, die die Fläche bekommt.', 'Geringe Dicke', () => slabS(5), 'Große Dicke', () => slabS(22)],
+  'offsetsurf|Abstand': ['Abstand der Kopie von der ursprünglichen Fläche.', 'Kleiner Abstand', () => raw('M30 96C80 46 140 46 190 96', 'oa-path oa-thick') + raw('M30 86C80 36 140 36 190 86', 'oa-guide'), 'Großer Abstand', () => raw('M30 96C80 46 140 46 190 96', 'oa-path oa-thick') + raw('M30 60C80 10 140 10 190 60', 'oa-guide')],
+  'scale|Faktor': ['Faktor, um den der Körper größer oder kleiner wird. 1 lässt ihn, wie er ist.', '0,5', () => box3(-15, -15, 0, 30, 30, 22), '2', () => box3(-34, -34, -10, 68, 68, 50)],
+  'meshop|Kantenlänge': ['Länge der Dreieckskanten nach dem Vernetzen. Kurze Kanten geben die Form genauer wieder, machen das Netz aber größer.', 'Lange Kanten', () => gridM(4), 'Kurze Kanten', () => gridM(10)],
+  'setup|Rohteilversatz': ['Material, das rund um das Modell zum Rohteil hinzukommt.', 'Kleiner Versatz', () => rr(56, 36, 108, 58, 0, 'oa-stock') + rr(60, 40, 100, 50, 4, 'oa-part'), 'Großer Versatz', () => rr(36, 16, 148, 98, 0, 'oa-stock') + rr(60, 40, 100, 50, 4, 'oa-part')],
+  'setup|Sicherheitshöhe': ['Höhe über dem Rohteil, auf der der Fräser im Eilgang zwischen den Operationen fährt.', 'Niedrig', () => clearS(46), 'Hoch', () => clearS(22)],
+  'setup|Rückzugshöhe': ['Höhe, auf die der Fräser nach einem Schnitt zurückzieht, bevor er zur nächsten Stelle fährt.', 'Niedrig', () => clearS(46), 'Hoch', () => clearS(22)],
+  'Max. Tiefenzustellung': [stepTip, ...stepPics],
+  'Zustellung in Z': [stepTip, ...stepPics],
+  'Zustellung Z': [stepTip, ...stepPics],
+  'Fasenbreite': ['Breite der Fase, die an der Kante entsteht.', 'Schmale Fase', () => corner2(10, false), 'Breite Fase', () => corner2(34, false)],
+  'Als Spirale verbinden': ['Die Ringe werden zu einer durchgehenden Spirale verbunden. Der Fräser setzt zwischen den Bahnen nicht ab.', 'Einzelne Ringe', () => plate() + [14, 28, 42].map(r => circ(110, 65, r, 'oa-path')).join('') + top(152, 65, 5),
+    'Spirale', () => plate() + pl(spiral(110, 65, 4, 44, 4)) + top(154, 65, 5)],
+  'Haltestegbreite': ['Breite jedes Haltestegs. Breite Stege halten sicherer, machen aber mehr Arbeit beim Abtrennen.', 'Schmale Stege', () => tabsP(6), 'Breite Stege', () => tabsP(22)],
+};
+Object.assign(PARAM, MODEL, MORE);
+const svg = body => `<svg class="opart" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+export const PARAM_TIP_KEYS = Object.keys(PARAM);
+// the key of a setting: its label in the dialog of an operation (ctx 'op'), else "kind of feature|label"; '' when there is no explanation
+export const paramKey = (label, ctx = 'op') => (ctx === 'op' ? (PARAM[label] && !label.includes('|') ? label : '') : PARAM[ctx + '|' + label] ? ctx + '|' + label : '');
+// the explanation of a setting (German, to be translated), by its key; '' when there is none
+export const paramTip = key => PARAM[key]?.[0] || '';
+// its two pictures with their captions as HTML; tr translates the captions; '' when the setting has no pictures
+export function paramArt(key, tr = s => s) {
+  const p = PARAM[key];
+  if (!p || p.length < 5) return '';
+  const fig = (cap, fn) => `<figure>${svg(fn())}<figcaption>${tr(cap).replace(/[&<>]/g, '')}</figcaption></figure>`;
+  return `<div class="pa-pair">${fig(p[1], p[2])}${fig(p[3], p[4])}</div>`;
+}

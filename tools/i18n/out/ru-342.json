@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "Оптимизировать открытые карманы",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "Участки со стенкой с одной стороны и открытой кромкой с другой: проходы следуют вдоль стенки и выходят за открытые кромки; следующий проход заходит оттуда. Участки со стенками по всему контуру или вовсе без стенок сохраняют свои кольца.",
+ "Einfahrdurchgänge": "Проходы подвода",
+ "Ausfahrdurchgänge": "Проходы отвода",
+ "Erste Höhe": "Первая высота"
+}

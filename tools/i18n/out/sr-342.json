@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "Оптимизуј отворене џепове",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "Површине са зидом на једној и отвореном ивицом на другој страни: пролази прате зид и излазе преко отворених ивица; следећи пролаз улази оданде. Површине са зидовима унаоколо или потпуно без зида задржавају своје прстенове.",
+ "Einfahrdurchgänge": "Улазни пролази",
+ "Ausfahrdurchgänge": "Излазни пролази",
+ "Erste Höhe": "Прва висина"
+}

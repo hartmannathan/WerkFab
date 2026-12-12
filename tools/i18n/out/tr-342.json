@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "Açık cepleri optimize et",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "Bir tarafında duvar, diğer tarafında açık kenar bulunan alanlar: Geçişler duvarı izler ve açık kenarların dışına taşar; sonraki geçiş oradan içeri girer. Çepeçevre duvarlı veya hiç duvarı olmayan alanlar halkalarını korur.",
+ "Einfahrdurchgänge": "Giriş geçişleri",
+ "Ausfahrdurchgänge": "Çıkış geçişleri",
+ "Erste Höhe": "İlk yükseklik"
+}

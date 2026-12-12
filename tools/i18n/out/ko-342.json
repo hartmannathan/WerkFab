@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "열린 포켓 최적화",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "한쪽에는 벽이 있고 반대쪽에는 열린 모서리가 있는 영역: 패스가 벽을 따라가며 열린 모서리 밖으로 빠져나가고, 다음 패스는 그쪽에서 진입합니다. 사방이 벽으로 둘러싸였거나 벽이 전혀 없는 영역은 링 패스를 그대로 유지합니다.",
+ "Einfahrdurchgänge": "진입 패스",
+ "Ausfahrdurchgänge": "진출 패스",
+ "Erste Höhe": "첫 번째 높이"
+}

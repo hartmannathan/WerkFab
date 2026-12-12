@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "Otimizar cavidades abertas",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "Áreas com uma parede de um lado e uma aresta aberta do outro: as passagens seguem a parede e saem para além das arestas abertas; a passagem seguinte entra a partir daí. As áreas com paredes a toda a volta ou sem qualquer parede mantêm os seus anéis.",
+ "Einfahrdurchgänge": "Passagens de entrada",
+ "Ausfahrdurchgänge": "Passagens de saída",
+ "Erste Höhe": "Primeira altura"
+}

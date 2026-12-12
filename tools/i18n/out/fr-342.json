@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "Optimiser les poches ouvertes",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "Zones avec une paroi d’un côté et une arête ouverte de l’autre : les passes suivent la paroi et débordent au-delà des arêtes ouvertes ; la passe suivante entre par là. Les zones entourées de parois ou sans aucune paroi conservent leurs anneaux.",
+ "Einfahrdurchgänge": "Passes d’entrée",
+ "Ausfahrdurchgänge": "Passes de sortie",
+ "Erste Höhe": "Première hauteur"
+}

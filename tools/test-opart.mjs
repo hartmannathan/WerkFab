@@ -14,3 +14,21 @@ ok('Bahnen und Teil liegen im Bild', out.length === 0, out.join(' '));
 ok('5 Achsen: gleiche Bahnen, das Werkzeug steht schräg', opArt('parallel3d+5').includes('rotate(24)') && opArt('parallel3d').includes('rotate(0)') && opArt('parallel3d+5').length === opArt('parallel3d').length + 1);
 ok('Unbekannte Art: kein Bild', opArt('gibtsnicht') === '' && opArt('') === '' && opArt(undefined) === '');
 ok('Bilder unterscheiden sich', new Set(OP_ART_KEYS.filter(k => !['rough3d', 'twrap'].includes(k)).map(opArt)).size === OP_ART_KEYS.length - 2);
+
+// settings of an operation: explanation and two pictures
+{
+  const { paramTip, paramArt, PARAM_TIP_KEYS } = await import('../js/opart.js');
+  const { readFileSync } = await import('node:fs');
+  const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  ok('Einstellungen mit Erklärung: jede hat einen Text', PARAM_TIP_KEYS.length >= 65 && PARAM_TIP_KEYS.every(k => paramTip(k).length > 20));
+  const gone = PARAM_TIP_KEYS.filter(k => !main.includes(`'${k.split('|').pop()}'`));
+  ok('… und steht so als Beschriftung im Dialog', gone.length === 0, gone.join(' | '));
+  const pics = PARAM_TIP_KEYS.filter(k => paramArt(k));
+  const badP = pics.filter(k => { const s = paramArt(k); return (s.match(/<svg/g) || []).length !== 2 || (s.match(/<figcaption>[^<]+<\/figcaption>/g) || []).length !== 2 || /NaN|undefined|Infinity/.test(s) || s.length > 30000; });
+  ok('Bilder: zwei gültige Bilder mit Unterschrift je Einstellung', pics.length >= 14 && badP.length === 0, badP.join(' | '));
+  const same = pics.filter(k => { const m = paramArt(k).split('</figure>'); return m[0].replace(/<figcaption>.*/, '') === m[1].replace(/<figcaption>.*/, ''); });
+  ok('… die beiden Bilder unterscheiden sich', same.length === 0, same.join(' | '));
+  const { paramKey } = await import('../js/opart.js');
+  ok('Schlüssel: in der Operation die Beschriftung, im Feature „Art|Beschriftung“', paramKey('Bahnabstand') === 'Bahnabstand' && paramKey('Bahnabstand', 'extrude') === '' && paramKey('Abstand', 'extrude') === 'extrude|Abstand' && paramKey('Abstand', 'chamfer') === 'chamfer|Abstand' && paramKey('Abstand') === '' && paramKey('extrude|Abstand') === '');
+  ok('Unterschriften werden übersetzt, unbekannte Einstellung: nichts', paramArt('Bahnwinkel', s => 'X' + s).includes('<figcaption>X0°') && paramArt('gibtsnicht') === '' && paramTip('gibtsnicht') === '' && paramArt('Durchgänge wiederholen') === '');
+}

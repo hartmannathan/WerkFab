@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "Ottimizza tasche aperte",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "Aree con una parete su un lato e un bordo aperto sull’altro: le passate seguono la parete ed escono oltre i bordi aperti; la passata successiva entra da lì. Le aree con pareti tutt’intorno o del tutto prive di pareti mantengono i loro anelli.",
+ "Einfahrdurchgänge": "Passate di ingresso",
+ "Ausfahrdurchgänge": "Passate di uscita",
+ "Erste Höhe": "Prima altezza"
+}

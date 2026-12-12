@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "Optymalizuj otwarte kieszenie",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "Powierzchnie ze ścianą po jednej stronie i otwartą krawędzią po drugiej: ścieżki biegną wzdłuż ściany i wychodzą poza otwarte krawędzie; następna ścieżka wchodzi stamtąd. Powierzchnie ze ścianami dookoła lub całkiem bez ściany zachowują swoje pierścienie.",
+ "Einfahrdurchgänge": "Przebiegi wejściowe",
+ "Ausfahrdurchgänge": "Przebiegi wyjściowe",
+ "Erste Höhe": "Pierwsza wysokość"
+}

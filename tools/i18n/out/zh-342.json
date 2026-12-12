@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "优化开放型腔",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "一侧有壁、另一侧为开放边的区域：刀路沿壁走刀并越过开放边向外延伸；下一条刀路从那里切入。四周都有壁或完全没有壁的区域保留其环形刀路。",
+ "Einfahrdurchgänge": "切入走刀",
+ "Ausfahrdurchgänge": "切出走刀",
+ "Erste Höhe": "第一高度"
+}

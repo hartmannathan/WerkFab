@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "Optimalizovat otevřené kapsy",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "Plochy se stěnou na jedné straně a otevřenou hranou na druhé: dráhy sledují stěnu a vybíhají přes otevřené hrany; další dráha odtud najíždí dovnitř. Plochy se stěnami dokola nebo zcela bez stěny si ponechají své prstence.",
+ "Einfahrdurchgänge": "Nájezdové průchody",
+ "Ausfahrdurchgänge": "Výjezdové průchody",
+ "Erste Höhe": "První výška"
+}

@@ -1,0 +1,7 @@
+{
+ "Offene Taschen optimieren": "ღია ჯიბეების ოპტიმიზაცია",
+ "Flächen mit einer Wand auf der einen und offener Kante auf der anderen Seite: Die Bahnen folgen der Wand und laufen über die offenen Kanten hinaus; die nächste Bahn kommt von dort herein. Flächen mit Wänden ringsum oder ganz ohne Wand behalten ihre Ringe.": "ზედაპირები, რომლებსაც ერთ მხარეს კედელი აქვს, მეორე მხარეს კი ღია წიბო: გავლები კედელს მიჰყვება და ღია წიბოებს გასცდება; შემდეგი გავლა იქიდან შემოდის. ზედაპირები, რომლებსაც ირგვლივ კედლები აქვს ან საერთოდ არ აქვს კედელი, თავის რგოლებს ინარჩუნებს.",
+ "Einfahrdurchgänge": "შესვლის გავლები",
+ "Ausfahrdurchgänge": "გასვლის გავლები",
+ "Erste Höhe": "პირველი სიმაღლე"
+}

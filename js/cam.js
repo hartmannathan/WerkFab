@@ -941,9 +941,14 @@ function genFace(op, t, P, h, stock) {
     zA = z;
     if (!rows.length) continue;
     let k = 0, last = null, lastX = null;
-    for (const [y, [xa0, xb0]] of rows) {
+    // "Reihenfolge für kürzere Verbindungen" (one way only): a row from this side, then one from the far side
+    // running back, and so on towards the middle – the uncut material stays on the same side of the cutter, and
+    // the way back to the next row is the distance between the two rows instead of the whole row length
+    const reorder = oneWay && !!op.faceReorder && rows.length > 2;
+    const seqRows = reorder ? rows.map((_, i) => (i % 2 ? rows[rows.length - 1 - (i >> 1)] : rows[i >> 1])) : rows;
+    for (const [y, [xa0, xb0]] of seqRows) {
       // one way: every row in the same direction, the uncut material on the climb or conventional side
-      const fwd = oneWay ? (op.faceDir === 'climb') === !!op.fromOther : k % 2 === 0, xa = fwd ? xa0 : xb0, xb = fwd ? xb0 : xa0;
+      const fwd = oneWay ? ((op.faceDir === 'climb') === !!op.fromOther) !== (reorder && k % 2 === 1) : k % 2 === 0, xa = fwd ? xa0 : xb0, xb = fwd ? xb0 : xa0;
       const A = W(xa, y), B = W(xb, y);
       // rows next to each other are linked at the side; after a gap (or when cutting one way) the tool lifts
       if (oneWay || last == null || Math.abs(y - last) > so + 1e-6) { if (last != null) P.retract(); P.plungeAt(A[0], A[1], z, t.plunge); }
@@ -1352,6 +1357,33 @@ function smoothLoops(loops, op) {
   if (!op.smoothing || !(+op.smoothTol > 0)) return loops;
   return CL().Clipper.CleanPolygons(loops.map(toC), +op.smoothTol * S).map(fromC).filter(l => l.length > 2);
 }
+// A chosen face with open edges (camFaceOpen of the selection sketch: no wall beside them): the cutter may run out
+// over these edges, as far as it takes to stand clear of the stock there (at most one and a half diameters); the
+// walls, and whatever of the part stands higher than the face, keep their distance R. allowed: where the cutter
+// centre may be without that. Returns the wider area (wide) and the stock beside the open edges that is cut with it.
+function faceOpenZone(g, t, R, allowed, sb) {
+  const fo = g.sk?.camFaceOpen, lines = [], walls = [], keeps = [];
+  if (fo) for (const i of g.items) {
+    const f = fo[i.e.id];
+    if (!f) continue;
+    lines.push(...f.lines.map(l => l.map(g.X.tr)));
+    walls.push(...(f.walls || []).map(l => l.map(g.X.tr)));
+    keeps.push(...(f.keep || []).filter(q => q.length > 2).map(q => q.map(g.X.tr)));
+  }
+  if (!lines.length) return null;
+  const band = (pts, d, round) => { const L = CL(), co = new L.ClipperOffset(2, 0.01 * S), out = new L.Paths(); co.AddPath(toC(pts), L.JoinType.jtRound, round ? L.EndType.etOpenRound : L.EndType.etOpenButt); co.Execute(out, d * S); return out; };
+  const over = t.dia * 1.5 + 1, un = a => clip(a, null, 'ctUnion');
+  const keepC = unionEvenOdd(keeps.map(toC));
+  let wide = un([...allowed, ...clip(un(lines.flatMap(l => band(l, over))), offsetPaths(sb, t.dia / 2 + 1), 'ctIntersection')]);
+  const wallC = un(walls.flatMap(l => band(l, R - 0.002, true)));
+  if (wallC.length) wide = clip(wide, wallC, 'ctDifference');
+  if (keepC.length) wide = clip(wide, offsetPaths(keepC, R - 0.002), 'ctDifference');
+  if (!wide.length) return null;
+  let more = clip(un(lines.flatMap(l => band(l, t.dia * 2 + 1))), sb, 'ctIntersection');
+  if (keepC.length) more = clip(more, keepC, 'ctDifference');
+  return { wide, more };
+}
+
 function pocketRings(region, firstOffset, so) {
   const rings = [];
   let cur = offsetPaths(region, -firstOffset);
@@ -1458,12 +1490,18 @@ function clearRings(P, rings, lv, t, op, so, zTop, hx = null) {
   }
 }
 
-function genPocket(op, t, P, h, project) {
+function genPocket(op, t, P, h, project, stock) {
   const g = opGeometry(op, project);
   const paths = Array.isArray(op.entities) ? g.items.map(i => i.poly) : g.regions.flatMap(r => [r.outer, ...r.holes]);
   const so = t.dia * (+op.stepover || t.stepover);
   const stl = +op.stockToLeave || 0, rest = +op.restDia > t.dia;
   let region = unionEvenOdd(paths.map(toC));
+  // a chosen face with open edges: the pocket reaches out over them (see faceOpenZone), so the rings run out there too
+  let openFace = false;
+  if (!rest && stock) {
+    const R = t.dia / 2 + stl, z = faceOpenZone(g, t, R, offsetPaths(region, -R), [toC([[stock.minX, stock.minY], [stock.maxX, stock.minY], [stock.maxX, stock.maxY], [stock.minX, stock.maxY]])]);
+    if (z) { const wider = offsetPaths(z.wide, R); if (wider.length) { region = wider; openFace = true; } }
+  }
   // "Minimaler Schneidradius": the corners of the pocket are rounded so far that the cutter centre runs an arc of
   // this radius in them instead of standing in the corner
   const minR = rest ? 0 : +op.minCutRadius || 0;
@@ -1524,6 +1562,7 @@ function genPocket(op, t, P, h, project) {
   if (rest) return { rest: true };
   if (bones) return { dogbones: bones, ...(op.ctrlCycle ? { pocketCycle: null, pocketCycleWhy: 'Eckenfreistiche gibt es nur als Bahn' } : {}) };
   if (!op.ctrlCycle) return {};
+  if (openFace) return { pocketCycle: null, pocketCycleWhy: 'Flächen mit offenen Kanten gibt es nur als Bahn' };
   // "Steuerungszyklus": rectangular / circular pockets go to the control's own pocket cycle (the moves here
   // stay for the simulation and for controls without one)
   const fit = pocketShapes(paths, t);
@@ -1634,13 +1673,13 @@ function genAdaptive(op, t, P, h, project, stock) {
     }
     return sb;
   };
+  const band = (pts, d) => { const L = CL(), co = new L.ClipperOffset(2, 0.01 * S), out = new L.Paths(); co.AddPath(toC(pts), L.JoinType.jtRound, L.EndType.etOpenButt); co.Execute(out, d * S); return out; };
   if (g.open.length && !op.stockContour && !top.length) {
     // "open pocket": an open chain is a wall of the part. The stock on its free side is cleared (camOpenSide: left or
     // right of the chain), and the cutter comes in from outside the stock. Beyond its ends the chain counts as
     // running on straight, so nothing behind the wall is touched.
     const R = t.dia / 2 + (+op.stockToLeave || 0), sb = stockOutline(), big = offsetPaths(sb, t.dia / 2 + 1);
     const far = Math.hypot(stock.maxX - stock.minX, stock.maxY - stock.minY) + 2 * t.dia + 10;
-    const band = (pts, d) => { const L = CL(), co = new L.ClipperOffset(2, 0.01 * S), out = new L.Paths(); co.AddPath(toC(pts), L.JoinType.jtRound, L.EndType.etOpenButt); co.Execute(out, d * S); return out; };
     let mat = [], free = [], walls = [];
     g.open.forEach((o, k) => {
       const dirOf = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
@@ -1684,7 +1723,14 @@ function genAdaptive(op, t, P, h, project, stock) {
     if (!region.length && !pockets.length) throw new Error('Rohteilkontur: zwischen den Profilen und dem Umriss des Rohteils liegt kein Material');
     allowed = clip(offsetPaths(sb, t.dia / 2 + 1), offsetPaths(part, t.dia / 2 + (+op.stockToLeave || 0)), 'ctDifference');
     if (pockets.length) { region = clip(region, pockets, 'ctUnion'); const inP = offsetPaths(pockets, -(t.dia / 2 + (+op.stockToLeave || 0))); if (inP.length) allowed = clip(allowed, inP, 'ctUnion'); }
-  } else allowed = offsetPaths(region, -(t.dia / 2 + (+op.stockToLeave || 0)));
+  } else {
+    const R = t.dia / 2 + (+op.stockToLeave || 0);
+    allowed = offsetPaths(region, -R);
+    // a chosen face with open edges (no wall beside them): the cutter runs out over these edges and comes in from
+    // there; the walls, and whatever of the part stands higher than the face, keep their distance
+    const z = faceOpenZone(g, t, R, allowed, stockOutline());
+    if (z) { allowed = z.wide; region = clip(region, z.more, 'ctUnion'); }
+  }
   // "Glättungsfilter": small steps of the outline within the tolerance are straightened
   if (op.smoothing && +op.smoothTol > 0) allowed = CL().Clipper.CleanPolygons(allowed, +op.smoothTol * S).filter(l => l.length > 2);
   if (!allowed.length) throw new Error('Werkzeug zu groß für den Bereich');
@@ -1831,7 +1877,8 @@ function genTrace(op, t, P, h, project) {
     .map(o => ({ pts: o.pts.map(X.tr), closed: o.closed }));
   if (!curves.length) throw new Error('Keine Kurven ausgewählt');
   const depth = Math.max(0.001, (+op.depth || 0.5) - (+op.axialStock || 0));
-  const zTop = X.z;
+  // "Axialer Versatz": the whole path higher (+) or lower (−) than the curve lies
+  const zTop = X.z + (+op.traceAxial || 0);
   const lv = levels(zTop, zTop - depth, +op.stepdown || depth);
   // "Seitliche Kompensation": the cutter beside the curve (left / right seen along it) instead of on it;
   // "Verlängerung": open curves are run longer by this length at both ends
@@ -1858,6 +1905,12 @@ function genTrace(op, t, P, h, project) {
       else P.feed(seq[0][0], seq[0][1], z, t.plunge);
       for (const q of seq.slice(1)) P.feed(q[0], q[1], z, t.feed);
     });
+    // "Durchgänge wiederholen": the last depth once more, without infeed (takes off what the cutter pushed away)
+    if (op.traceRepeat && lv.length) {
+      const z = lv[lv.length - 1], seq = !c.closed && lv.length % 2 ? pts.slice().reverse() : pts;
+      P.feed(seq[0][0], seq[0][1], z, t.feed);
+      for (const q of seq.slice(1)) P.feed(q[0], q[1], z, t.finishFeed ?? t.feed);
+    }
     P.retract();
   }
 }
@@ -1966,7 +2019,9 @@ function genThread(op, t, P, h, project) {
 
 function genBore(op, t, P, h, project) {
   const holes = holesOf(op, project).items;
-  const pitch = +op.stepdown || t.stepdown;
+  const pitch0 = +op.stepdown || t.stepdown;
+  // "Rampenwinkel verwenden": the helix goes down at this angle – its pitch follows from the circle it runs on
+  const rampB = op.boreRamp ? Math.max(0.1, Math.min(45, +op.boreAngle > 0 ? +op.boreAngle : 2)) : 0;
   const conv = op.direction === 'conventional';
   for (const { p: [cx, cy], r } of holes) {
     const R = r - t.dia / 2 - (+op.stockToLeave || 0);
@@ -1985,6 +2040,7 @@ function genBore(op, t, P, h, project) {
     radii.forEach((Rk, i) => {
       const lastB = i === radii.length - 1, Rp = lastB && ctB === 'control' ? Rk + t.dia / 2 : Rk;
       const ptk = (a, z) => [cx + Rp * Math.cos(a), cy + Rp * Math.sin(a), z];
+      const pitch = rampB ? Math.max(0.01, 2 * Math.PI * Rp * Math.tan((rampB * Math.PI) / 180)) : pitch0;
       let z = h.top + 0.5;
       if (i === 0) P.moveAbove(cx + Rk, cy);
       else { P.rapid(cx, cy, z); P.rapid(cx + Rk, cy, z); } // inside what the pass before has cut
@@ -2013,7 +2069,7 @@ function genBore(op, t, P, h, project) {
   return {
     millCycle: {
       kind: 'bore', holes: holes.map(({ p, r }) => ({ x: p[0], y: p[1], dia: 2 * r - 2 * stl })), top: cycleTop(h), bottom: h.bottom,
-      pitch, climb: !conv, feed: t.feed, plunge: t.plunge, clear: P.clear,
+      pitch: rampB ? Math.max(0.01, 2 * Math.PI * Math.max(0.05, Math.min(...holes.map(q => q.r)) - t.dia / 2 - stl) * Math.tan((rampB * Math.PI) / 180)) : pitch0, climb: !conv, feed: t.feed, plunge: t.plunge, clear: P.clear,
     },
   };
 }
@@ -2315,6 +2371,21 @@ function emitRuns(P, runs, t, hm, stl, floor, hop) {
   if (RUN_OPT?.revOrder) runs = runs.slice().reverse();
   if (RUN_OPT?.fil) runs = runs.map(r => filletRun(r, RUN_OPT.fil));
   if (RUN_OPT?.up) { runs = runs.flatMap(r => monoRuns(r, RUN_OPT.up === 'up')); hop = 0; }
+  // "Eine Richtung": the open passes all run the same way (each like the one before it, which it lies beside), and
+  // the cutter lifts off between them; otherwise they alternate, as the strategies lay them out
+  if (RUN_OPT?.oneWay && !RUN_OPT.up) {
+    let dx = 0, dy = 0;
+    runs = runs.map(r => {
+      const a = r[0], b = r[r.length - 1];
+      let ux = b[0] - a[0], uy = b[1] - a[1];
+      if (Math.hypot(ux, uy) < 1e-3) return r;
+      const flip = ux * dx + uy * dy < 0;
+      if (flip) { ux = -ux; uy = -uy; }
+      const l = Math.hypot(ux, uy); dx = ux / l; dy = uy / l;
+      return flip ? r.slice().reverse() : r;
+    });
+    hop = 0;
+  }
   for (const run of runs) {
     const [x0, y0, z0] = run[0];
     if (P.p && P.p.z < P.clear - 1e-6 && Math.hypot(P.p.x - x0, P.p.y - y0) <= hop) {
@@ -2438,6 +2509,10 @@ function genHorizontal3d(op, t, P, h, stock, ctx) {
     if (bndH) region = clip(region, bndH, 'ctIntersection');
     let cur = region;
     const stages = [], dev = +op.hSmooth > 0 ? +op.hSmooth : 0, conv = op.direction === 'conventional';
+    // "Minimaler Schneidradius": no ring turns tighter than this radius in an inner corner – the cutter is never
+    // wrapped by the corner; what it leaves there stays for a smaller tool
+    const minR = +op.minCutRadius > 0 ? +op.minCutRadius : 0;
+    if (minR && cur.length) { const sm = offsetPaths(offsetPaths(cur, -minR), minR); if (sm.length) cur = sm; }
     for (let guard = 0; cur.length && guard < 2000; guard++) {
       stages.push(cur.map(fromC).filter(l => l.length > 2));
       cur = offsetPaths(cur, -so);
@@ -2645,7 +2720,15 @@ function genSlot(op, t, P, h, project) {
       if (+e.w < t.dia - 1e-6) throw new Error(`Langloch ${+e.w} mm ist schmaler als der Fräser Ø${t.dia}`);
       const a = ((+e.rot || 0) * Math.PI) / 180, dx = (Math.cos(a) * e.len) / 2, dy = (Math.sin(a) * e.len) / 2;
       line = [X.tr([+e.cx - dx, +e.cy - dy]), X.tr([+e.cx + dx, +e.cy + dy])];
-    } else line = e.pts.map(X.tr);
+    } else {
+      line = e.pts.map(X.tr);
+      // "Tangentiale Verlängerung": a line runs on by this length at both ends, in its own direction
+      const ext = +op.slotExt > 0 ? +op.slotExt : 0;
+      if (ext && line.length >= 2) {
+        const e2 = (a, b) => { const L = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [a[0] + ((a[0] - b[0]) / L) * ext, a[1] + ((a[1] - b[1]) / L) * ext]; };
+        line = [e2(line[0], line[1]), ...line, e2(line[line.length - 1], line[line.length - 2])];
+      }
+    }
     // trochoidal: circles whose centre walks along the centre line – the cutter is never engaged over its full width
     const width = e.type === 'slot' ? +e.w : +op.slotWidth || 0;
     const rr = width / 2 - t.dia / 2 - stl;
@@ -2677,6 +2760,11 @@ function genSlot(op, t, P, h, project) {
       } else if (i === 0) P.plungeAt(seq[0][0], seq[0][1], z, t.plunge); else P.feed(seq[0][0], seq[0][1], z, t.plunge);
       for (const q of seq.slice(1)) P.feed(q[0], q[1], z, t.feed);
     });
+    // "Schlichtdurchgang wiederholen": the bottom once more, back along the centre line
+    if (op.repeatFinish && lv.length) {
+      const seq = lv.length % 2 ? line.slice().reverse() : line;
+      for (const q of seq.slice(1)) P.feed(q[0], q[1], h.bottom, t.finishFeed ?? t.feed);
+    }
     // wider slot: finish the walls with one loop on size at the bottom
     if (e.type === 'slot' && +e.w > t.dia + 0.01) {
       const poly = ensureCCW(entityPolys(e)[0].map(X.tr));
@@ -3516,15 +3604,87 @@ function genFlat3d(op, t, P, h, stock, ctx) {
   if (op.flatType === 'scallop') {
     // "Art der Bahnen: Versatz": rings following the outline of every flat area, each further in by the stepover
     runs = [];
-    let region = flatRegion();
-    for (let guard = 0; region.length && guard < 2000; guard++) {
-      for (const path of region.map(fromC)) if (path.length > 2) runs.push(...dropRuns(densify(path, step, true), hm, t, stl, h.bottom, flat));
-      region = offsetPaths(region, -so);
+    const rings = region => {
+      for (let guard = 0; region.length && guard < 2000; guard++) {
+        for (const path of region.map(fromC)) if (path.length > 2) runs.push(...dropRuns(densify(path, step, true), hm, t, stl, h.bottom, flat));
+        region = offsetPaths(region, -so);
+      }
+    };
+    if (!op.flatOpen) rings(flatRegion());
+    else {
+      // "Offene Taschen optimieren": a flat area that has a wall on one side and is open on another gets passes
+      // that follow the wall, each further away by the stepover; every pass runs out over the open edges and the
+      // next one comes in from there – the area open to the outside first, the pass along the wall last. Areas
+      // with walls all round, or with none at all, keep their rings.
+      const n = hm.nx * hm.ny, lab = new Int32Array(n).fill(-1), isFlat = new Uint8Array(n);
+      for (let k = 0; k < n; k++) if (T[k] > -Infinity && gridSlope(hm, T, k) <= lim && base(hm.minX + (k % hm.nx) * hm.res, hm.minY + Math.floor(k / hm.nx) * hm.res)) isFlat[k] = 1;
+      const comps = [];
+      for (let k0 = 0; k0 < n; k0++) {
+        if (!isFlat[k0] || lab[k0] >= 0) continue;
+        const id = comps.length, z = T[k0], stack = [k0];
+        let cells = 0;
+        lab[k0] = id;
+        while (stack.length) {
+          const k = stack.pop(), i = k % hm.nx, j = (k - i) / hm.nx;
+          cells++;
+          for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const ii = i + di, jj = j + dj;
+            if (ii < 0 || jj < 0 || ii >= hm.nx || jj >= hm.ny) continue;
+            const q = jj * hm.nx + ii;
+            if (isFlat[q] && lab[q] < 0 && Math.abs(T[q] - z) < 0.02) { lab[q] = id; stack.push(q); }
+          }
+        }
+        comps.push({ id, z, cells });
+      }
+      const tidy = r => CL().Clipper.CleanPolygons(offsetPaths(offsetPaths(r, hm.res * 0.6), -hm.res * 0.6), hm.res * 0.3 * S);
+      const area = paths => paths.reduce((a, p) => a + Math.abs(CL().Clipper.Area(p)), 0) / (S * S);
+      for (const c of comps.sort((a, b) => b.z - a.z)) {
+        if (c.cells < 12) continue;
+        const Ci = tidy(rasterPolys(hm, k => lab[k] === c.id));
+        if (!Ci.length) continue;
+        const rim = offsetPaths(Ci, hm.res * 3);
+        // everything the cutter cannot enter at this height; the strip of it beside the area is the wall the passes follow
+        const high = rasterPolys(hm, k => T[k] > c.z + 0.02), wall = clip(high, rim, 'ctIntersection');
+        const low = clip(rasterPolys(hm, k => !(T[k] > c.z - 0.02)), rim, 'ctIntersection');
+        if (area(wall) < hm.res * hm.res * 6 || area(low) < hm.res * hm.res * 6) { rings(Ci); continue; }
+        const allowed = clip(offsetPaths(Ci, t.dia * 0.25 + hm.res), offsetPaths(high, hm.res * 0.5), 'ctDifference').map(fromC);
+        const inA = q => allowed.reduce((m, l) => m + (pointInPoly(q, l) ? 1 : 0), 0) % 2 === 1;
+        const passes = [];
+        for (let k = 0; k < 2000; k++) {
+          const made = [];
+          for (const path of offsetPaths(wall, hm.res * 0.75 + k * so).map(fromC)) {
+            if (path.length < 3) continue;
+            const pts = densify(path, step, true), m = pts.length, ok = pts.map(inA);
+            if (ok.every(Boolean)) { made.push([...pts, pts[0]].map(q => [q[0], q[1], c.z])); continue; }
+            const start = ok.findIndex((v, i) => v && !ok[(i + m - 1) % m]);
+            if (start < 0) continue;
+            let cur = null;
+            for (let s = 0; s < m; s++) {
+              const i = (start + s) % m;
+              if (ok[i]) (cur ||= []).push([pts[i][0], pts[i][1], c.z]);
+              else if (cur) { made.push(cur); cur = null; }
+            }
+            if (cur) made.push(cur);
+          }
+          const keep = made.filter(r => polyLen(r) > t.dia * 0.25);
+          if (!keep.length) break;
+          passes.push(keep);
+        }
+        if (!passes.length) { rings(Ci); continue; }
+        for (const p of passes.reverse()) runs.push(...p);
+      }
     }
   } else runs = zigzag(stock, +op.angle || 0, so, step).flatMap(l => dropRuns(l, hm, t, stl, h.bottom, flat)).filter(r => polyLen(r) > t.dia * 0.25);
   // "Schlichtdurchgang am Umriss": after the lines once round the outline of every flat area
   if (op.flatFinish && op.flatType !== 'scallop' && runs.length) for (const path of flatRegion().map(fromC)) if (path.length > 2) runs.push(...dropRuns(densify(path, step, true), hm, t, stl, h.bottom, flat));
   if (!runs.length) throw new Error('Keine flachen Bereiche gefunden – Grenzwinkel erhöhen');
+  // "Tiefenschnitte": the flat areas are taken down in several cuts, the upper ones first – every cut the same
+  // passes, lifted by the stepdown (never above the top height)
+  const nD = op.flatDepths ? Math.max(1, Math.min(50, Math.round(+op.flatSteps || 2))) : 1, sd = +op.flatStepdown > 0 ? +op.flatStepdown : 1;
+  for (let k = nD - 1; k > 0; k--) {
+    const up = runs.map(r => r.map(q => [q[0], q[1], q[2] + k * sd])).filter(r => r.every(q => q[2] <= h.top + 1e-6));
+    if (up.length) emitRuns(P, up, t, hm, stl, h.bottom, 0);
+  }
   emitRuns(P, runs, t, hm, stl, h.bottom, so * 1.5);
 }
 
@@ -3661,6 +3821,8 @@ function genPencil3d(op, t, P, h, stock, ctx) {
     const l = densify(l0, step), set = [];
     for (let k = nSide; k >= 1; k--) for (const sg of [1, -1]) { const q = beside(l, sg * k * soP); if (q.length > 1) set.push(q); }
     set.push(l);
+    // "Reihenfolge: Von innen nach außen": the line in the fillet first, then the passes beside it outwards
+    if (op.pencilOrder === 'inOut') set.reverse();
     return set.flatMap(q => dropRuns(q, hm, t, stl, h.bottom, () => true));
   });
   runs = runs.filter(r => polyLen(r) >= Math.max(1, t.dia * 0.5));
@@ -3732,10 +3894,18 @@ function genBlend3d(op, t, P, h, stock, ctx, project) {
   const { A, B, N } = guidePair(op, project, step);
   const n = Math.max(1, Math.ceil(Math.max(...A.map((p, i) => Math.hypot(p[0] - B[i][0], p[1] - B[i][1]))) / so));
   const runs = [];
-  for (let k = 0; k <= n; k++) {
+  // "Einfahrdurchgänge" / "Ausfahrdurchgänge": so many more passes before the first and after the second guide
+  // curve, in the same spacing; those before start "Erste Höhe" above the model and come down to it step by step,
+  // those after rise the same way
+  const cnt = (on, v) => (on ? Math.max(1, Math.min(50, Math.round(+v || 1))) : 0);
+  const nIn = cnt(op.blendIn, op.blendInCount), nOut = cnt(op.blendOut, op.blendOutCount);
+  const hIn = Math.max(0, +op.blendInHeight || 0), hOut = Math.max(0, +op.blendOutHeight || 0);
+  for (let k = -nIn; k <= n + nOut; k++) {
     const s = k / n, line = A.map((p, i) => [p[0] * (1 - s) + B[i][0] * s, p[1] * (1 - s) + B[i][1] * s]);
-    if (k % 2) line.reverse();
-    runs.push(...dropRuns(densify(line, step), hm, t, stl, h.bottom, () => true));
+    if ((k + nIn) % 2) line.reverse();
+    const lift = k < 0 ? (hIn * -k) / nIn : k > n ? (hOut * (k - n)) / nOut : 0;
+    const made = dropRuns(densify(line, step), hm, t, stl, h.bottom, () => true);
+    runs.push(...(lift ? made.map(r => r.map(q => [q[0], q[1], q[2] + lift])) : made));
   }
   emitRuns(P, runs, t, hm, stl, h.bottom, so * 2);
 }
@@ -4607,7 +4777,7 @@ function generateOpInner2(op, project, stock, ctx, t, s) {
   if (op.rapidRetract === false) { P.noRapidUp = true; P.upFeed = +op.highFeed || t.feed; }
   if (op.keepDown) { P.keepDown = true; P.keepDist = +op.keepDownDist || t.dia; P.lift = +op.liftHeight || 0; P.linkFeed = t.transitionFeed ?? t.feed; }
   let extra = {};
-  RUN_OPT = RUN_OPS.includes(op.type) ? { fil: op.fillets && +op.filletR > 0 ? +op.filletR : 0, up: op.upDown === 'up' || op.upDown === 'down' ? op.upDown : null, ext: +op.tanExt > 0 ? +op.tanExt : 0, minLen: +op.minRunLen > 0 ? +op.minRunLen : 0, revOrder: !!op.revOrder, rev: !!op.outsideIn && ['spiral3d', 'radial3d', 'scallop3d', 'morphspiral3d'].includes(op.type) } : null;
+  RUN_OPT = RUN_OPS.includes(op.type) ? { fil: op.fillets && +op.filletR > 0 ? +op.filletR : 0, up: op.upDown === 'up' || op.upDown === 'down' ? op.upDown : null, ext: +op.tanExt > 0 ? +op.tanExt : 0, minLen: +op.minRunLen > 0 ? +op.minRunLen : 0, revOrder: !!op.revOrder, oneWay: op.runDir === 'one', rev: !!op.outsideIn && ['spiral3d', 'radial3d', 'scallop3d', 'morphspiral3d'].includes(op.type) } : null;
   // "Spitzenhöhe" instead of a stepover (cutters with a ball or a corner radius)
   if (CUSP_OPS.includes(op.type) && +op.cusp > 0) { const so = cuspStepover(cuspRadius(t), +op.cusp); if (so > 0) op = { ...op, stepoverMm: so }; }
   if (op.type === 'rotary' || op.type === 'rotaryRough' || op.type === 'rotaryWrap') return genRotary(op, t, stock, ctx, h, project);
@@ -4618,7 +4788,7 @@ function generateOpInner2(op, project, stock, ctx, t, s) {
   switch (op.type) {
     case 'face': extra = genFace(op, t, P, h, stock) || {}; break;
     case 'contour': extra = genContour(op, t, P, h, project, stock) || {}; break;
-    case 'pocket': extra = genPocket(op, t, P, h, project) || {}; break;
+    case 'pocket': extra = genPocket(op, t, P, h, project, stock) || {}; break;
     case 'adaptive': genAdaptive(op, t, P, h, project, stock); break;
     case 'chamfer': genChamfer(op, t, P, h, project); break;
     case 'drill': extra = genDrill(op, t, P, h, project) || {}; break;
