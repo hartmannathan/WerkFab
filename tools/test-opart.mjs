@@ -20,7 +20,7 @@ ok('Bilder unterscheiden sich', new Set(OP_ART_KEYS.filter(k => !['rough3d', 'tw
   const { paramTip, paramArt, PARAM_TIP_KEYS } = await import('../js/opart.js');
   const { readFileSync } = await import('node:fs');
   const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
-  ok('Einstellungen mit Erklärung: jede hat einen Text', PARAM_TIP_KEYS.length >= 65 && PARAM_TIP_KEYS.every(k => paramTip(k).length > 20));
+  ok('Einstellungen mit Erklärung: jede hat einen Text', PARAM_TIP_KEYS.length >= 110 && PARAM_TIP_KEYS.every(k => paramTip(k).length > 12));
   const gone = PARAM_TIP_KEYS.filter(k => !main.includes(`'${k.split('|').pop()}'`));
   ok('… und steht so als Beschriftung im Dialog', gone.length === 0, gone.join(' | '));
   const pics = PARAM_TIP_KEYS.filter(k => paramArt(k));

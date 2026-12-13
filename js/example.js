@@ -1,6 +1,7 @@
 // Demo part: parametric plate with rounded pocket, counterbored holes and filleted
 // top edge, plus a complete CAM setup.
 import { newProject } from './state.js';
+import { STEP_BLOCK } from './examplestep.js';
 
 const XY = z => ({ o: [0, 0, z], x: [1, 0, 0], n: [0, 0, 1] });
 
@@ -380,5 +381,227 @@ export function exampleDesign() {
     { id: 'utS', type: 'untrim', name: 'Loch schließen (Trimmen aufheben)', faces: [[305, 305, 0]] },
     { id: 'sgS', type: 'straighten', name: 'Fläche begradigen', faces: [[160, 261.25, 10]] },
   ];
+  return p;
+}
+
+
+// Puts an example beside the others: every feature and operation id gets a prefix and everything with a place
+// in space moves by (dx, dy, dz). The lathe turns about the Z axis of the model, so a turned part only moves along Z;
+// the Z values of its operations move with it.
+function placed(p, pre, dx, dy, dz = 0) {
+  const ids = new Set(p.features.map(f => f.id));
+  const ren = v => (typeof v === 'string' && ids.has(v) ? pre + v : v);
+  const mv = q => (Array.isArray(q) && q.length === 3 && q.every(n => typeof n === 'number') ? [q[0] + dx, q[1] + dy, q[2] + dz] : q);
+  const features = p.features.map(f => {
+    const g = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, ren(v)]));
+    if (g.plane?.o) g.plane = { ...g.plane, o: [g.plane.o[0] + dx, g.plane.o[1] + dy, g.plane.o[2] + dz] };
+    if (['box', 'sphere', 'cylinder'].includes(g.type)) { g.x += dx; g.y += dy; g.z += dz; }
+    for (const k of ['edges', 'faces']) if (Array.isArray(g[k])) g[k] = g[k].map(mv);
+    return g;
+  });
+  const ops = p.cam.ops.map(o => {
+    const g = Object.fromEntries(Object.entries(o).map(([k, v]) => [k, ren(v)]));
+    g.id = pre + o.id;
+    if (typeof g.cx === 'number') g.cx += dx;
+    if (typeof g.cy === 'number') g.cy += dy;
+    if (dz) for (const k of ['z', 'zStart', 'zEnd']) if (typeof g[k] === 'number') g[k] += dz;
+    return g;
+  });
+  return { features, ops };
+}
+
+// Whole test part: one project with everything the app can do at least once – every modelling step (the design
+// test part plus gears, moved faces, a point cloud, a sketch with every constraint), an assembly with every joint
+// and every motion link, and three setups: milling with every milling strategy, turning with every turning
+// operation including the driven tools, and a fourth axis. The parts that need a stored file (meshes with every
+// mesh step, canvas, decal, STEP import) come from exampleAllAssets().
+export function exampleAll() {
+  const p = exampleDesign();
+  p.name = 'Gesamttestteil';
+  const mill = exampleMilling(), turn = exampleTurning(), ZT = -150; // the shaft hangs under the plate, on the Z axis
+  const M = placed(mill, 'M_', 600, 0), D = placed(turn, 'D_', 0, 0, ZT);
+  const sk = (id, name, plane, entities, extra = {}) => ({ id, type: 'sketch', name, hidden: true, plane, entities, ...extra });
+  const box = (id, name, x, y, z, w, d, h, op = 'new') => ({ id, type: 'box', name, x, y, z, w, d, h, op });
+  const GEAR = { m: 2, z: 20, width: 10, alpha: 20, shift: 0, backlash: 0, bore: 8, beta: 20, hand: 'right', z2: 20, sigma: 90, z1: 1, q: 10, length: 40, chain: '08B', z0: 0, axis: 'z', op: 'new' };
+  const gears = [['spur', 'Stirnrad'], ['helical', 'Schrägstirnrad'], ['herringbone', 'Pfeilrad'], ['internal', 'Hohlrad'], ['rack', 'Zahnstange'], ['bevel', 'Kegelrad'], ['worm', 'Schnecke'], ['wormwheel', 'Schneckenrad'], ['sprocket', 'Kettenrad']]
+    .map(([kind, name], i) => ({ id: 'gr' + i, type: 'gear', name, kind, ...GEAR, x: i * 75, y: 400 }));
+  // assembly: a rail with one small block for every joint and every motion link
+  const JX = 0, JY = 520;
+  const blocks = ['Starr', 'Drehgelenk', 'Schiebegelenk', 'Zylindrisch', 'Planar', 'Kugel', 'Übersetzung', 'Zahnrad', 'Zahnstange', 'Schraube', 'Nocken']
+    .map((name, i) => box('jb' + i, 'Gelenkteil ' + name, JX + 6 + i * 26, JY + 4, 6, 14, 14, 10));
+  const J = (i, type, name, extra = {}) => ({ id: 'jt' + i, name, type, child: 'jb' + i, parent: 'jbB', origin: [JX + 13 + i * 26, JY + 11, 6], axis: 'z', value: 0, value2: 0, value3: 0, min: type === 'slider' ? 0 : -180, max: type === 'slider' ? 20 : 180, ...extra });
+  p.features.push(
+    ...gears,
+    // direct edit: the wall of a hole moves
+    box('bxMF', 'Platte mit Bohrung', 0, 460, 0, 50, 30, 10),
+    { id: 'cyMF', type: 'cylinder', name: 'Bohrung', x: 12, y: 475, z: 0, r: 4, h: 10, op: 'cut', target: 'bxMF' },
+    { id: 'mfF', type: 'movefaces', name: 'Flächen verschieben', faces: [[16, 475, 5]], dx: 20, dy: 0, dz: 0, copy: false },
+    { id: 'pcA', type: 'pointcloud', name: 'Punktwolke', file: 'welle.xyz', size: 2,
+      pts: Array.from({ length: 21 * 21 }, (_, i) => { const u = i % 21, v = Math.floor(i / 21); return [80 + u * 2, 460 + v * 2, +(5 + 3 * Math.sin(u / 3) * Math.cos(v / 4)).toFixed(3)]; }).flat() },
+    // a sketch with every kind of element and every constraint
+    sk('skAll', 'Skizze mit allen Elementen und Abhängigkeiten', { o: [150, 460, 0], x: [1, 0, 0], n: [0, 0, 1] }, [
+      { id: 'a1', type: 'poly', pts: [[0, 0], [20, 0]] },
+      { id: 'a2', type: 'poly', pts: [[0, 10], [20, 10]] },
+      { id: 'a3', type: 'poly', pts: [[30, 0], [30, 15]] },
+      { id: 'a4', type: 'poly', pts: [[40, 0], [55, 0]] },
+      { id: 'a5', type: 'poly', pts: [[10, 0], [10, -8]] },
+      { id: 'a6', type: 'poly', curve: 'arc', pts: [[40, 20], [47, 27], [54, 20]] },
+      { id: 'a7', type: 'poly', closed: true, pts: [[60, 0], [75, 0], [70, 12]] },
+      { id: 'o1', type: 'circle', cx: 10, cy: 30, r: 5 },
+      { id: 'o2', type: 'circle', cx: 10, cy: 30, r: 8 },
+      { id: 'o3', type: 'circle', cx: 22, cy: 30, r: 3 },
+      { id: 'o4', type: 'circle', cx: 38, cy: 30, r: 3 },
+      { id: 'r1', type: 'rect', x: 60, y: 20, w: 20, h: 12, r: 2 },
+      { id: 's1', type: 'slot', cx: 20, cy: 50, len: 16, w: 6, rot: 0 },
+      { id: 'l1', type: 'ellipse', cx: 50, cy: 50, rx: 10, ry: 5, rot: 0 },
+      { id: 'n1', type: 'ngon', cx: 75, cy: 50, r: 7, n: 6, rot: 0 },
+      { id: 't1', type: 'text', x: 0, y: 62, text: 'WerkFab', size: 8 },
+      { id: 'p1', type: 'point', x: 90, y: 10 },
+    ], { constraints: [
+      { id: 'q1', type: 'fix', refs: ['a1:p0'], at: [0, 0] },
+      { id: 'q2', type: 'horizontal', refs: ['a1:l0'] },
+      { id: 'q3', type: 'parallel', refs: ['a2:l0', 'a1:l0'] },
+      { id: 'q4', type: 'equal', refs: ['a2:l0', 'a1:l0'] },
+      { id: 'q5', type: 'perpendicular', refs: ['a3:l0', 'a1:l0'] },
+      { id: 'q6', type: 'vertical', refs: ['a3:l0'] },
+      { id: 'q7', type: 'collinear', refs: ['a4:l0', 'a1:l0'] },
+      { id: 'q8', type: 'midpoint', refs: ['a5:p0', 'a1:l0'] },
+      { id: 'q9', type: 'coincident', refs: ['a7:p0', 'a4:p1'] },
+      { id: 'q10', type: 'concentric', refs: ['o2:o', 'o1:o'] },
+      { id: 'q11', type: 'symmetric', refs: ['o3:c', 'o4:c', 'a3:l0'] },
+      { id: 'q12', type: 'tangent', refs: ['o3:o', 'o2:o'] },
+      { id: 'q13', type: 'dim', kind: 'length', refs: ['a1:l0'], value: 20 },
+      { id: 'q14', type: 'dim', kind: 'radius', refs: ['o1:o'], value: 5 },
+      { id: 'q15', type: 'dim', kind: 'diameter', refs: ['o2:o'], value: 16 },
+      { id: 'q16', type: 'dim', kind: 'dist', refs: ['a4:p0', 'a4:p1'], value: 15 },
+      { id: 'q17', type: 'dim', kind: 'hdist', refs: ['a1:p0', 'a3:p0'], value: 30 },
+      { id: 'q18', type: 'dim', kind: 'vdist', refs: ['a1:p0', 'a2:p0'], value: 10 },
+      { id: 'q19', type: 'dim', kind: 'pldist', refs: ['o1:c', 'a1:l0'], value: 30 },
+      { id: 'q20', type: 'dim', kind: 'angle', refs: ['a3:l0', 'a1:l0'], value: 90 },
+    ] }),
+    box('jbB', 'Gelenkschiene', JX, JY, 0, 292, 22, 6),
+    ...blocks,
+    ...M.features, ...D.features,
+    // driven tools on the lathe: contours on the face and on a plane beside the shaft that is wrapped on it
+    sk('D_skF1', 'Kontur Planfläche', { o: [0, 0, 70 + ZT], x: [1, 0, 0], n: [0, 0, 1] }, [{ id: 'f1', type: 'circle', cx: 0, cy: 0, r: 7.2 }]),
+    sk('D_skF2', 'Tasche Planfläche', { o: [0, 0, 70 + ZT], x: [1, 0, 0], n: [0, 0, 1] }, [{ id: 'f2', type: 'rect', x: 5.6, y: -2, w: 3.4, h: 4, r: 1.2 }]),
+    sk('D_skW1', 'Kontur Mantelfläche', { o: [15, 0, ZT], x: [0, 1, 0], n: [1, 0, 0] }, [{ id: 'w1', type: 'poly', closed: false, pts: [[-12, 6], [0, 22], [12, 6]] }]),
+    sk('D_skW2', 'Tasche Mantelfläche', { o: [15, 0, ZT], x: [0, 1, 0], n: [1, 0, 0] }, [{ id: 'w2', type: 'rect', x: 20, y: 8, w: 12, h: 14, r: 3 }]),
+    // bar along X for the fourth axis, with a sketch on a tangent plane that is wrapped on it
+    sk('R_sk', 'Stab 4. Achse', { o: [600, 220, 20], x: [0, 1, 0], n: [1, 0, 0] }, [{ id: 'rc', type: 'circle', cx: 0, cy: 0, r: 15 }]),
+    { id: 'R_ex', type: 'extrude', name: 'Stab 4. Achse', sketch: 'R_sk', profiles: 'all', distance: 80, extent: 'one', op: 'new' },
+    sk('R_skW', 'Abwicklung', { o: [600, 220, 35], x: [1, 0, 0], n: [0, 0, 1] }, [{ id: 'rw', type: 'poly', closed: false, pts: [[15, -20], [30, 20], [45, -20], [60, 20]] }]),
+  );
+  p.assembly = { placements: {}, joints: [
+    J(0, 'rigid', 'Starr'), J(1, 'revolute', 'Drehgelenk'), J(2, 'slider', 'Schiebegelenk', { axis: 'y' }), J(3, 'cylindrical', 'Zylindrisch'), J(4, 'planar', 'Planar'), J(5, 'ball', 'Kugel'),
+    J(6, 'revolute', 'Übersetzung 2:1', { link: { kind: 'ratio', from: 'jt1', ratio: 2 } }),
+    J(7, 'revolute', 'Zahnradpaar', { link: { kind: 'gear', from: 'jt1', z1: 20, z2: 40 } }),
+    J(8, 'slider', 'Zahnstange', { axis: 'y', link: { kind: 'rack', from: 'jt1', dia: 20, reverse: false } }),
+    J(9, 'slider', 'Spindel', { axis: 'y', link: { kind: 'screw', from: 'jt1', lead: 5, reverse: false } }),
+    J(10, 'slider', 'Nocken', { axis: 'y', link: { kind: 'cam', from: 'jt1', throw: 5, phase: 0, dwell: 0 } }),
+  ] };
+  // names, appearances and textures of bodies; annotations, comments, configurations, a named view, the drawing
+  p.bodyMeta = { bxMF: { name: 'Platte mit verschobener Bohrung', appearance: 'alu_anod_blue' }, jbB: { name: 'Gelenkschiene', appearance: 'alu_satin' },
+    gr0: { tex: { kind: 'brushed', size: 20, rot: 0, ox: 0, oy: 0 } }, gr4: { tex: { kind: 'knurl', size: 6, rot: 0, ox: 0, oy: 0 } }, jb0: { tex: { kind: 'carbon', size: 8, rot: 45, ox: 0, oy: 0 } },
+    jb1: { tex: { kind: 'wood', size: 30, rot: 0, ox: 0, oy: 0 } }, jb2: { tex: { kind: 'checker', size: 5, rot: 0, ox: 0, oy: 0 } }, jb3: { tex: { kind: 'noise', size: 10, rot: 0, ox: 0, oy: 0 } } };
+  p.pmi = [{ id: 'pm1', at: [25, 475, 10], rows: [['Anmerkung', 'Bohrung um 20 mm verschoben']] }, { id: 'pm2', at: [36, 475, 5], rows: [['Ø', '8 mm'], ['Länge', '10 mm']] }];
+  p.comments = [{ id: 'cm1', text: 'Gesamttestteil: jede Funktion mindestens einmal. Nach Änderungen am Programm laden und Zeitachse, Fertigung und Baugruppe auf Fehler prüfen.', date: 1797120000000 }];
+  p.configs = [{ name: 'Standard', values: { L: '220', B: '160', T: '20', rKnopf: '12' } }, { name: 'Großer Knopf', values: { L: '220', B: '160', T: '20', rKnopf: '14' } }];
+  p.views = [{ name: 'Fräsen von vorn', pos: [680, -260, 160], target: [680, 55, 15], up: [0, 0, 1], zoom: 1 }];
+  p.drawing = { sheet: 'A3', scale: 'auto', hidden: true, dims: true, views: { front: true, top: true, left: true, iso: true }, title: { name: 'Gesamttestteil' } };
+  // tools: the standard ones with the reach of the milling test part, the lathe tools, the driven ones, a probe
+  p.cam.tools = [...mill.cam.tools, ...turn.cam.tools.filter(t => !mill.cam.tools.some(q => q.id === t.id)),
+    { id: 'L8', number: 18, name: 'Bohrer Ø2 angetrieben', type: 'drill', dia: 2, angle: 118, fluteLen: 15, length: 40, rpm: 4000, feed: 120, plunge: 80, stepdown: 1, stepover: 0.5 },
+    { id: 'L9', number: 19, name: 'Schaftfräser Ø6 angetrieben', type: 'flat', dia: 6, flutes: 3, fluteLen: 16, length: 50, rpm: 3000, feed: 200, plunge: 60, stepdown: 1, stepover: 0.5 },
+    { id: 'L10', number: 21, name: 'Schaftfräser Ø2 angetrieben', type: 'flat', dia: 2, flutes: 2, fluteLen: 8, length: 40, rpm: 6000, feed: 120, plunge: 40, stepdown: 0.5, stepover: 0.4 },
+    { id: 'P1', number: 20, name: '3D-Taster Ø6', type: 'probe', dia: 6, rpm: 0, feed: 300, plunge: 300, stepdown: 1, stepover: 0.5 }];
+  const sM = p.cam.setups[0], sT = { ...turn.cam.setups[0], id: 'S_drehen' }, sR = { ...sM, id: 'S_achse4', name: '4. Achse', bodies: ['R_ex'], stockMode: 'cylFixed', stockAxisPick: true, stockAxis: 'x', stockDia: 32, stockLen: 82, stockFront: 1 };
+  Object.assign(sM, { name: 'Fräsen', bodies: ['M_exB'] });
+  sT.bodies = ['D_rv1'];
+  const s5 = { ...sM, id: 'S_achse5', name: '5 Achsen' };
+  p.cam.setups = [sM, s5, sT, sR];
+  const o = { enabled: true };
+  const part = D.ops.pop();
+  p.cam.ops = [
+    ...M.ops.map(q => ({ ...q, setup: sM.id })),
+    { ...o, id: 'M_pr', setup: sM.id, type: 'probe', name: 'Antasten', tool: 'P1', sketch: 'M_skH', entities: 'all', probeUse: 'check', geomSource: 'sketch' },
+    { ...o, id: 'M_nc', setup: sM.id, type: 'manual', name: 'Manuelle NC', manualKind: 'comment', manualText: 'Teil wenden', manualSec: 1 },
+    ...D.ops.map(q => ({ ...q, setup: sT.id })),
+    { ...o, id: 'D_lv1', setup: sT.id, type: 'tlive', name: 'Lochkreis axial', tool: 'L8', dir: 'axial', pitchDia: 14.5, count: 4, startAngle: 45, depth: 5, peck: 2 },
+    { ...o, id: 'D_lv2', setup: sT.id, type: 'tlive', name: 'Querbohrungen', tool: 'L8', dir: 'radial', z: 15 + ZT, angles: '0; 120; 240', depth: 8 },
+    { ...o, id: 'D_ms1', setup: sT.id, type: 'tslot', name: 'Passfedernuten', tool: 'L9', zStart: 28 + ZT, zEnd: 10 + ZT, depth: 3, count: 2, startAngle: 0, stepdown: 1.5 },
+    { ...o, id: 'D_mf1', setup: sT.id, type: 'tflat', name: 'Zweiflach SW16', tool: 'L9', width: 16, length: 8, count: 2, startAngle: 0 },
+    { ...o, id: 'D_c1', setup: sT.id, type: 'tcontour', name: 'Kontur Planfläche', tool: 'L10', sketch: 'D_skF1', entities: 'all', depth: 1, side: 'on', stepdown: null, wrapDia: null },
+    { ...o, id: 'D_c2', setup: sT.id, type: 'tpocket', name: 'Tasche Planfläche', tool: 'L10', sketch: 'D_skF2', entities: 'all', depth: 1, side: 'on', stepdown: null, stepover: 0.4, wrapDia: null },
+    { ...o, id: 'D_c3', setup: sT.id, type: 'twrap', name: 'Kontur Mantelfläche', tool: 'L10', sketch: 'D_skW1', entities: 'all', depth: 1, side: 'on', stepdown: null, wrapDia: null },
+    { ...o, id: 'D_c4', setup: sT.id, type: 'twpocket', name: 'Tasche Mantelfläche', tool: 'L10', sketch: 'D_skW2', entities: 'all', depth: 1, side: 'on', stepdown: null, stepover: 0.4, wrapDia: null },
+    { ...part, setup: sT.id },
+    // fourth axis: roughing, the three patterns of the rotary finish, a sketch wrapped on the bar
+    { ...o, id: 'R_1', setup: sR.id, type: 'rotaryRough', name: '4-Achs-Schruppen', tool: 'T1', stepoverMm: 3, angleStep: 4, stepdown: 1.2, stockToLeave: 0.3 },
+    { ...o, id: 'R_2', setup: sR.id, type: 'rotary', name: '4-Achs-Rotation (Spirale)', tool: 'T4', stepoverMm: 0.9, angleStep: 3, pattern: 'helix' },
+    { ...o, id: 'R_3', setup: sR.id, type: 'rotary', name: '4-Achs-Rotation (Linien)', tool: 'T4', stepoverMm: 0.9, angleStep: 3, pattern: 'line' },
+    { ...o, id: 'R_4', setup: sR.id, type: 'rotary', name: 'Rotationskontur', tool: 'T4', stepoverMm: 0.9, angleStep: 3, pattern: 'rings' },
+    { ...o, id: 'R_5', setup: sR.id, type: 'rotaryWrap', name: '4-Achs-Abwicklung', tool: 'T2', sketch: 'R_skW', entities: 'all', depth: 0.5, stepdown: null, wrapDia: null },
+    // five axes: the strategies with a tilted tool, swarf cutting with one and with several passes
+    ...[
+      { type: 'rough3d', name: 'Mehrachs-Schruppen', tool: 'T9', stockToLeave: 0.3, stepdown: 18, stepover: 0.12, ramp: 3, strategy: 'adaptive' },
+      { type: 'parallel3d', name: '5-Achs 3D-Parallel', tool: 'T4' },
+      { type: 'contour3d', name: '5-Achs 3D-Kontur', tool: 'T4' },
+      { type: 'scallop3d', name: '5-Achs HSC-Kontur', tool: 'T4', stepoverMm: 0.48 },
+      { type: 'spiral3d', name: '5-Achs 3D-Spirale', tool: 'T4', stepoverMm: 0.48, cx: 715, cy: 55 },
+      { type: 'radial3d', name: '5-Achs 3D-Radial', tool: 'T4', stepoverMm: 0.48, cx: 715, cy: 55 },
+      { type: 'flow3d', name: '5-Achs Fluss', tool: 'T4', sketch: 'M_skK', stepoverMm: 0.48, geomSource: 'sketch' },
+      { type: 'morph3d', name: '5-Achs Flächen-Morph', tool: 'T4', sketch: 'M_skK', stepoverMm: 0.48, geomSource: 'sketch' },
+      { type: 'pencil3d', name: '5-Achs Hohlkehle', tool: 'T10', pencilAngle: 20 },
+      { type: 'project3d', name: '5-Achs 3D-Projizieren', tool: 'T2', depth: 0.3, sketch: 'M_skW', geomSource: 'sketch' },
+      { type: 'contour3d', name: '5-Achs-Wälzfräsen', tool: 'T1', toolAxis: 'swarf', stepdown: 4 },
+      { type: 'contour3d', name: 'Wälzfräsen mehrfach', tool: 'T1', toolAxis: 'swarf', stepdown: 4, swarfMulti: true, swarfPasses: 2 },
+    ].map((q, i) => ({ ...M.ops[0], sketch: '', geomSource: undefined, retractPolicy: 'stock', toolAxis: 'normal', maxTilt: 30, heights: q.type === 'rough3d' ? undefined : { bottom: { from: 'modelBottom', offset: 18 } }, ...q, id: 'X_' + (i + 1), setup: s5.id })),
+  ];
+  return p;
+}
+
+// The parts of the whole test part that live in stored files: two meshes with every mesh step, a canvas, a decal.
+// put(text) stores a file and gives its key, encodeMesh packs { pos, idx }.
+export async function exampleAllAssets(p, put, encodeMesh) {
+  const cube = (x, y, z, w, d, h) => ({
+    pos: new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1].map((v, i) => [x + v * w, y + v * d, z + v * h][i % 3])),
+    idx: new Uint32Array([0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]),
+  });
+  const mesh = async (id, name, m, extra = {}) => ({ id, type: 'meshimport', name, file: name + '.stl', blob: await put(encodeMesh(m)), unit: 'mm', yUp: false, center: false, floor: false, dx: 0, dy: 0, dz: 0, ...extra });
+  const mo = (id, kind, name, target, extra = {}) => ({ id, type: 'meshop', kind, name, target, ...extra });
+  const svg = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100"><rect width="200" height="100" fill="#f4f6f8"/><rect x="6" y="6" width="188" height="88" fill="none" stroke="#1c6fd1" stroke-width="4"/><path d="M30 28l14 46 14-34 14 34 14-46" fill="none" stroke="#1c6fd1" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="140" cy="50" r="24" fill="none" stroke="#4d5a68" stroke-width="6"/></svg>');
+  const img = await put(svg);
+  p.features.push(
+    await mesh('nmA', 'Netzwürfel', cube(420, 600, 0, 40, 30, 20)),
+    mo('moA1', 'refine', 'Netz verfeinern', 'nmA', { maxEdge: 5, levels: 3 }),
+    mo('moA2', 'smooth', 'Glätten', 'nmA', { iterations: 2, strength: 0.3 }),
+    mo('moA3', 'reduce', 'Reduzieren', 'nmA', { percent: 60 }),
+    mo('moA4', 'repair', 'Reparieren', 'nmA', { tol: 0.001, holes: true, orient: true }),
+    mo('moA5', 'flip', 'Normalen umkehren', 'nmA'),
+    mo('moA6', 'flip', 'Normalen zurück', 'nmA'),
+    mo('moA7', 'transform', 'Netz verschieben/drehen', 'nmA', { dx: 0, dy: 0, dz: 2, rx: 0, ry: 0, rz: 10, scale: 1 }),
+    mo('moA8', 'offset', 'Netz versetzen', 'nmA', { distance: 0.5 }),
+    mo('moA9', 'hollow', 'Aushöhlen', 'nmA', { thickness: 2 }),
+    mo('moA10', 'cut', 'Ebenenschnitt', 'nmA', { axis: 'z', offset: 16, keep: 'neg', cap: true }),
+    mo('moA11', 'layflat', 'Auf Fläche legen', 'nmA', { rank: 1 }),
+    await mesh('nmB', 'Netzquader', cube(480, 600, 0, 30, 30, 12)),
+    await mesh('nmC', 'Netzklotz', cube(500, 610, 6, 20, 30, 12)),
+    mo('moB1', 'boolean', 'Netze verrechnen', 'nmB', { other: 'nmC', op: 'union' }),
+    mo('moB2', 'remesh', 'Neu vernetzen', 'nmB', { edge: 4 }),
+    mo('moB3', 'mirror', 'Netz spiegeln', 'nmB', { axis: 'y', offset: 645, keep: true }),
+    mo('moB4', 'split', 'Körper trennen', 'nmB'),
+    await mesh('nmD', 'Netzteil 1', cube(420, 660, 0, 20, 20, 10)),
+    await mesh('nmE', 'Netzteil 2', cube(445, 660, 0, 20, 20, 10)),
+    mo('moD1', 'combine', 'Netze vereinen', 'nmD', { other: 'nmE' }),
+    // direct edit of a mesh: the two triangles of the top move up, the two of a side are deleted
+    await mesh('nmF', 'Netz Fläche verschieben', cube(420, 690, 0, 20, 20, 10)),
+    mo('moF1', 'movefaces', 'Netzflächen verschieben', 'nmF', { tris: [2, 2], dist: 4, dx: 0, dy: 0, dz: 0 }),
+    await mesh('nmG', 'Netz Fläche löschen', cube(445, 690, 0, 20, 20, 10)),
+    mo('moG1', 'delfaces', 'Netzflächen löschen', 'nmG', { tris: [2, 2] }),
+    { id: 'imA', type: 'import', name: 'Importquader', file: 'Importquader.step', format: 'step', blob: await put(STEP_BLOCK), op: 'new', scale: 1, yUp: false, rz: 0, dx: 480, dy: 690, dz: 0 },
+    { id: 'cvA', type: 'canvas', name: 'Ansichtsbereich', blob: img, plane: { o: [-130, 400, 0], x: [1, 0, 0], n: [0, 0, 1] }, w: 100, aspect: 2, dx: 0, dy: 0, rot: 0, opacity: 0.6, flip: false },
+    { id: 'dcA', type: 'decal', name: 'Aufkleber', blob: img, plane: { o: [25, 485, 10], x: [1, 0, 0], n: [0, 0, 1] }, w: 16, aspect: 2, dx: 0, dy: 0, rot: 0, opacity: 1, flip: false },
+  );
   return p;
 }

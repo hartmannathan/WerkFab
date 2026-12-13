@@ -31,6 +31,7 @@ export function turnProfile(bodies, box) {
       for (const bvh of bvhs) { const hit = bvh.raycastFirst(ray, THREE.DoubleSide); if (hit) best = Math.max(best, Rout - hit.distance); }
     }
     r[i] = best;
+    const innerAt = z => {
     let inner = Infinity;
     for (let k = 0; k < 16 && best > 0; k++) {
       const a = ((k + 0.5) / 16) * Math.PI * 2;
@@ -42,6 +43,15 @@ export function turnProfile(bodies, box) {
         inner = hits.length % 2 ? 0 : Math.min(inner, hits[0]);
       }
       if (inner === 0) break;
+    }
+    return inner;
+    };
+    let inner = innerAt(z);
+    // a sample at the height of a flat shoulder inside the bore: the rays lie in that face and count its crossings
+    // at random ("axis in material"). Just above and just below tell what is there; a real floor stays a floor.
+    if (inner === 0 && best > 0) {
+      const lo = innerAt(Math.max(z0 + 1e-4, z - 0.37 * dz)), hi = innerAt(Math.min(z1 - 1e-4, z + 0.37 * dz));
+      if (lo > 0 && hi > 0) inner = Math.min(lo, hi);
     }
     ri[i] = best > 0 && Number.isFinite(inner) ? inner : 0;
   }

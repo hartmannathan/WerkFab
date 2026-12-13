@@ -31,7 +31,7 @@ export const DEFAULTS = {
   density: 'normal',        // normal | compact | roomy
   uiFont: 'system',         // key of FONTS
   panelOpacity: 100,        // floating windows: 60 … 100 %
-  iconColor: 'accent',      // accent | neutral | custom
+  iconColor: 'steel',       // steel | accent | neutral | custom
   iconCustom: '#7f93a8',
   iconSize: 'normal',       // small | normal | large
   colorVision: 'off',       // off | redgreen | blueyellow: status colours that do not rely on red against green
@@ -178,12 +178,14 @@ export function getSettings() {
   if (cur) return cur;
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
+  // the steel look of the icons replaced the accent-coloured one as the standard: a stored "accent" from before is the old default
+  if (saved.iconColor === 'accent' && !saved.iconLook) delete saved.iconColor;
   cur = { ...DEFAULTS, ...saved };
   return cur;
 }
 
 export function saveSettings(patch) {
-  cur = { ...getSettings(), ...patch };
+  cur = { ...getSettings(), ...patch, iconLook: 2 };
   try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch { /* storage unavailable */ }
   return cur;
 }

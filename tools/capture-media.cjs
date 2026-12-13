@@ -140,8 +140,14 @@ app.whenReady().then(async () => {
     await still('13-anzeige');
     await click('[data-nav=look]');
     await sleep(500);
+    // the drawing workspace with the views of the example
+    await workspace('drawing');
+    await sleep(6000);
+    await still('14-zeichnung');
+    await workspace('design');
+    await sleep(1000);
   };
-  // the two test parts: stills 09 / 10 / 11 and the frames of testteile.gif
+  // the test parts: stills 09 / 10 / 11 / 15 and the frames of testteile.gif
   const settled = () => js(`const m = await window.werkfabAgent.call('get_model', {}); return Object.keys(m.errors || {}).length;`);
   // no recomputation running for 5 s in a row (the big part recomputes once more when the full kernel is ready)
   const idle = async (maxMin = 12) => { let calm = 0; for (let t = 0; t < maxMin * 60 && calm < 5; t++) { await sleep(1000); calm = (await js(`return !!document.getElementById('regenProgress');`)) ? 0 : calm + 1; } };
@@ -181,6 +187,16 @@ app.whenReady().then(async () => {
     await still('11-fraestestteil-simulation');
     if (ONLY !== 'teststills') for (let i = 0; i < 8; i++) await frame();
     console.log('frames', fno);
+    // the whole test part: everything in one project
+    await click('#simClose').catch(() => {});
+    await sleep(800);
+    await workspace('design');
+    await click('[data-act=example-all]');
+    await sleep(20000);
+    await idle();
+    for (let i = 0; i < 6 && (await settled()); i++) { await sleep(3000); await idle(); }
+    await click('[data-view=iso]'); await sleep(700); await click('[data-nav=fit]'); await sleep(900); await zoom(4);
+    await still('15-gesamttestteil');
   };
   try {
     if (ONLY === 'extra') { await extra(); app.quit(); return; }

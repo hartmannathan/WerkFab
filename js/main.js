@@ -31,7 +31,7 @@ import { generateSetup, stockTopAt, stockBotAt, opHeights, originOf, originLabel
 import { postProcess, runPost, allPosts, findPost, postForKind, copyPost, setPostLibrary, SECTIONS, VARIABLES, POST_PROPS, POST_PROP_GROUPS, postProps, propApplies, propType, COOLANT_MODES, mCodeLabel, postMCodes, postFamily } from './post.js';
 import { allMachines, findMachine, copyMachine, newMachine, machineChecks, KIN_TYPES, kinAngles } from './machines.js';
 import { StockSim, tiltedEdgeZ, defaultFluteLen, defaultHolderDia, defaultStickout } from './sim.js';
-import { exampleProject, exampleTurning, exampleMilling, exampleDesign } from './example.js';
+import { exampleProject, exampleTurning, exampleMilling, exampleDesign, exampleAll, exampleAllAssets } from './example.js';
 import { describeEntity, entityPolys, translateEntity, rotateEntity, scaleEntity, mirrorEntity as mirrorAbout, loopsAt, sameCell, cellShapes, allCells } from './profiles.js';
 import { meshInertia, rotateInertia, zipStore, findCylinders } from './mesh.js';
 import { TEXTURES, texTile, texFor } from './textures.js';
@@ -7104,6 +7104,14 @@ const testApi = {
   },
   camMoves(id) { const r = [...getCam().setups.values()].map(g => g.results.get(id)).find(Boolean); return (r?.moves || []).filter(q => q.t === 'f' && Number.isFinite(q.x)).map(q => [+q.x.toFixed(2), +q.y.toFixed(2), +q.z.toFixed(3)]); },
   replaceTool: id => openReplaceTool(id),
+  modelErrors: () => ({ ...getModel().errors }),
+  stepText: id => exportSTEP(getModel().bodies.filter(b => b.id === id)).text(),
+  meshErrors: () => ({ ...(getMeshes().errors || {}) }),
+  bodyIds: () => getModel().bodies.map(b => b.id),
+  meshIds: () => getMeshes().bodies.map(b => b.id),
+  addOp: (type, opt) => addOp(type, opt),
+  project: () => JSON.parse(JSON.stringify(state.project)),
+  camErrors: () => [...getCam().setups.values()].flatMap(g => [...g.results].filter(([, r]) => r.error).map(([id, r]) => [id, r.error])),
   // open the dialog of a feature (design workspace)
   featureSelect(id) { state.workspace = 'design'; select('feature', id); },
   camSelect(id) { state.workspace = 'cam'; tabState.op = 'geo'; select('op', id); },
@@ -17749,7 +17757,13 @@ function ncFileName(code, fallback, ext = 'h') {
   return m ? `${m[1]}.${ext || 'h'}` : fallback;
 }
 
-function loadExample(turning = false) {
+async function loadExample(turning = false) {
+  if (turning === 'all') {
+    await openAsNewDoc(migrate(await exampleAllAssets(exampleAll(), putBlob, encodeMesh)));
+    // the view is fitted once the bodies are there (the first build of this part takes a while)
+    for (let i = 0; i < 600 && !getModel().bodies.length; i++) await new Promise(r => setTimeout(r, 200));
+    return fitView();
+  }
   openAsNewDoc(migrate(turning === 'design' ? exampleDesign() : turning === 'mill' ? exampleMilling() : turning ? exampleTurning() : exampleProject()));
   fitView();
 }
@@ -17782,6 +17796,7 @@ function menuAction(act) {
   else if (act === 'example-turn') loadExample(true);
   else if (act === 'example-mill') loadExample('mill');
   else if (act === 'example-design') loadExample('design');
+  else if (act === 'example-all') loadExample('all');
   else if (act === 'gltf') exportGltfFile();
   else if (act === 'urdf') exportUrdfFile();
   else if (act === 'dxf') exportDxfFile();
@@ -18173,8 +18188,9 @@ function applySettings() {
     const lum = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
     root.style.setProperty('--on-accent', lum > 0.36 ? '#08131d' : '#ffffff');
   }
-  // icons: in the accent colour, neutral grey or a colour of their own
-  if (s.iconColor === 'neutral') root.style.setProperty('--icBase', darkNow ? '#6f8296' : '#8a9db1');
+  // icons: steel (standard), in the accent colour, neutral grey or a colour of their own
+  if (s.iconColor === 'accent') root.style.setProperty('--icBase', 'color-mix(in srgb, var(--accent) 88%, #7f93a8)');
+  else if (s.iconColor === 'neutral') root.style.setProperty('--icBase', darkNow ? '#6f8296' : '#8a9db1');
   else if (s.iconColor === 'custom' && /^#[0-9a-f]{6}$/i.test(s.iconCustom || '')) root.style.setProperty('--icBase', s.iconCustom);
   else root.style.removeProperty('--icBase');
   const flag = (k, v, off) => { if (v && v !== off) root.dataset[k] = v; else delete root.dataset[k]; };
@@ -18350,7 +18366,7 @@ const PREF_TREE = [
     ['Farben', [
       ['__accent'],
       ['accentCustom', 'Eigene Akzentfarbe', 'Gilt, wenn bei der Akzentfarbe „Eigene“ gewählt ist', 'color'],
-      ['iconColor', 'Farbe der Symbole', 'Körper in den Symbolen der Werkzeugleiste', [['accent', 'Akzentfarbe'], ['neutral', 'Neutral (grau)'], ['custom', 'Eigene Farbe']]],
+      ['iconColor', 'Farbe der Symbole', 'Körper in den Symbolen der Werkzeugleiste', [['steel', 'Stahl'], ['accent', 'Akzentfarbe'], ['neutral', 'Neutral (grau)'], ['custom', 'Eigene Farbe']]],
       ['iconCustom', 'Eigene Symbolfarbe', 'Gilt, wenn bei der Farbe der Symbole „Eigene Farbe“ gewählt ist', 'color'],
       ['colorVision', 'Farbsehschwäche', 'Statusfarben, die nicht auf Rot gegen Grün angewiesen sind', [['off', 'Aus'], ['redgreen', 'Rot-Grün-Schwäche (Orange / Blau)'], ['blueyellow', 'Blau-Gelb-Schwäche (Rot / Türkis)']]],
     ]],
@@ -19826,6 +19842,7 @@ async function openStart() {
     act(ICONS.revolve || '', 'Drehteil', 'Beispiel: Welle für die Drehbearbeitung', run(() => loadExample(true))),
     act(ICONS.pocket || '', 'Frästestteil', 'Beispiel: Bauteil mit einer Operation für jede Frässtrategie', run(() => loadExample('mill'))),
     act(ICONS.box || '', 'Konstruktionstestteil', 'Beispiel: Teil mit jedem Konstruktionsschritt', run(() => loadExample('design'))),
+    act(ICONS.pattern || '', 'Gesamttestteil', 'Beispiel: ein Projekt mit allem – jeder Konstruktionsschritt, Baugruppe mit jedem Gelenk, Netze, Fräsen, Drehen und 4. Achse', run(() => loadExample('all'))),
     h('div', { class: 'sp-head' }, 'HILFE'),
     act($('#learnBtn')?.innerHTML || '', 'Lernaufgaben', 'Kurze Aufgaben, die sich selbst abhaken', run(lessonsDialog)),
     act($('#helpBtn')?.innerHTML || '', 'Tastenkürzel und Maus', 'Hilfe: Tastenkürzel und Maus', run(() => $('#helpBtn').click())),

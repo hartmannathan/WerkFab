@@ -13,7 +13,7 @@ WerkFab is a parametric 3D CAD program with integrated CAM. Parts are designed w
 > [!CAUTION]
 > **Every NC program must be verified before it runs on a machine for the first time – in a dry run on the machine (single block, reduced rapid, in the air or with a safe Z offset) or in an external NC simulator.** The simulation inside WerkFab does not replace this check. WerkFab is free software and comes with no warranty of any kind; there is no liability for damage to machines, tools, workpieces or people. See [Safety](#safety-always-simulate-nc-programs-first).
 
-> **Status: Release Candidate 62 (v1.0.0-rc.62).** Feature complete for 1.0.
+> **Status: Release Candidate 63 (v1.0.0-rc.63).** Feature complete for 1.0.
 
 ![Designing a part on the timeline, then toolpaths and a simulation with stock removal](docs/media/demo.gif)
 
@@ -21,7 +21,7 @@ WerkFab is a parametric 3D CAD program with integrated CAM. Parts are designed w
 
 ![The design test part with every design step, then the milling test part with all milling strategies in the simulation](docs/media/testteile.gif)
 
-*The two test parts that ship as examples: the design test part uses every design step (168 steps, 39 bodies), the milling test part every milling strategy.*
+*The test parts that ship as examples: the design test part uses every design step, the milling test part every milling strategy. A third one, the whole test part, holds everything in one project: every design step, a sketch with every constraint, an assembly with every joint, meshes with every mesh step, and four setups with all 55 operations (milling, 5 axes, turning with driven tools, 4th axis).*
 
 ---
 
@@ -38,8 +38,10 @@ WerkFab is a parametric 3D CAD program with integrated CAM. Parts are designed w
 | ![Holes of the model grouped by diameter and kind, with the operations and tools that will be created](docs/media/07-bohrungen.png) | ![A picture traced into lines, arcs and circles for a sketch, SVG or DXF](docs/media/08-nachzeichnen.png) |
 | **Example: design test part** | **Example: milling test part** |
 | ![A part that uses every design step: solids, surfaces, sheet metal, frames, patterns and text](docs/media/09-konstruktionstestteil.png) | ![A part with pockets, bosses, holes and 3D surfaces, and the toolpaths of all milling strategies](docs/media/10-fraestestteil.png) |
-| **Simulation of the milling test part** | |
+| **Simulation of the milling test part** | **Drawing** |
 | ![Simulation of the milling test part with stock removal](docs/media/11-fraestestteil-simulation.png) | ![Drawing workspace: views of a part with dimensions, centre marks and a hole table](docs/media/14-zeichnung.png) |
+| **Example: whole test part** | |
+| ![One project with every design step, every joint, meshes and four setups with all operations](docs/media/15-gesamttestteil.png) | |
 | **Start page** | **Display** |
 | ![Start page with new design, examples and the recently used designs](docs/media/12-startseite.png) | ![The display window: appearance, body colour, surface, edge colour, camera and background](docs/media/13-anzeige.png) |
 
@@ -197,6 +199,7 @@ npm test
 | `npm run test:lathe` | Lathe programs for Fanuc, Okuma and LinuxCNC: all operations as paths and as cycles, checked block by block (tool change away from the part, spindle, C axis, cycles with a contour) |
 | `npm run test:drawing` | Drawing: dimensions, angles, notes, detail views and sections in the generated SVG |
 | `npm run test:update` | Updates: comparing version numbers, choosing the newest release |
+| `npm run test:all` | The whole test part: it must contain every design step, sketch constraint, joint, mesh step and CAM operation the app has, with sound references; every lathe operation must give a path |
 | `npm run smoke -- <executable>` | Starts a packaged desktop app and checks that the interface comes up (runs in the release workflow on Windows, Linux and macOS) |
 | `npm run test:i18n` | Languages: every dictionary against the texts of the source (placeholders, line breaks), and the translation at run time |
 
