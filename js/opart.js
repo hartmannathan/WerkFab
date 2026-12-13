@@ -136,6 +136,76 @@ const ART = {
   twpocket: () => cyl() + rr(74, 48, 68, 34, 6, 'oa-cut') + rr(81, 55, 54, 20, 3, 'oa-path') + mill(81, 35, 6, 22),
 };
 
+// ---- the tools of the sketch: what is drawn (thick), the points that are clicked, what was there before (dashed) ----
+const TK = 'oa-path oa-thick';
+const pt = (x, y) => circ(x, y, 3.5, 'oa-tool');
+const arrow = (x0, y0, x1, y1, cls = 'oa-guide') => { const a = Math.atan2(y1 - y0, x1 - x0), w = (d, s) => f(x1 - 9 * Math.cos(a + s * 0.45)) + ' ' + f(y1 - 9 * Math.sin(a + s * 0.45)); return raw('M' + x0 + ' ' + y0 + 'L' + x1 + ' ' + y1 + 'M' + w(0, 1) + 'L' + x1 + ' ' + y1 + 'L' + w(0, -1), cls); };
+const slotP = (x0, x1, y = 65, r = 20) => raw('M' + x0 + ' ' + (y - r) + 'H' + x1 + 'A' + r + ' ' + r + ' 0 0 1 ' + x1 + ' ' + (y + r) + 'H' + x0 + 'A' + r + ' ' + r + ' 0 0 1 ' + x0 + ' ' + (y - r) + 'Z', TK);
+const ringP = (x, y, r, cls = TK) => raw('M' + (x - r) + ' ' + y + 'A' + r + ' ' + r + ' 0 1 0 ' + (x + r) + ' ' + y + 'A' + r + ' ' + r + ' 0 1 0 ' + (x - r) + ' ' + y + 'Z', cls);
+const boxR = (x, y, w, h, cls = TK) => raw('M' + x + ' ' + y + 'H' + (x + w) + 'V' + (y + h) + 'H' + x + 'Z', cls);
+const SKT = {
+  sk_line: () => raw('M40 100L110 40L180 80', TK) + pt(40, 100) + pt(110, 40) + pt(180, 80),
+  sk_rect: () => boxR(50, 30, 120, 70) + pt(50, 30) + pt(170, 100),
+  sk_circle: () => ringP(110, 65, 42) + raw('M110 65H152', 'oa-guide') + pt(110, 65) + pt(152, 65),
+  sk_arc: () => raw('M40 95A80 80 0 0 1 180 95', TK) + pt(40, 95) + pt(180, 95) + pt(110, 53.7),
+  sk_ngon: () => pl(range(6, i => [110 + 44 * Math.cos(TAU * i / 6), 65 + 44 * Math.sin(TAU * i / 6)]), TK, true) + raw('M110 65H154', 'oa-guide') + pt(110, 65) + pt(154, 65),
+  sk_spline: () => raw('M30 90C60 20 90 110 120 60S170 30 190 80', TK) + pt(30, 90) + pt(120, 60) + pt(190, 80),
+  sk_ellipse: () => raw('M50 65A60 35 0 1 0 170 65A60 35 0 1 0 50 65Z', TK) + raw('M110 65H170M110 65V30', 'oa-guide') + pt(110, 65) + pt(170, 65) + pt(110, 30),
+  sk_slot: () => slotP(70, 150) + raw('M70 65H150', 'oa-axis') + pt(70, 65) + pt(150, 65),
+  sk_text: () => raw('M40 95L62 35L84 95M48 75H76M100 35V95H124A15 15 0 0 0 124 65H100M100 35H120A15 15 0 0 1 120 65M186 47A30 30 0 1 0 186 83', TK),
+  sk_rectc: () => boxR(50, 30, 120, 70) + raw('M50 30L170 100M170 30L50 100', 'oa-axis') + pt(110, 65) + pt(170, 100),
+  sk_rect3: () => pl([[50, 75], [140, 40], [156.3, 81.9], [66.3, 116.9]], TK, true) + pt(50, 75) + pt(140, 40) + pt(156.3, 81.9),
+  sk_circle2: () => ringP(110, 65, 42) + raw('M68 65H152', 'oa-guide') + pt(68, 65) + pt(152, 65),
+  sk_circle3: () => ringP(110, 65, 42) + pt(110, 23) + pt(73.6, 86) + pt(146.4, 86),
+  sk_arcc: () => raw('M170 95A60 60 0 0 0 67.6 52.6', TK) + raw('M170 95H110L67.6 52.6', 'oa-axis') + pt(110, 95) + pt(170, 95) + pt(67.6, 52.6),
+  sk_arct: () => raw('M30 100H100', 'oa-path') + raw('M100 100A50 50 0 0 0 150 50', TK) + pt(100, 100) + pt(150, 50),
+  sk_conic: () => raw('M40 100Q110 10 180 100', TK) + raw('M40 100L110 10L180 100', 'oa-axis') + pt(40, 100) + pt(180, 100) + pt(110, 10),
+  sk_splinecp: () => raw('M30 95C70 25 150 25 190 95', TK) + raw('M30 95L70 25H150L190 95', 'oa-axis') + pt(30, 95) + pt(70, 25) + pt(150, 25) + pt(190, 95),
+  sk_slota: () => raw('M40.7 80A80 80 0 0 1 179.3 80A15 15 0 0 1 153.3 95A50 50 0 0 0 66.7 95A15 15 0 0 1 40.7 80Z', TK) + raw('M53.7 87.5A65 65 0 0 1 166.3 87.5', 'oa-axis') + pt(53.7, 87.5) + pt(166.3, 87.5) + pt(110, 120),
+  sk_circlet2: () => raw('M30 110L110 20L190 110', 'oa-path') + ringP(110, 80, 39.8),
+  sk_circlet3: () => pl([[30, 110], [190, 110], [110, 15]], 'oa-path', true) + ringP(110, 72.8, 37.2),
+  sk_slotc: () => slotP(70, 150) + raw('M110 65H150', 'oa-guide') + pt(110, 65) + pt(150, 65),
+  sk_slotl: () => slotP(70, 150) + raw('M50 65H170', 'oa-guide') + pt(50, 65) + pt(170, 65),
+  sk_mirror: () => raw('M110 14V116', 'oa-axis') + raw('M40 95H90V40Z', 'oa-path') + raw('M180 95H130V40Z', TK),
+  sk_pcirc: () => range(6, i => ringP(110 + 40 * Math.cos(TAU * i / 6), 65 + 40 * Math.sin(TAU * i / 6), 9, i ? 'oa-path' : TK)).join('') + pt(110, 65),
+  sk_prect: () => range(6, i => boxR(42 + (i % 3) * 52, 30 + Math.floor(i / 3) * 44, 32, 26, i ? 'oa-path' : TK)).join(''),
+  sk_project: () => quad3(-40, -40, 80, 80, -20, 'oa-stock') + quad3(-18, -18, 36, 36, -20, TK) + [[-18, 18], [18, 18], [18, -18]].map(([x, y]) => raw('M' + ip(x, y, 14).map(f).join(' ') + 'L' + ip(x, y, -20).map(f).join(' '), 'oa-axis')).join('') + box3(-18, -18, 14, 36, 36, 16, 0, 'oa-cut'),
+  sk_projbody: () => quad3(-40, -40, 80, 80, -20, 'oa-stock') + quad3(-26, -18, 52, 36, -20, 'oa-cut') + quad3(-26, -18, 52, 36, -20, TK) + box3(-26, -18, 12, 52, 36, 22),
+  sk_cutcurve: () => box3(-24, -24, -24, 48, 48, 56) + pl([ip(-24, 24, 4), ip(24, 24, 4), ip(24, -24, 4)], TK) + pl([ip(-40, 40, 4), ip(40, 40, 4), ip(40, -40, 4)], 'oa-axis'),
+  sk_fillet: () => raw('M40 105V60A30 30 0 0 1 70 30H180', TK) + raw('M40 60V30H70', 'oa-axis'),
+  sk_trim: () => raw('M30 65H190M110 20V65', TK) + raw('M110 65V110', 'oa-axis') + raw('M103 81L117 95M117 81L103 95', 'oa-guide'),
+  sk_extend: () => raw('M30 40L100 70M170 25V115', TK) + arrow(100, 70, 170, 100),
+  sk_break: () => raw('M30 65H98M122 65H190', TK) + pt(98, 65) + pt(122, 65),
+  sk_blend: () => raw('M30 100L80 80M140 40L190 30', TK) + raw('M80 80C110 68 110 50 140 40', 'oa-guide'),
+  sk_blendg2: () => raw('M30 95A45 45 0 0 1 75 50M150 50A40 40 0 0 1 190 90', TK) + raw('M75 50C95 50 125 28 150 50', 'oa-guide'),
+  sk_offset: () => rr(50, 35, 120, 60, 10, TK) + rr(35, 20, 150, 90, 25, 'oa-guide'),
+  sk_chamfer: () => raw('M40 105V60L70 30H180', TK) + raw('M40 60V30H70', 'oa-axis'),
+  sk_move: () => boxR(36, 62, 54, 36, 'oa-axis') + boxR(130, 30, 54, 36) + arrow(63, 80, 150, 51),
+  sk_rot: () => boxR(70, 78, 90, 24, 'oa-axis') + pl([[70, 102], [147.9, 57], [135.9, 36.2], [58, 81.2]], TK, true) + raw('M165 102A95 95 0 0 0 152.3 54.5', 'oa-guide') + pt(70, 102),
+  sk_scale: () => boxR(40, 70, 50, 30, 'oa-axis') + boxR(40, 28, 120, 72) + arrow(96, 66, 150, 36) + pt(40, 100),
+  // constraints (key sk_c_ + kind) and the dimension: before (dashed), after (thick)
+  sk_c_horizontal: () => raw('M40 92L180 62', 'oa-axis') + raw('M40 65H180', TK) + pt(40, 65) + pt(180, 65),
+  sk_c_vertical: () => raw('M88 20L132 110', 'oa-axis') + raw('M110 20V110', TK) + pt(110, 20) + pt(110, 110),
+  sk_c_coincident: () => raw('M30 100L110 50', TK) + raw('M128 38L196 76', 'oa-axis') + raw('M110 50L186 90', TK) + pt(110, 50),
+  sk_c_tangent: () => ringP(90, 72, 37) + raw('M30 35H190', TK) + pt(90, 35),
+  sk_c_equal: () => raw('M40 45H140M75 92H175', TK) + raw('M87 38V52M93 38V52M122 85V99M128 85V99', 'oa-guide'),
+  sk_c_parallel: () => raw('M40 55L175 30M40 105L175 80', TK) + raw('M100 52L112 38M100 102L112 88', 'oa-guide'),
+  sk_c_perpendicular: () => raw('M40 100H180M110 100V25', TK) + raw('M110 86H124V100', 'oa-guide'),
+  sk_c_fix: () => raw('M40 98L180 42', TK) + raw('M103 60V52A7 7 0 0 1 117 52V60', 'oa-guide') + rr(98, 60, 24, 18, 2, 'oa-tool'),
+  sk_c_midpoint: () => raw('M40 92L180 42', TK) + raw('M110 67L150 112', 'oa-path') + pt(110, 67) + raw('M70 74L76 86M146 46L152 58', 'oa-guide'),
+  sk_c_concentric: () => ringP(110, 65, 46) + ringP(110, 65, 22) + pt(110, 65),
+  sk_c_collinear: () => raw('M30 82L90 66M134 54L194 38', TK) + raw('M90 66L134 54', 'oa-axis'),
+  sk_c_symmetric: () => raw('M110 14V116', 'oa-axis') + raw('M60 45L82 100M160 45L138 100', TK) + pt(60, 45) + pt(160, 45) + raw('M60 45H160', 'oa-faint'),
+  sk_dim: () => boxR(50, 58, 120, 48) + raw('M50 52V24M170 52V24M50 32H170M59 27L50 32L59 37M161 27L170 32L161 37', 'oa-guide'),
+};
+// the picture a tool of the sketch gets, by its label at the toolbar
+export const SKETCH_ART = { 'Linie': 'sk_line', 'Rechteck': 'sk_rect', 'Kreis': 'sk_circle', '3-Punkt-Bogen': 'sk_arc', 'Polygon': 'sk_ngon', 'Spline': 'sk_spline', 'Ellipse': 'sk_ellipse', 'Langloch': 'sk_slot', 'Text': 'sk_text',
+  'Mittelpunkt-Rechteck': 'sk_rectc', '3-Punkt-Rechteck': 'sk_rect3', '2-Punkt-Kreis': 'sk_circle2', '3-Punkt-Kreis': 'sk_circle3', 'Mittelpunkt-Bogen': 'sk_arcc', 'Tangentialbogen': 'sk_arct', 'Konische Kurve': 'sk_conic',
+  'Kontrollpunkt-Spline': 'sk_splinecp', 'Langloch am Bogen': 'sk_slota', 'Kreis an zwei Linien': 'sk_circlet2', 'Kreis an drei Linien': 'sk_circlet3', 'Mittelpunkt-Langloch': 'sk_slotc', 'Gesamtlänge-Langloch': 'sk_slotl',
+  'Spiegeln': 'sk_mirror', 'Kreis-Muster': 'sk_pcirc', 'Rechteck-Muster': 'sk_prect', 'Projizieren': 'sk_project', 'Körperumriss projizieren': 'sk_projbody', 'Schnittkurven': 'sk_cutcurve', 'Abrunden': 'sk_fillet', 'Stutzen': 'sk_trim',
+  'Verlängern': 'sk_extend', 'Auftrennen': 'sk_break', 'Verschmelzungskurve': 'sk_blend', 'Krümmungsstetig verbinden': 'sk_blendg2', 'Versatz': 'sk_offset', 'Fase': 'sk_chamfer', 'Verschieben/Kopieren': 'sk_move', 'Drehen': 'sk_rot', 'Skalieren': 'sk_scale' };
+Object.assign(ART, SKT);
+
 // the picture of an operation: 'pocket', 'parallel3d', 'parallel3d+5' (five axes: the tool leans to the surface); '' when there is none
 export function opArt(key) {
   const [type, five] = String(key || '').split('+');
@@ -350,11 +420,66 @@ const REST = {
   'Zusätzliche Bahnen je Seite': ['Neben der Bahn in der Ecke kommen auf jeder Seite so viele weitere Bahnen dazu.', '0', () => arcsP([0]), '2', () => arcsP([-22, -11, 0, 11, 22])],
   'Reihenfolge von unten nach oben': ['Die Schnitte werden von der tiefsten Ebene aufwärts gefahren statt von oben nach unten.', 'Von oben nach unten', () => orderS(false), 'Von unten nach oben', () => orderS(true)],
 };
-Object.assign(PARAM, MODEL, MORE, REST);
+// ---- fields that many features share (key "any|label": used when the kind of feature has no explanation of its own) ----
+const sideQ = (x, y0, dy, z0, dz, cls) => pl([ip(x, y0, z0), ip(x, y0 + dy, z0), ip(x, y0 + dy, z0 + dz), ip(x, y0, z0 + dz)], cls, true);
+const axisG = (a, b) => raw('M' + a.map(f).join(' ') + 'L' + b.map(f).join(' '), 'oa-axis');
+const contourD = cw => plate() + rr(50, 34, 120, 62, 8, 'oa-path') + top(50, 65, 7) + (cw ? raw('M40 78V96M35 88L40 97L45 88', 'oa-guide') : raw('M40 52V34M35 42L40 33L45 42', 'oa-guide'));
+const GENERIC = {
+  'any|X': ['Lage oder Weg entlang der X-Achse.', 'Kleiner Wert', () => axisG(ip(-55, 0, 0), ip(55, 0, 0)) + box3(-46, -12, 0, 24, 24, 20), 'Großer Wert', () => axisG(ip(-55, 0, 0), ip(55, 0, 0)) + box3(18, -12, 0, 24, 24, 20)],
+  'any|Y': ['Lage oder Weg entlang der Y-Achse.', 'Kleiner Wert', () => axisG(ip(0, -55, 0), ip(0, 55, 0)) + box3(-12, -46, 0, 24, 24, 20), 'Großer Wert', () => axisG(ip(0, -55, 0), ip(0, 55, 0)) + box3(-12, 18, 0, 24, 24, 20)],
+  'any|Z': ['Lage oder Weg entlang der Z-Achse (nach oben).', 'Kleiner Wert', () => quad3(-34, -34, 68, 68, -20, 'oa-stock') + box3(-12, -12, -20, 24, 24, 20), 'Großer Wert', () => quad3(-34, -34, 68, 68, -20, 'oa-stock') + axisG(ip(0, 0, -20), ip(0, 0, 16)) + box3(-12, -12, 16, 24, 24, 20)],
+  'any|Symmetrisch': ['Trägt von der Ausgangsebene nach beiden Seiten gleich weit auf.', onOff[0], () => box3(-30, -30, 0, 60, 60, 36) + waist(-30, -30, 60, 60, 0), onOff[1], () => box3(-30, -30, -18, 60, 60, 36) + waist(-30, -30, 60, 60, 0)],
+  'any|Drehung': ['Dreht das Element um seine Mitte.', '0°', () => rotR(0), '30°', () => rotR(Math.PI / 6)],
+  'any|Versatz': ['Verschiebt das Element um diesen Abstand von seiner Ausgangslage weg.', 'Ohne Versatz', () => quad3(-34, -34, 68, 68, -10, 'oa-cut'), 'Mit Versatz', () => quad3(-34, -34, 68, 68, -10, 'oa-stock') + axisG(ip(0, 0, -10), ip(0, 0, 22)) + quad3(-34, -34, 68, 68, 22, 'oa-cut')],
+  'any|Richtung': ['Kehrt die Richtung um, in die das Feature wirkt.', 'Nach oben', () => box3(-30, -30, 0, 60, 60, 40) + waist(-30, -30, 60, 60, 0), 'Nach unten', () => box3(-30, -30, -30, 60, 60, 40, 0, 'oa-part') + quad3(-30, -30, 60, 60, 10, 'oa-guide')],
+  'any|Skizze': ['Die Skizze, deren Profile oder Kurven das Feature verwendet. Zum Ändern ins Feld klicken und die Skizze im Modell oder im Browser wählen.', 'Skizze', () => quad3(-40, -40, 80, 80, -10, 'oa-stock') + quad3(-24, -24, 48, 48, -10, 'oa-path oa-thick'), 'Ergebnis', () => quad3(-40, -40, 80, 80, -10, 'oa-stock') + box3(-24, -24, -10, 48, 48, 34)],
+  'any|Fläche': ['Zum Wählen ins Feld klicken und die Fläche am Körper anklicken.', 'Deckfläche gewählt', () => box3(-30, -30, -20, 60, 60, 44, 0, 'oa-cut'), 'Seitenfläche gewählt', () => box3(-30, -30, -20, 60, 60, 44) + sideQ(30, -30, 60, -20, 44, 'oa-cut')],
+  'any|Flächen': ['Zum Wählen ins Feld klicken und die Flächen am Körper anklicken; ein zweiter Klick nimmt eine Fläche wieder heraus.', 'Eine Fläche', () => box3(-30, -30, -20, 60, 60, 44, 0, 'oa-cut'), 'Mehrere Flächen', () => box3(-30, -30, -20, 60, 60, 44, 0, 'oa-cut') + sideQ(30, -30, 60, -20, 44, 'oa-cut')],
+  'any|Körper': ['Zum Wählen ins Feld klicken und den Körper im Modell oder im Browser anklicken.', 'Erster Körper', () => box3(-46, -16, -10, 32, 32, 30, 0, 'oa-cut') + box3(14, -16, -10, 32, 32, 30), 'Zweiter Körper', () => box3(-46, -16, -10, 32, 32, 30) + box3(14, -16, -10, 32, 32, 30, 0, 'oa-cut')],
+  'any|Ebene': ['Die Ebene, auf die sich das Feature bezieht: eine Ursprungsebene, eine Arbeitsebene oder eine ebene Fläche.', 'Waagerechte Ebene', () => box3(-22, -22, -20, 44, 44, 20) + quad3(-40, -40, 80, 80, 0, 'oa-cut'), 'Senkrechte Ebene', () => box3(-22, -22, -20, 44, 44, 20) + sideQ(0, -40, 80, -30, 64, 'oa-cut')],
+  'any|Pfad': ['Die Kurve, an der das Profil entlanggeführt wird.', 'Profil und Pfad', () => raw('M40 100C80 100 80 40 180 40', 'oa-guide') + circ(40, 100, 9, 'oa-cut'), 'Ergebnis', () => raw('M40 91C71 91 71 31 180 31M40 109C89 109 89 49 180 49', 'oa-path oa-thick') + circ(40, 100, 9, 'oa-cut') + circ(180, 40, 9, 'oa-part')],
+  'any|Größe': ['Größe des Elements.', 'Klein', () => box3(-14, -14, -10, 28, 28, 20), 'Groß', () => box3(-34, -34, -22, 68, 68, 44)],
+  'any|Breite': ['Breite des Elements.', 'Schmal', () => rr(90, 30, 40, 70, 0, 'oa-part'), 'Breit', () => rr(40, 30, 140, 70, 0, 'oa-part')],
+  'any|Drehrichtung': ['Legt fest, ob rechts oder links herum gedreht wird.', 'Rechts herum', () => circ(110, 65, 34, 'oa-part') + raw('M110 20A45 45 0 0 1 155 65M149 55L155 66L162 56', 'oa-guide'), 'Links herum', () => circ(110, 65, 34, 'oa-part') + raw('M110 20A45 45 0 0 0 65 65M58 56L65 66L71 55', 'oa-guide')],
+  'any|Sichtbar': ['Blendet das Element in der Ansicht ein oder aus. Ausgeblendet bleibt es Teil des Modells.', onOff[0], () => quad3(-30, -30, 60, 60, -20, 'oa-stock') + quad3(-30, -30, 60, 60, 20, 'oa-stock'), onOff[1], () => box3(-30, -30, -20, 60, 60, 40)],
+  'any|Geschlossen': ['Verbindet den letzten Punkt wieder mit dem ersten.', onOff[0], () => raw('M40 100L70 35L150 30L180 95', 'oa-path oa-thick'), onOff[1], () => raw('M40 100L70 35L150 30L180 95Z', 'oa-path oa-thick')],
+  'any|Mitte X': ['Lage der Mitte entlang der X-Achse.'],
+  'any|Mitte Y': ['Lage der Mitte entlang der Y-Achse.'],
+  'any|Mitte Z': ['Lage der Mitte entlang der Z-Achse.'],
+  'Fräsrichtung': ['Gleichlauf: Die Schneide läuft in Vorschubrichtung aus dem Material heraus – sauberere Fläche, weniger Verschleiß, die übliche Wahl. Gegenlauf: Die Schneide läuft gegen den Vorschub ins Material.', 'Gleichlauf', () => contourD(false), 'Gegenlauf', () => contourD(true)],
+};
+// ---- joints and the sketch ----
+const armJ = a => { const c = Math.cos(a), s = Math.sin(a); return rr(30, 84, 160, 16, 2, 'oa-part') + pl([[-7, 7], [70, 7], [70, -7], [-7, -7]].map(([x, y]) => [70 + x * c + y * s, 84 - x * s + y * c]), 'oa-cut', true) + circ(70, 84, 4, 'oa-tool'); };
+const slideJ = x => rr(30, 84, 160, 16, 2, 'oa-part') + rr(x, 62, 44, 22, 2, 'oa-cut');
+const arrowJ = (x0, x1, y) => raw('M' + x0 + ' ' + y + 'H' + x1 + 'M' + (x1 - 7 * Math.sign(x1 - x0)) + ' ' + (y - 5) + 'L' + x1 + ' ' + y + 'L' + (x1 - 7 * Math.sign(x1 - x0)) + ' ' + (y + 5), 'oa-guide');
+const stopJ = on => armJ(on ? 0.9 : 2.3) + (on ? raw('M70 84L128 26', 'oa-axis') : '');
+const gridS = n => rr(24, 16, 172, 98, 0, 'oa-stock') + range(n + 1, i => raw('M' + f(24 + (172 * i) / n) + ' 16V114', 'oa-faint')).join('') + range(Math.round(n * 0.57) + 1, i => raw('M24 ' + f(16 + (98 * i) / Math.round(n * 0.57)) + 'H196', 'oa-faint')).join('');
+const JOINT = {
+  'Spirale': ['Die Ringe eines flachen Bereichs werden zu einer durchgehenden Bahn verbunden: einmal um den Umriss, dann wandert jede Umdrehung zum nächsten Ring nach innen. Es gibt keine Übergänge von Ring zu Ring.', onOff[0], () => plate() + [0, 14, 28, 42].map(d => rr(34 + d, 24 + d, 152 - 2 * d, 82 - 2 * d, 6, 'oa-path')).join('') + top(34, 40, 6),
+    onOff[1], () => plate() + pl(range(4 * 48 + 1, i => { const tt = i / 48, d = 3.5 * tt, a = TAU * tt; return [110 + (76 - d * 4) * Math.cos(a), 65 + (41 - d * 2.6) * Math.sin(a)]; })) + top(186, 65, 6)],
+  'joint|Art': ['Legt fest, wie sich die Komponente gegen ihren Bezug bewegen darf: gar nicht (starr), drehen, schieben, drehen und schieben, in einer Ebene oder um einen Punkt.', 'Drehgelenk', () => armJ(0.6) + raw('M118 84A48 48 0 0 0 110 57', 'oa-guide'), 'Schiebegelenk', () => slideJ(60) + arrowJ(112, 160, 73)],
+  'joint|Achse': ['Richtung, um die gedreht oder entlang der geschoben wird.', 'Achse Z', () => armJ(0.6), 'Achse X', () => slideJ(60) + raw('M20 73H200', 'oa-axis')],
+  'joint|Umkehren': ['Dreht die Komponente an der Verbindungsstelle um, sodass sie von der anderen Seite anliegt.', onOff[0], () => rr(30, 70, 160, 16, 2, 'oa-part') + rr(84, 44, 52, 26, 2, 'oa-cut'), onOff[1], () => rr(30, 44, 160, 16, 2, 'oa-part') + rr(84, 60, 52, 26, 2, 'oa-cut')],
+  'joint|Abstand': ['Abstand der beiden Verbindungsstellen entlang der Achse.', 'Ohne Abstand', () => rr(30, 84, 160, 16, 2, 'oa-part') + rr(84, 58, 52, 26, 2, 'oa-cut'), 'Mit Abstand', () => rr(30, 84, 160, 16, 2, 'oa-part') + rr(84, 36, 52, 26, 2, 'oa-cut') + raw('M110 62V84', 'oa-axis')],
+  'joint|Winkel': ['Verdreht die Komponente an der Verbindungsstelle um die Achse.', '0°', () => armJ(0), '45°', () => armJ(Math.PI / 4)],
+  'joint|Grenzen': ['Die Bewegung endet an Minimum und Maximum. Ohne Grenzen dreht oder schiebt das Gelenk frei.', onOff[0], () => armJ(2.3) + raw('M118 84A48 48 0 1 0 22 84', 'oa-guide'), onOff[1], () => stopJ(true) + raw('M118 84A48 48 0 0 0 104 50', 'oa-guide')],
+  'joint|Minimum': ['Kleinster Wert der Bewegung (Grad beim Drehen, Millimeter beim Schieben).'],
+  'joint|Maximum': ['Größter Wert der Bewegung (Grad beim Drehen, Millimeter beim Schieben).'],
+  'joint|Kontakt (Anschlag)': ['Die Bewegung hält an, sobald die Komponente einen anderen Körper berührt.', onOff[0], () => armJ(0.2) + rr(120, 60, 30, 24, 2, 'oa-side2'), onOff[1], () => armJ(0.42) + rr(120, 60, 30, 24, 2, 'oa-side2')],
+  'joint|Folgt Gelenk': ['Dieses Gelenk bewegt sich mit einem anderen mit – über eine Übersetzung, ein Zahnradpaar, Zahnstange und Ritzel, eine Schraube oder einen Nocken.', 'Frei', () => circ(76, 65, 34, 'oa-part') + circ(154, 65, 22, 'oa-part') + circ(76, 65, 4, 'oa-tool') + circ(154, 65, 4, 'oa-tool'),
+    'Folgt', () => circ(82, 65, 34, 'oa-part') + circ(138, 65, 22, 'oa-cut') + circ(82, 65, 4, 'oa-tool') + circ(138, 65, 4, 'oa-tool') + raw('M82 22A43 43 0 0 1 112 34M138 96A31 31 0 0 1 116 87', 'oa-guide')],
+  'sketch|Skizzenraster': ['Abstand der Rasterlinien in der Skizze.', 'Grobes Raster', () => gridS(7), 'Feines Raster', () => gridS(21)],
+  'sketch|Fangen': ['Der Mauszeiger rastet beim Zeichnen auf Rasterpunkte, Endpunkte und Mittelpunkte ein.', onOff[0], () => gridS(7) + raw('M40 96L131 47', 'oa-path oa-thick') + circ(131, 47, 4, 'oa-tool'), onOff[1], () => gridS(7) + raw('M48.6 100L122.3 44', 'oa-path oa-thick') + circ(122.3, 44, 4, 'oa-tool')],
+  'sketch|Schnitt': ['Blendet beim Skizzieren alles vor der Skizzenebene aus, damit die Ebene im Körper frei liegt.', onOff[0], () => box3(-30, -30, 0, 60, 60, 40), onOff[1], () => box3(-30, -30, 0, 60, 60, 16, 0, 'oa-cut')],
+  'sketch|Ansehen': ['Dreht die Ansicht senkrecht auf die Skizzenebene.', 'Schräg', () => quad3(-34, -34, 68, 68, 0, 'oa-cut'), 'Senkrecht', () => rr(66, 21, 88, 88, 0, 'oa-cut')],
+};
+Object.assign(PARAM, MODEL, MORE, REST, JOINT, GENERIC);
 const svg = body => `<svg class="opart" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 export const PARAM_TIP_KEYS = Object.keys(PARAM);
 // the key of a setting: its label in the dialog of an operation (ctx 'op'), else "kind of feature|label"; '' when there is no explanation
-export const paramKey = (label, ctx = 'op') => (ctx === 'op' ? (PARAM[label] && !label.includes('|') ? label : '') : PARAM[ctx + '|' + label] ? ctx + '|' + label : '');
+// (a feature without an explanation of its own for a field takes the shared one, "any|label")
+const NO_SHARED = ['op', 'setup', 'joint', 'sketch'];
+export const paramKey = (label, ctx = 'op') => (ctx === 'op' ? (PARAM[label] && !label.includes('|') ? label : '') : PARAM[ctx + '|' + label] ? ctx + '|' + label : !NO_SHARED.includes(ctx) && PARAM['any|' + label] ? 'any|' + label : '');
 // the explanation of a setting (German, to be translated), by its key; '' when there is none
 export const paramTip = key => PARAM[key]?.[0] || '';
 // its two pictures with their captions as HTML; tr translates the captions; '' when the setting has no pictures

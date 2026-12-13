@@ -3604,7 +3604,50 @@ function genFlat3d(op, t, P, h, stock, ctx) {
   if (op.flatType === 'scallop') {
     // "Art der Bahnen: Versatz": rings following the outline of every flat area, each further in by the stepover
     runs = [];
+    // "Spirale": the rings of an area become one path – the outline once round, then every turn drifts in to the
+    // next ring, the innermost ring once round at the end. Where an area splits on the way in, each part gets
+    // its own spiral.
+    const spiral = region => {
+      const levels = [];
+      for (let guard = 0; region.length && guard < 2000; guard++) {
+        levels.push(region.map(fromC).filter(p => p.length > 2).map(p => ({ poly: p, pts: densify(p, step, true).slice(0, -1), child: false })));
+        region = offsetPaths(region, -so);
+      }
+      const near = (pts, q) => { let b = 0, bd = Infinity; for (let i = 0; i < pts.length; i++) { const d = (pts[i][0] - q[0]) ** 2 + (pts[i][1] - q[1]) ** 2; if (d < bd) { bd = d; b = i; } } return b; };
+      for (let k = 0; k < levels.length; k++) for (const first of levels[k]) {
+        if (first.child) continue;
+        const chain = [first];
+        for (let q = k + 1; q < levels.length; q++) {
+          // the ring one stepover further in: its points lie that far from the ring before (an island inside a hole of the area does not)
+          const prev = chain[chain.length - 1].pts, lim2 = (so * 1.5 + step) ** 2, d2 = r => { const j = near(prev, r.pts[0]); return (prev[j][0] - r.pts[0][0]) ** 2 + (prev[j][1] - r.pts[0][1]) ** 2; };
+          const next = levels[q].find(r => !r.child && d2(r) <= lim2);
+          if (!next) break;
+          next.child = true; chain.push(next);
+        }
+        let start = 0, path = [], whole = true;
+        const loop = (pts, s) => { for (let i = 0; i <= pts.length; i++) path.push(pts[(s + i) % pts.length]); };
+        const emit = () => { if (path.length > 1) runs.push(...dropRuns(path, hm, t, stl, h.bottom, flat)); path = []; };
+        const reach = (so * 2 + step) ** 2;
+        loop(chain[0].pts, 0);
+        for (let c = 0; c + 1 < chain.length; c++) {
+          const A = chain[c].pts, B = chain[c + 1].pts, m = A.length;
+          let j = 0, close = false;
+          for (let i = 1; i <= m; i++) {
+            const p = A[(start + i) % m], f = i / m;
+            j = near(B, p);
+            // the next ring is only beside a part of this one (the area has split): there the path stays on its ring
+            close = (B[j][0] - p[0]) ** 2 + (B[j][1] - p[1]) ** 2 <= reach;
+            path.push(close ? [p[0] + (B[j][0] - p[0]) * f, p[1] + (B[j][1] - p[1]) * f] : p);
+          }
+          if (close) { start = j; whole = false; }
+          else { emit(); loop(B, 0); start = 0; whole = true; } // no way across at the end of the turn: the next ring starts a path of its own
+        }
+        if (chain.length > 1 && !whole) loop(chain[chain.length - 1].pts, start);
+        emit();
+      }
+    };
     const rings = region => {
+      if (op.flatSpiral) return spiral(region);
       for (let guard = 0; region.length && guard < 2000; guard++) {
         for (const path of region.map(fromC)) if (path.length > 2) runs.push(...dropRuns(densify(path, step, true), hm, t, stl, h.bottom, flat));
         region = offsetPaths(region, -so);

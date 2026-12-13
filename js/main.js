@@ -4,7 +4,7 @@ import { state, onChange, commit, undo, redo, undoDepth, revertTo, setUndoLimit,
 import { Viewport } from './viewport.js';
 import { loadKernel, R as OC } from './kernel.js';
 import { TIPS, OP_TIPS, tipParts, initTips } from './tips.js';
-import { opArt, paramKey, paramTip, paramArt } from './opart.js';
+import { opArt, paramKey, paramTip, paramArt, SKETCH_ART } from './opart.js';
 import { filingOf, hasFiling, filingText, filePlace, placePath, matchDoc, filingValues } from './filing.js';
 import { LANGS, lang as uiLang, langChoice, setLanguage, t as tr, tHtml, deText, deAttr } from './i18n.js';
 import { initUpdates, checkForUpdates } from './update.js';
@@ -3346,6 +3346,7 @@ function tbtn(icon, label, onClick, cls = '', title = '') {
   const b = h('button', { class: 'tbtn ' + cls, onclick: run, title: title || label, html: ICONS[icon] + `<span>${label}</span>` });
   b.dataset.icon = icon;
   if (ART_LABEL[label]) b.dataset.art = /^5-Achs|^Wälzfräsen/.test(label) ? [ART_LABEL[label], 5].join('+') : ART_LABEL[label];
+  else if (state.sketchId && state.workspace === 'design' && SKETCH_ART[label]) b.dataset.art = SKETCH_ART[label]; // the tools of the sketch
   return hinted(b, label, title);
 }
 // pictures in the hints (js/opart.js) for the operations that are not added by their plain kind
@@ -3685,6 +3686,7 @@ function toolbarTabs() {
     const T = (icon, label, tool, key) => tbtn(icon, label, () => useSkTool(tool), sketcher.tool === tool ? 'active' : '', key ? `${label} (${key})` : label);
     const V = (icon, label, tool) => tbtn(icon, label, () => useSkTool(tool), sketcher.tool === tool ? 'active' : '', label);
     const dimBtn = Object.assign(gbtn('↔', 'Bemaßung', addDimension, 'Bemaßung (D): Kante, Kreis oder Punkte anklicken, Maß wegziehen und ablegen'), { className: 'tbtn gl' + (sketcher.tool === 'dim' ? ' active' : '') });
+    dimBtn.dataset.art = 'sk_dim';
     // order of the groups: create, modify, constraints, inspect, insert, select – and the way out at the end
     tabs.SKIZZE = [
       tgroup('ERSTELLEN', T('line', 'Linie', 'line', 'L'), T('rect', 'Rechteck', 'rect', 'R'), T('circle', 'Kreis', 'circle', 'C'), T('arc', '3-Punkt-Bogen', 'arc', 'A'), T('ngon', 'Polygon', 'ngon', 'G'),
@@ -3712,7 +3714,7 @@ function toolbarTabs() {
         tbtn('scale', 'Skalieren', () => sketchTransform('scale'), '', 'Skalieren: Elemente wählen, dann Faktor und Fixpunkt angeben')),
       tgroup('ABHÄNGIGKEITEN',
         ...['horizontal', 'vertical', 'coincident', 'tangent', 'equal', 'parallel', 'perpendicular', 'fix', 'midpoint', 'concentric', 'collinear', 'symmetric']
-          .map(t => gbtn(GLYPH[t], CONSTRAINTS[t], () => applyConstraint(t)))),
+          .map(t => { const b = gbtn(GLYPH[t], CONSTRAINTS[t], () => applyConstraint(t)); b.dataset.art = 'sk_c_' + t; return b; })),
       tgroup('PRÜFEN', tbtn('measure', 'Messen', toggleMeasure, state.pick?.mode === 'measure' ? 'active' : '', 'Messen (I)')),
       tgroup('EINFÜGEN', tbtn('decal', 'Bild nachzeichnen', traceImageDialog, '', 'Bild nachzeichnen: aus einem Bild Konturen oder Mittellinien als Skizzenkurven, SVG oder DXF erzeugen'),
         tbtn('canvas', 'Bild als Vorlage', insertCanvas, '', 'Bild als Vorlage auf die Skizzenebene legen (zum Nachzeichnen von Hand)'),
@@ -5366,7 +5368,7 @@ function propsSketchEdit(b) {
   };
   // palette: options of the sketch first (line type, view, what is shown), then the options of the tool in use
   const S = getSettings(), opt = (label, key, title) => prow(label, chk(S[key] !== false, v => { saveSettings({ [key]: v }); rebuildScene(); }), title);
-  const prow = (label, ctl, title = null) => h('div', { class: 'row pal', title }, h('label', null, label), ctl);
+  const prow = (label, ctl, title = null) => { const was = tipCtx; tipCtx = 'sketch'; try { return h('div', { class: 'row pal', title }, tipLabel(h('label', null, label), label), ctl); } finally { tipCtx = was; } };
   const lookAt = () => { const B = basis(rsk), box = getModel().box.clone(); if (box.isEmpty()) box.setFromCenterAndSize(B.o, new THREE.Vector3(120, 120, 120)); vp.setViewDir(B.n, box); };
   b.append(sec('OPTIONEN'),
     prow('Linientyp', btn('Normal ↔ Konstruktion (X)', () => { if (!sketcher.toggleConstruction()) status('Zuerst Skizzengeometrie auswählen.'); })),
@@ -9869,6 +9871,7 @@ function propsOpBody(b, op) {
       put('passes', row('Art der Bahnen', sel([['parallel', 'Parallel'], ['scallop', 'Versatz (dem Umriss folgend)']], op.flatType === 'scallop' ? 'scallop' : 'parallel', v => ed(x => (x.flatType = v)))),
         N('Bahnabstand', 'stepoverMm', { min: 0.01 }), row('Grenzwinkel (max. Neigung)', num(op.slope ?? 3, v => ed(x => (x.slope = v)), { unit: '°', min: 0 })),
         op.flatType === 'scallop' ? C('Offene Taschen optimieren', 'flatOpen') : null,
+        op.flatType === 'scallop' ? C('Spirale', 'flatSpiral') : null,
         op.flatType === 'scallop' ? null : row('Bahnwinkel', num(op.angle || 0, v => ed(x => (x.angle = v)), { unit: '°' })),
         op.flatType === 'scallop' ? null : C('Schlichtdurchgang am Umriss', 'flatFinish'),
         h('p', { class: 'hint' }, 'Bearbeitet nur flache Bereiche (Neigung bis zum Grenzwinkel) – exakt auf ihrer Höhe.'));
@@ -14277,7 +14280,8 @@ function addJointManual() {
   select('joint', id);
 }
 
-function propsJoint(b, j) {
+function propsJoint(...args) { tipCtx = 'joint'; try { return propsJointBody(...args); } finally { tipCtx = ''; } }
+function propsJointBody(b, j) {
   setTitle('GELENK');
   const ed = fn => commit(pp => fn(pp.assembly.joints.find(x => x.id === j.id)));
   const bodies = bodyOptions();

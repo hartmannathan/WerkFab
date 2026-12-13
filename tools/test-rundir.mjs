@@ -113,6 +113,17 @@ ok('Beide Richtungen: wie ohne Angabe', Math.abs(again.cut - both.cut) < 1e-6 &&
   const dB = q => Math.max(BOSS.x - q.x, q.x - BOSS.x - BOSS.w, BOSS.y - q.y, q.y - BOSS.y - BOSS.h, 0) || 0, fb = at(b.r, 10);
   ok('… von außen zur Wand hin: die Bahn an der Wand kommt zuletzt', fb.length > 20 && Math.max(...fb.slice(0, 10).map(dB)) > Math.max(...fb.slice(-10).map(dB)) + 3, `Abstand zum Zapfen: Anfang ${Math.max(...fb.slice(0, 10).map(dB)).toFixed(1)}, Ende ${Math.max(...fb.slice(-10).map(dB)).toFixed(1)} mm`);
   ok('… die rundum offene Deckfläche des Zapfens behält ihre Ringe', Math.abs(at(a.r, 22).length - at(b.r, 22).length) <= at(a.r, 22).length * 0.2 && at(b.r, 22).length > 10);
+  {
+    // "Spirale": one path per area instead of rings with links between them
+    const sp = gen({ type: 'flat3d', tool: 'T1', flatType: 'scallop', stepoverMm: 3, flatSpiral: true });
+    const jumps = r => { const m = r?.moves || []; let n = 0; for (let i = 1; i < m.length; i++) if (m[i].t === 'r') n++; return n; };
+    const len = r => { const f = (r?.moves || []).filter(q => Number.isFinite(q.x)); let l = 0; for (let i = 1; i < f.length; i++) if (f[i].t !== 'r') l += Math.hypot(f[i].x - f[i - 1].x, f[i].y - f[i - 1].y); return l; };
+    ok('Flach, Spirale: rechnet und verletzt das Teil nicht', !sp.r?.error && checkMoves(sp.r.moves, sp.g.T, { r: 3, ball: false }).ok, sp.r?.error || `tiefste Verletzung ${checkMoves(sp.r.moves, sp.g.T, { r: 3, ball: false }).feed.pen.toFixed(3)} mm`);
+    ok('… weniger Eilgänge als mit Ringen', jumps(sp.r) < jumps(a.r), `${jumps(a.r)} → ${jumps(sp.r)}`);
+    ok('… höchstens 40 % mehr Schnittlänge (je Bereich eine Umdrehung mehr: Umriss und innerster Ring ganz)', len(sp.r) > len(a.r) * 0.9 && len(sp.r) < len(a.r) * 1.4, `${len(a.r).toFixed(0)} → ${len(sp.r).toFixed(0)} mm`);
+    const e1 = ext(at(a.r, 10)), e2 = ext(at(sp.r, 10));
+    ok('… dieselbe Fläche bearbeitet', e1.every((v, i) => Math.abs(v - e2[i]) < 0.6), e1.map(v => v.toFixed(1)).join(' ') + ' / ' + e2.map(v => v.toFixed(1)).join(' '));
+  }
   const guide = p => p.features.push({ id: 'skGuide', type: 'sketch', name: 'Leitkurven', plane: { o: [0, 0, 10], x: [1, 0, 0], n: [0, 0, 1] }, entities: [{ id: 'l1', type: 'poly', closed: false, pts: [[44, 24], [80, 24]] }, { id: 'l2', type: 'poly', closed: false, pts: [[44, 56], [80, 56]] }] });
   const base = { type: 'blend3d', tool: 'T4', sketch: 'skGuide', entities: 'all', stepoverMm: 4 };
   const g0 = gen(base, guide), g1 = gen({ ...base, blendIn: true, blendInCount: 2, blendInHeight: 3, blendOut: true, blendOutCount: 1 }, guide);

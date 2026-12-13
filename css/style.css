@@ -341,7 +341,7 @@ textarea.gcode { width: 100%; height: 340px; font: 11px/1.4 Consolas, monospace;
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --top: #1c2025; --top-text: #d8dee4; --top-hover: rgba(255,255,255,.09); --tab-active: #2aa8e6; } }
 :root[data-theme="dark"] { --top: #1c2025; --top-text: #d8dee4; --top-hover: rgba(255,255,255,.09); --tab-active: #2aa8e6; }
 #app { grid-template-rows: 36px auto 1fr; }
-#toolbar:not(.tb-sized) { height: 101px; }
+#toolbar:not(.tb-sized) { height: 114px; }
 #toolbar.tb-sized #tools { scrollbar-width: thin; }
 #topbar { color: var(--top-text); border-bottom: 1px solid var(--line); }
 #topbar .brand { color: var(--top-text); }

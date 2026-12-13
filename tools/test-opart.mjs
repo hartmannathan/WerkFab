@@ -31,4 +31,10 @@ ok('Bilder unterscheiden sich', new Set(OP_ART_KEYS.filter(k => !['rough3d', 'tw
   const { paramKey } = await import('../js/opart.js');
   ok('Schlüssel: in der Operation die Beschriftung, im Feature „Art|Beschriftung“', paramKey('Bahnabstand') === 'Bahnabstand' && paramKey('Bahnabstand', 'extrude') === '' && paramKey('Abstand', 'extrude') === 'extrude|Abstand' && paramKey('Abstand', 'chamfer') === 'chamfer|Abstand' && paramKey('Abstand') === '' && paramKey('extrude|Abstand') === '');
   ok('Unterschriften werden übersetzt, unbekannte Einstellung: nichts', paramArt('Bahnwinkel', s => 'X' + s).includes('<figcaption>X0°') && paramArt('gibtsnicht') === '' && paramTip('gibtsnicht') === '' && paramArt('Durchgänge wiederholen') === '');
+  const { SKETCH_ART } = await import('../js/opart.js');
+  const missing = Object.entries(SKETCH_ART).filter(([, k]) => !opArt(k)).map(([l]) => l);
+  ok('Skizzenwerkzeuge: jedes hat sein Bild', Object.keys(SKETCH_ART).length >= 39 && missing.length === 0, missing.join(' | '));
+  const cons = ['horizontal', 'vertical', 'coincident', 'tangent', 'equal', 'parallel', 'perpendicular', 'fix', 'midpoint', 'concentric', 'collinear', 'symmetric'].filter(t => !opArt('sk_c_' + t));
+  ok('Abhängigkeiten und Bemaßung: jede hat ihr Bild', cons.length === 0 && !!opArt('sk_dim'), cons.join(' | '));
+  ok('Gemeinsame Felder: ein Feature ohne eigene Erklärung nimmt die gemeinsame, Operation und Setup nicht', paramKey('X', 'box') === 'any|X' && paramKey('Abstand', 'extrude') === 'extrude|Abstand' && paramKey('X', 'setup') === '' && paramKey('X') === '' && paramKey('Skizze', 'sweep') === 'any|Skizze');
 }

@@ -1,5 +1,14 @@
 # Änderungen
 
+## v1.0.0-rc.64 – 2026-12-13
+
+- **Flach, „Spirale“:** Bei der Bahnart „Versatz“ lassen sich die Ringe eines Bereichs zu einer durchgehenden Spiralbahn verbinden – einmal um den Umriss, dann wandert jede Umdrehung zum nächsten Ring nach innen, der innerste Ring wird zum Schluss einmal ganz gefahren. Teilt sich ein Bereich nach innen, bekommt jeder Teil seine eigene Spirale.
+- **Werkzeugleiste:** Die Gruppenüberschriften (Skizze, Erstellen, Ändern …) sind wieder ganz zu sehen, auch wenn unter der Leiste der Rollbalken steht.
+- **Bilder an den Skizzenwerkzeugen:** Die 39 Werkzeuge der Skizze (Linie, Rechteck, Kreise, Bögen, Splines, Langlöcher, Muster, Projizieren, Stutzen, Versatz …), die zwölf Abhängigkeiten und die Bemaßung zeigen im Hinweis ein Bild: was gezeichnet wird, welche Punkte anzuklicken sind und was vorher da war.
+- **Erklärungen für gemeinsame Felder:** Felder, die viele Features haben – X, Y, Z, Richtung, Symmetrisch, Drehung, Versatz, Skizze, Fläche(n), Körper, Ebene, Pfad, Größe, Breite, Sichtbar, Geschlossen –, sind jetzt überall erklärt, die meisten mit Bild. In der Fertigung kam „Fräsrichtung“ (Gleichlauf/Gegenlauf) dazu.
+- **Erklärungen mit Bildern für Gelenke und Skizze:** Art, Achse, Umkehren, Abstand, Winkel, Grenzen, Kontakt und „Folgt Gelenk“ im Gelenk-Dialog, dazu Skizzenraster, Fangen, Schnitt und Ansehen in der Skizze.
+- **Aktualisierung der Update-Bibliothek:** electron-updater 6.8.11 (behebt die Sicherheitsmeldung GHSA-p2f4-r6v6-j797 in builder-util-runtime; WerkFab sendet beim Update keine Zugangsdaten und war davon nicht betroffen).
+
 ## v1.0.0-rc.63 – 2026-12-13
 
 - **Gesamttestteil:** neues Beispiel (Datei → „Beispiel: Gesamttestteil“, auch in der Befehlssuche), das alles in einem Projekt enthält: jeden der 73 Konstruktionsschritte (dazu alle 9 Zahnradarten, Flächen verschieben, Punktwolke, STEP-Import, Ansichtsbereich und Aufkleber), eine Skizze mit jedem Element, jeder Abhängigkeit und jeder Bemaßungsart, eine Baugruppe mit allen 6 Gelenken und allen 5 Bewegungsverknüpfungen, Netze mit allen 17 Netzschritten, Erscheinungsbilder und alle Texturen, Anmerkungen, Kommentar, Konfigurationen, benannte Ansicht und Zeichnung – und vier Setups mit allen 55 Operationen: Fräsen (38), 5 Achsen (12), Drehen mit angetriebenen Werkzeugen (18) und 4. Achse (5). Ein neuer Test prüft, dass nichts fehlt; kommt eine Funktion hinzu, die nicht im Teil steckt, schlägt er fehl.
