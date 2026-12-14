@@ -1,5 +1,9 @@
 # Änderungen
 
+## v1.0.0-rc.65 – 2026-12-14
+
+- **NC-Programm, lange Programme:** Bei sehr langen Programmen (das Frästestteil hat rund 396 000 Zeilen) fror die App nach „Postprozessor“ ein und das Fenster wurde leer, weil das NC-Fenster für jede Zeile ein eigenes Element anlegte. Jetzt werden nur die sichtbaren Zeilen aufgebaut; das Fenster öffnet auch bei solchen Programmen in wenigen Sekunden, Blättern, Suchen, Schieberegler und markierte Problemzeilen arbeiten wie bisher.
+
 ## v1.0.0-rc.64 – 2026-12-13
 
 - **Flach, „Spirale“:** Bei der Bahnart „Versatz“ lassen sich die Ringe eines Bereichs zu einer durchgehenden Spiralbahn verbinden – einmal um den Umriss, dann wandert jede Umdrehung zum nächsten Ring nach innen, der innerste Ring wird zum Schluss einmal ganz gefahren. Teilt sich ein Bereich nach innen, bekommt jeder Teil seine eigene Spirale.

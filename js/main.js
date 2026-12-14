@@ -21824,13 +21824,29 @@ function ncViewer(results) {
       .replace(/\b(TOOL CALL|FMAX|CYCL DEF|CALL|BLK FORM|BEGIN PGM|END PGM|L|CC|CP|C)\b/g, '<span class="ncg">$1</span>');
     return html + (cm ? `<span class="ncx">${esc(cm[0])}</span>` : '');
   };
+  // Only the lines in view are in the page: a long program (hundreds of thousands of lines) would otherwise take all memory.
+  const LH = 18, bad = new Set();
+  const pane = h('div', { class: 'ncl-pane' }), body = h('div', { class: 'ncl-body' }, pane);
+  code.append(body);
+  let p0 = -1, p1 = -1;
+  const paint = force => {
+    const n = lines.length, view = code.clientHeight || 600;
+    const a = Math.max(0, Math.floor(code.scrollTop / LH / 30) * 30 - 30), b = Math.min(n, a + Math.ceil(view / LH) + 90);
+    if (!force && a === p0 && b === p1) return;
+    p0 = a; p1 = b;
+    body.style.height = n * LH + 'px';
+    pane.style.transform = `translateY(${a * LH}px)`;
+    let s = '';
+    for (let k = a; k < b; k++) s += `<div class="ncl${k === cur ? ' on' : ''}${bad.has(k) ? ' bad' : ''}" data-k="${k}"><i>${k + 1}</i>${colour(lines[k]) || '&nbsp;'}</div>`;
+    pane.innerHTML = s;
+  };
+  code.addEventListener('scroll', () => paint());
   const show = () => {
     const r = results[i];
     clearInterval(timer);
     lines = r.code.split('\n');
     warn.replaceChildren(...r.warnings.map(w => h('div', null, '⚠ ' + w)));
     tabs.replaceChildren(...results.map((x, k) => h('button', { class: k === i ? 'on' : '', onclick: () => { i = k; show(); } }, x.file)));
-    code.innerHTML = lines.map((l, k) => `<div class="ncl" data-k="${k}"><i>${k + 1}</i>${colour(l) || '&nbsp;'}</div>`).join('');
     tabs.replaceChildren(...results.map((x, k) => h('button', { class: k === i ? 'on' : '', onclick: () => { i = k; editing = false; show(); } }, x.file + (x.edited ? ' ●' : ''))));
     // backplot: NC coordinates → setup frame (+ origin) → world
     const g = r.gen;
@@ -21864,7 +21880,9 @@ function ncViewer(results) {
         kinInfo = `${kinInfo ? kinInfo + ' · ' : ''}${nA} Zeilen 4-achsig (A)${rotIssues ? ': gegen ein Zylinder-Rohteil um die A-Achse und das Teil geprüft' : ''}`;
       }
     } else { pts = []; M = null; issues = []; }
-    for (const is of issues) code.children[is.k]?.classList.add('bad');
+    bad.clear();
+    for (const is of issues) bad.add(is.k);
+    paint(true);
     const byKind = {};
     for (const is of issues) (byKind[is.kind] ||= []).push(is);
     issueBox.replaceChildren(...(kinInfo ? [h('div', { class: 'nc-kin' }, '⟲ ' + kinInfo)] : []), ...(kinWhy ? [h('div', { class: 'nc-issue' }, '⚠ ' + kinWhy)] : []), ...(!M ? [] : issues.length
@@ -21893,9 +21911,9 @@ function ncViewer(results) {
     slider.value = k;
     tplUpdate?.();
     code.querySelector('.ncl.on')?.classList.remove('on');
-    const el = code.children[k];
-    el?.classList.add('on');
-    if (el) { const top = el.offsetTop, h0 = code.clientHeight; if (top < code.scrollTop || top > code.scrollTop + h0 - 30) code.scrollTop = top - h0 / 3; }
+    { const top = k * LH, h0 = code.clientHeight; if (top < code.scrollTop || top > code.scrollTop + h0 - 30) code.scrollTop = top - h0 / 3; }
+    paint();
+    pane.querySelector(`.ncl[data-k="${k}"]`)?.classList.add('on');
     vp.clear(ncPlot);
     if (!M) { info.textContent = 'Kein Backplot (ohne Rohteil)'; return; }
     // path up to this line: feed yellow, rapids dashed; the rest faint

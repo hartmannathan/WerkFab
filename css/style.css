@@ -1242,8 +1242,10 @@ td.mt-barc { width: 28%; }
 .nc-win .nc-bar { padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .nc-win .nc-bar input { width: 100%; }
 .nc-code { flex: 1; min-height: 0; overflow: auto; font: 12px/1.45 Consolas, 'Cascadia Mono', monospace; background: var(--input); outline: none; }
-.ncl { white-space: pre; padding: 0 8px 0 0; cursor: pointer; }
-.ncl i { display: inline-block; width: 48px; padding-right: 8px; text-align: right; color: var(--muted, #8a949e); font-style: normal; user-select: none; border-right: 1px solid var(--line); margin-right: 8px; }
+.ncl { white-space: pre; padding: 0 8px 0 0; cursor: pointer; height: 18px; line-height: 18px; }
+.ncl-body { position: relative; }
+.ncl-pane { width: max-content; min-width: 100%; }
+.ncl i { display: inline-block; min-width: 48px; padding-right: 8px; text-align: right; color: var(--muted, #8a949e); font-style: normal; user-select: none; border-right: 1px solid var(--line); margin-right: 8px; }
 .ncl:hover { background: var(--hover); }
 .ncl.on { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
 .ncg { color: #4dabf7; font-weight: 600; } .ncm { color: #f08c00; font-weight: 600; } .ncc { color: #51cf66; } .ncf { color: #cc5de8; } .ncx { color: #868e96; font-style: italic; }

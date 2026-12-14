@@ -1,0 +1,217 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The video "Design and manufacture": the program as a window card on a light drafting sheet, a chapter column on the left. -->
+<style>html,body{margin:0;background:#efeae0;overflow:hidden}canvas{display:block}</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="video-lib.js"></script>
+<script>
+const W = 1920, H = 1080, c = document.getElementById('c'), g = c.getContext('2d');
+const DIR = new URLSearchParams(location.search).get('frames') || 'frames/';
+const N = JSON.parse(new URLSearchParams(location.search).get('counts') || '{}');
+const HEAD = 'Bahnschrift, "Segoe UI", Arial, sans-serif', BODY = '"Segoe UI", Arial, sans-serif';
+const PAPER = '#efeae0', INK = '#1d2329', MUTED = '#6b7178', ORANGE = '#e8590c', TEAL = '#0b7285';
+const pad = n => String(n).padStart(4, '0');
+const text = (s, x, y, size, color = INK, weight = 700, align = 'left', font = HEAD) => { g.font = `${weight} ${size}px ${font}`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); };
+const wrap = (s, x, y, size, maxW, lh, color = MUTED, weight = 400) => {
+  g.font = `${weight} ${size}px ${BODY}`; g.fillStyle = color; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  let line = '', yy = y;
+  for (const w of s.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, yy); line = w; yy += lh; } else line = t; }
+  if (line) g.fillText(line, x, yy);
+  return yy;
+};
+
+// pictures are decoded shortly before they are shown
+const cache = new Map();
+function want(seg, i) {
+  const k = seg + '/' + i;
+  if (!cache.has(k)) { const e = { img: null }; cache.set(k, e); load(DIR + seg + '/f' + pad(i) + '.jpg').then(im => { e.img = im; }, () => {}); }
+  return cache.get(k).img;
+}
+function forget(keep) { for (const k of cache.keys()) if (!keep.has(k)) cache.delete(k); }
+const last = (seg, back = 0) => Math.max(0, (N[seg] || 1) - 1 - back);
+
+// scenes: { d: seconds, act, seg, a, b (first and last picture), crop: [x, y, w] of the 1920 picture (16:9), title, sub } or { d, card }
+const scenes = [
+  { d: 5, card: 'title' },
+  { d: 3, card: 'act1' },
+  { d: 21, act: 1, seg: 'a-build', a: 0, b: last('a-build') - 66, title: 'Model', sub: 'Feature by feature on a timeline: sketches, extrusions, pockets, holes, fillets. Step back at any time and change a dimension.' },
+  { d: 8, act: 1, seg: 'a-build', a: last('a-build') - 66, b: last('a-build'), title: 'The part', sub: 'A milling test part with pockets, an island, a dome, a slot and threaded holes – all parametric.' },
+  { d: 4, act: 1, seg: 'b-sketch', a: 0, b: 2, title: 'Sketch', sub: 'Profiles with dimensions and constraints. The solver keeps them consistent.' },
+  { d: 10, act: 1, seg: 'b-sketch', a: 3, b: last('b-sketch'), step: true, crop: [0, 0, 1180], title: 'Tools that explain themselves', sub: 'Rest the pointer on a sketch tool: a picture shows what it draws and which points to click.' },
+  { d: 11, act: 1, seg: 'c-dialog', a: 0, b: last('c-dialog'), step: true, crop: [700, 300, 1220], title: 'Every setting with a picture', sub: 'Two small drawings show what a setting changes – here for extruding a pocket.' },
+  { d: 6, act: 1, seg: 'd-drawing', a: 0, b: last('d-drawing'), title: 'Drawing', sub: 'Views, sections and dimensions on a sheet, exported as PDF or SVG.' },
+  { d: 3, card: 'act2' },
+  { d: 8, act: 2, seg: 'e-ops', a: 0, b: 23, title: 'Toolpaths', sub: 'One setup, many strategies: facing, adaptive clearing, pockets, contours, drilling, threads, engraving and 3D finishing.' },
+  { d: 14, act: 2, seg: 'e-ops', a: 24, b: last('e-ops'), step: true, title: 'Operation by operation', sub: 'Each operation has its own tool, feeds, heights and geometry – and shows only its own path when selected.' },
+  { d: 10, act: 2, seg: 'f-ophint', a: 0, b: last('f-ophint'), step: true, crop: [560, 0, 1300], title: 'Every operation with a picture', sub: 'Rest the pointer on an operation in the toolbar: a small drawing shows what it cuts.' },
+  { d: 26, act: 2, seg: 'g-sim', a: 0, b: last('g-sim'), title: 'Simulation', sub: 'The stock is cut pass by pass. Collisions and gouges are reported before anything reaches the machine.' },
+  { d: 7, act: 2, seg: 'g-sim', a: last('g-sim'), b: last('g-sim'), crop: [330, 300, 1380], title: 'Compare with the model', sub: 'Green is to size, blue is material left, red would be too deep.' },
+  { d: 5, act: 2, seg: 'h-nc', a: 0, b: 2, title: 'Post processor', sub: 'Heidenhain, Fanuc, Sinumerik, Okuma, LinuxCNC, GRBL and more.' },
+  { d: 6, act: 2, seg: 'h-nc', a: 3, b: last('h-nc'), title: 'NC program', sub: 'Read it, edit it and plot it back before the first cut.' },
+  { d: 11, act: 2, seg: 'i-turn', a: 0, b: last('i-turn'), title: 'Turning as well', sub: 'Roughing, finishing, grooving and threading on the lathe – the same workflow.' },
+  { d: 6.5, card: 'safety' },
+  { d: 9, card: 'end' },
+];
+const total = scenes.reduce((s, x) => s + x.d, 0);
+let qr = null, icon = null;
+
+function paper() {
+  g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
+  // drafting sheet: a fine grid and a frame line
+  g.lineWidth = 1;
+  for (let x = 0; x <= W; x += 40) { g.strokeStyle = x % 200 === 0 ? 'rgba(29,35,41,.075)' : 'rgba(29,35,41,.035)'; g.beginPath(); g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); g.stroke(); }
+  for (let y = 0; y <= H; y += 40) { g.strokeStyle = y % 200 === 0 ? 'rgba(29,35,41,.075)' : 'rgba(29,35,41,.035)'; g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); g.stroke(); }
+}
+const steps = [1, 2].map(a => scenes.filter(s => s.act === a));
+function column(sc, t, sec) {
+  const col = sc.act === 1 ? ORANGE : TEAL, x = 64;
+  // the act
+  g.fillStyle = col; g.beginPath(); g.roundRect(x, 70, 14, 64, 4); g.fill();
+  text(sc.act === 1 ? 'PART 1' : 'PART 2', x + 32, 96, 24, MUTED, 600);
+  text(sc.act === 1 ? 'DESIGN' : 'MANUFACTURE', x + 32, 134, 38, col, 700);
+  // the chapter
+  const a = ease(t * sc.d / 0.5), dy = (1 - a) * 24;
+  g.globalAlpha = a;
+  const list = steps[sc.act - 1], no = list.indexOf(sc) + 1;
+  text(String(no).padStart(2, '0'), x, 290 + dy, 120, 'rgba(29,35,41,.14)', 700);
+  g.font = `700 46px ${HEAD}`;
+  // long titles go on two lines
+  const words = sc.title.split(' '); let l1 = sc.title, l2 = '';
+  if (g.measureText(sc.title).width > 400) { let i = 1; l1 = words[0]; while (i < words.length && g.measureText(l1 + ' ' + words[i]).width <= 400) l1 += ' ' + words[i++]; l2 = words.slice(i).join(' '); }
+  text(l1, x, 372 + dy, 46, INK, 700);
+  if (l2) text(l2, x, 426 + dy, 46, INK, 700);
+  const y0 = l2 ? 490 : 432;
+  wrap(sc.sub, x, y0 + dy, 27, 400, 39, '#474d54', 400);
+  g.globalAlpha = 1;
+  // the chapters of this act as a rail
+  let y = 800;
+  const ry = H - 64 - list.length * 30;
+  y = Math.max(720, ry);
+  list.forEach((s, i) => {
+    const on = s === sc, past = i < no - 1;
+    g.fillStyle = on ? col : past ? 'rgba(29,35,41,.45)' : 'rgba(29,35,41,.18)';
+    g.beginPath(); g.roundRect(x, y + i * 30 - 9, on ? 34 : 18, 6, 3); g.fill();
+    text(s.title, x + 48, y + i * 30, 19, on ? INK : 'rgba(29,35,41,.5)', on ? 700 : 400, 'left', BODY);
+  });
+  // progress of the whole video along the bottom edge
+  g.fillStyle = 'rgba(29,35,41,.12)'; g.fillRect(0, H - 8, W, 8);
+  g.fillStyle = col; g.fillRect(0, H - 8, W * sec / total, 8);
+  text('WerkFab', W - 64, 56, 28, 'rgba(29,35,41,.55)', 700, 'right');
+}
+// the program as a window card
+const CX = 520, CY = 104, CW = 1336, CH = 751.5;
+function windowCard(sc, t) {
+  const pos = sc.a + (sc.step ? Math.min(0.9999, t) : t) * (sc.b - sc.a + (sc.step ? 1 : 0));
+  const i = Math.min(sc.b, Math.floor(pos)), f = sc.step ? 0 : pos - i;
+  const keep = new Set();
+  for (let k = i; k <= Math.min(sc.b, i + 10); k++) { want(sc.seg, k); keep.add(sc.seg + '/' + k); }
+  const nx = scenes[scenes.indexOf(sc) + 1];
+  if (nx && nx.seg && t > 0.6) for (let k = nx.a; k <= Math.min(nx.b, nx.a + 4); k++) { want(nx.seg, k); keep.add(nx.seg + '/' + k); }
+  forget(keep);
+  const inn = ease(t * sc.d / 0.6), slide = (1 - inn) * 60;
+  const x = CX + slide, y = CY;
+  g.save();
+  g.globalAlpha = inn;
+  g.shadowColor = 'rgba(29,35,41,.28)'; g.shadowBlur = 50; g.shadowOffsetY = 22;
+  g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - 10, y - 46, CW + 20, CH + 56, 18); g.fill();
+  g.shadowColor = 'transparent';
+  // title bar of the card
+  for (const [k, colr] of ['#ff5f57', '#febc2e', '#28c840'].entries()) { g.fillStyle = colr; g.beginPath(); g.arc(x + 16 + k * 24, y - 23, 7, 0, 7); g.fill(); }
+  text('WerkFab', x + CW / 2, y - 15, 20, '#8a9097', 600, 'center', BODY);
+  g.beginPath(); g.roundRect(x, y, CW, CH, 8); g.clip();
+  // the crop grows from the full picture to its region
+  let sx = 0, sy = 0, sw = 1920;
+  if (sc.crop) { const k = easeIO((t * sc.d - 0.5) / 1.2); sx = sc.crop[0] * k; sy = sc.crop[1] * k; sw = 1920 + (sc.crop[2] - 1920) * k; }
+  const sh = sw * 9 / 16;
+  sy = Math.min(sy, 1080 - sh); sx = Math.min(sx, 1920 - sw);
+  const put = (im, al) => { if (!im) return; g.globalAlpha = inn * al; g.drawImage(im, sx, sy, sw, sh, x, y, CW, CH); };
+  const A = want(sc.seg, i), B = i < sc.b ? want(sc.seg, i + 1) : null;
+  if (A) windowCard.last = A;
+  put(A || windowCard.last, 1);
+  if (B && f > 0) put(B, f);
+  g.restore();
+}
+function card(kind, t, d) {
+  const a = ease(t * d / 0.5) * (kind === 'end' ? 1 : 1 - ease((t * d - (d - 0.35)) / 0.35));
+  if (kind === 'act1' || kind === 'act2') {
+    const col = kind === 'act1' ? ORANGE : TEAL;
+    paper();
+    // a colour field that wipes in from the left
+    const w = W * easeIO(t * d / 0.7);
+    g.fillStyle = col; g.fillRect(0, 0, w, H);
+    g.save(); g.beginPath(); g.rect(0, 0, w, H); g.clip();
+    g.globalAlpha = a;
+    text(kind === 'act1' ? 'PART 1' : 'PART 2', 150, 420, 60, 'rgba(255,255,255,.75)', 600);
+    text(kind === 'act1' ? 'DESIGN' : 'MANUFACTURE', 144, 640, 230, '#fff', 700);
+    text(kind === 'act1' ? 'From the first sketch to the finished part and its drawing' : 'From the part to toolpaths, simulation and the NC program', 150, 740, 44, 'rgba(255,255,255,.9)', 400, 'left', BODY);
+    g.restore();
+    return;
+  }
+  paper();
+  g.globalAlpha = a;
+  if (kind === 'title') {
+    if (icon) g.drawImage(icon, 150, 250, 200, 200);
+    text('WerkFab', 380, 420, 190, INK, 700);
+    const w = easeIO(t * d / 1.2);
+    g.fillStyle = ORANGE; g.fillRect(150, 500, 760 * w, 14);
+    g.fillStyle = TEAL; g.fillRect(150 + 760 * w, 500, 760 * w, 14);
+    text('Design', 150, 640, 120, ORANGE, 700);
+    text('and', 560, 640, 120, 'rgba(29,35,41,.35)', 300);
+    text('manufacture', 790, 640, 120, TEAL, 700);
+    text('One free program from the sketch to the NC program', 150, 760, 46, '#474d54', 400, 'left', BODY);
+    text('open source · offline · Windows, Linux, macOS and in the browser', 150, 830, 34, MUTED, 400, 'left', BODY);
+  } else if (kind === 'safety') {
+    g.fillStyle = '#f2c744'; g.beginPath(); g.moveTo(150, 430); g.lineTo(250, 250); g.lineTo(350, 430); g.closePath(); g.fill();
+    text('!', 250, 412, 120, INK, 700, 'center');
+    text('Always verify NC programs', 150, 580, 100, INK, 700);
+    text('in a dry run on the machine or in an external NC simulator before the first real cut.', 150, 670, 40, '#474d54', 400, 'left', BODY);
+    text('The post processors are tested against the rules of the controls, but not on real machines. No warranty.', 150, 740, 32, MUTED, 400, 'left', BODY);
+  } else {
+    if (icon) g.drawImage(icon, 150, 170, 150, 150);
+    text('WerkFab', 330, 300, 140, INK, 700);
+    g.fillStyle = ORANGE; g.fillRect(150, 360, 420, 12); g.fillStyle = TEAL; g.fillRect(570, 360, 420, 12);
+    text('Free · Open source · Offline', 150, 480, 60, INK, 600);
+    text('Windows · Linux · macOS · Browser · 26 languages', 150, 550, 38, '#474d54', 400, 'left', BODY);
+    text('Download and source', 150, 700, 34, MUTED, 400, 'left', BODY);
+    text('github.com/vbleich-lab/WerkFab', 150, 765, 58, TEAL, 700);
+    text('Try it online', 150, 860, 34, MUTED, 400, 'left', BODY);
+    text('vbleich-lab.github.io/WerkFab', 150, 920, 50, ORANGE, 700);
+    const q = 470, qx = 1290, qy = 250;
+    g.shadowColor = 'rgba(29,35,41,.25)'; g.shadowBlur = 40; g.shadowOffsetY = 18;
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(qx - 30, qy - 30, q + 60, q + 60, 28); g.fill();
+    g.shadowColor = 'transparent';
+    if (qr) { g.imageSmoothingEnabled = false; g.drawImage(qr, qx, qy, q, q); g.imageSmoothingEnabled = true; }
+    text('Scan to download', qx + q / 2, qy + q + 100, 40, INK, 600, 'center');
+  }
+  g.globalAlpha = 1;
+}
+function draw(sec) {
+  let t0 = 0;
+  for (let i = 0; i < scenes.length; i++) {
+    const sc = scenes[i];
+    if (sec < t0 + sc.d || i === scenes.length - 1) {
+      const t = Math.min(1, (sec - t0) / sc.d);
+      if (sc.card) card(sc.card, t, sc.d); else { paper(); column(sc, t, sec); windowCard(sc, t); }
+      const nx = scenes[i + 1];
+      if (sc.card && nx && nx.seg) for (let k = nx.a; k <= Math.min(nx.b, nx.a + 4); k++) want(nx.seg, k);
+      return;
+    }
+    t0 += sc.d;
+  }
+}
+window.run = async () => {
+  qr = await load('qr.png');
+  icon = await load('../../docs/brand/werkfab-icon-1024.png').catch(() => null);
+  await document.fonts.load(`700 40px ${HEAD}`).catch(() => {});
+  if (window.SNAP) {
+    const k = 0.25, sheet = document.createElement('canvas'); sheet.width = W * k * 3; sheet.height = H * k * Math.ceil(window.SNAP.length / 3);
+    for (let i = 0; i < window.SNAP.length; i++) {
+      draw(window.SNAP[i]); await new Promise(r => setTimeout(r, 900)); draw(window.SNAP[i]);
+      sheet.getContext('2d').drawImage(c, (i % 3) * W * k, Math.floor(i / 3) * H * k, W * k, H * k);
+    }
+    return { sheet: sheet.toDataURL('image/jpeg', 0.88).split(',')[1], total, starts: scenes.map((s, i) => [scenes.slice(0, i).reduce((a, x) => a + x.d, 0), s.title || s.card]) };
+  }
+  draw(0); await new Promise(r => setTimeout(r, 800));
+  return record(c, draw, total, 5_000_000);
+};
+</script>
