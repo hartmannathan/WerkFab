@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} tetapan fail diambil sebagai lalai (sifat pasca-pemproses).",
+ "fester Höhe": "ketinggian tetap",
+ ", danach {0} auf {1}": ", kemudian {0} ke {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Pertukaran alat: undur Z dengan {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ Logik atur cara (JavaScript) tidak dilaksanakan – sila bandingkan atur cara pertama dengan yang sebelumnya (Utiliti → Bandingkan program NC).",
+ "NC-Programm:": "Program NC:",
+ "Werkzeugwechsel: Z freifahren": "Pertukaran alat: undur Z",
+ "Feste Z-Höhe": "Ketinggian Z tetap",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Undur dalam Z sebelum dan selepas setiap TOOL CALL dan pada penghujung atur cara, tanpa M91. Sebelum TOOL CALL pertama, ketinggian Z tetap sentiasa digunakan (M140 memerlukan alat aktif)",
+ "Werkzeugwechsel: Z-Höhe": "Pertukaran alat: ketinggian Z",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Ketinggian Z tetap untuk pengunduran semasa pertukaran alat, dalam sistem koordinat bahan kerja",
+ "Werkzeugwechsel: Achse wegfahren": "Pertukaran alat: jauhkan paksi",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Selepas pengunduran dalam Z, jauhkan satu paksi daripada bahan kerja sebelum alat ditukar",
+ "Werkzeugwechsel: Position der Achse": "Pertukaran alat: kedudukan paksi",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Kedudukan paksi yang dijauhkan semasa pertukaran alat",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 pada penghujung atur cara",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Simpan alat pada penghujung (TOOL CALL 0 Z)"
+}

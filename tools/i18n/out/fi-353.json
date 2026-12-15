@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} tiedoston asetusta otettu oletusarvoiksi (postprosessorin ominaisuudet).",
+ "fester Höhe": "kiinteä korkeus",
+ ", danach {0} auf {1}": ", sen jälkeen {0} kohtaan {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Työkalunvaihto: Z:n vapautus – {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ Ohjelmalogiikkaa (JavaScript) ei suoriteta – vertaa ensimmäistä ohjelmaa aiempaan (Apuohjelmat → Vertaa NC-ohjelmia).",
+ "NC-Programm:": "NC-ohjelma:",
+ "Werkzeugwechsel: Z freifahren": "Työkalunvaihto: Z:n vapautus",
+ "Feste Z-Höhe": "Kiinteä Z-korkeus",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Vapauta Z-suunnassa ennen jokaista TOOL CALL -lausetta ja sen jälkeen sekä ohjelman lopussa, ilman M91:tä. Ennen ensimmäistä TOOL CALL -lausetta käytetään aina kiinteää Z-korkeutta (M140 vaatii aktiivisen työkalun)",
+ "Werkzeugwechsel: Z-Höhe": "Työkalunvaihto: Z-korkeus",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Kiinteä Z-korkeus työkalunvaihdon vapautukselle, työkappaleen koordinaatistossa",
+ "Werkzeugwechsel: Achse wegfahren": "Työkalunvaihto: akselin poisajo",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Aja yksi akseli pois työkappaleen luota Z-vapautuksen jälkeen, ennen kuin työkalu vaihdetaan",
+ "Werkzeugwechsel: Position der Achse": "Työkalunvaihto: akselin asema",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Työkalunvaihdossa pois ajettavan akselin asema",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 ohjelman lopussa",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Vie työkalu pois lopussa (TOOL CALL 0 Z)"
+}

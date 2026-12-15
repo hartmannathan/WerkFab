@@ -1,0 +1,7 @@
+{
+ "Dokumenteinheiten": "문서 단위",
+ "Das Dokument rechnet in Millimetern": "문서는 밀리미터로 계산합니다",
+ "Alle auf Postprozessor-Vorgaben zurücksetzen": "모두 포스트 프로세서 기본값으로 초기화",
+ "NC-Programm „{0}“ im Dokument gespeichert.": "NC 프로그램 “{0}”을(를) 문서에 저장했습니다.",
+ "Als NC-Programm im Dokument speichern, ohne die Datei zu schreiben": "파일을 쓰지 않고 NC 프로그램으로 문서에 저장"
+}

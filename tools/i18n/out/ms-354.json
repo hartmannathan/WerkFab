@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "Editor NC",
+ "NC-Datei öffnen in": "Buka fail NC dalam",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "Tempat “Buka fail NC dalam editor” memaparkan program. Editor luaran memerlukan aplikasi desktop.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (tetingkap program NC)",
+ "Externer NC-Editor": "Editor NC luaran",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "Program yang digunakan untuk membuka program NC, cth. CIMCO Edit. Kosong: CIMCO Edit jika dipasang, jika tidak, program yang digunakan sistem untuk membuka fail.",
+ "Nach einem installierten CIMCO Edit suchen": "Cari CIMCO Edit yang dipasang",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit tidak ditemui.",
+ "CIMCO Edit suchen": "Cari CIMCO Edit",
+ "Der externe NC-Editor braucht die Desktop-App.": "Editor NC luaran memerlukan aplikasi desktop.",
+ "{0} im externen NC-Editor geöffnet": "{0} dibuka dalam editor NC luaran",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "Editor NC luaran tidak ditemui: {0} (Tetapan → Pembuatan → Editor NC)",
+ "Externer NC-Editor: {0}": "Editor NC luaran: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "Buka program dalam editor NC luaran, cth. CIMCO Edit (Tetapan → Pembuatan → Editor NC)",
+ "↗ Externer Editor": "↗ Editor luaran"
+}

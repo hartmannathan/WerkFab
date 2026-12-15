@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "ფაილის {0} პარამეტრი მიღებულია ნაგულისხმევ მნიშვნელობებად (პოსტპროცესორის თვისებები).",
+ "fester Höhe": "ფიქსირებული სიმაღლე",
+ ", danach {0} auf {1}": ", შემდეგ {0} პოზიციაზე {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "ხელსაწყოს გამოცვლა: Z-ში გაწევა – {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ პროგრამის ლოგიკა (JavaScript) არ სრულდება – გთხოვთ, პირველი პროგრამა შეადაროთ წინას (ხელსაწყოები → NC პროგრამების შედარება).",
+ "NC-Programm:": "NC პროგრამა:",
+ "Werkzeugwechsel: Z freifahren": "ხელსაწყოს გამოცვლა: Z-ში გაწევა",
+ "Feste Z-Höhe": "ფიქსირებული Z სიმაღლე",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Z-ში გაწევა ყოველი TOOL CALL-ის წინ და შემდეგ და პროგრამის დასასრულს, M91-ის გარეშე. პირველი TOOL CALL-ის წინ ყოველთვის მოქმედებს ფიქსირებული Z სიმაღლე (M140-ს აქტიური ხელსაწყო სჭირდება)",
+ "Werkzeugwechsel: Z-Höhe": "ხელსაწყოს გამოცვლა: Z სიმაღლე",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "ფიქსირებული Z სიმაღლე ხელსაწყოს გამოცვლისას გასაწევად, დეტალის კოორდინატთა სისტემაში",
+ "Werkzeugwechsel: Achse wegfahren": "ხელსაწყოს გამოცვლა: ღერძის მოშორება",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Z-ში გაწევის შემდეგ ერთი ღერძის მოშორება დეტალისგან, სანამ ხელსაწყო გამოიცვლება",
+ "Werkzeugwechsel: Position der Achse": "ხელსაწყოს გამოცვლა: ღერძის პოზიცია",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "იმ ღერძის პოზიცია, რომელიც ხელსაწყოს გამოცვლისას მოშორდება",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 პროგრამის დასასრულს",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "ხელსაწყოს დაბრუნება ბოლოს (TOOL CALL 0 Z)"
+}

@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} налаштувань файлу прийнято як типові значення (властивості постпроцесора).",
+ "fester Höhe": "фіксована висота",
+ ", danach {0} auf {1}": ", потім {0} на {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Заміна інструмента: відведення по Z – {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ Логіка програми (JavaScript) не виконується – порівняйте першу програму з попередньою (Службові програми → Порівняти керуючі програми).",
+ "NC-Programm:": "NC-програма:",
+ "Werkzeugwechsel: Z freifahren": "Заміна інструмента: відведення по Z",
+ "Feste Z-Höhe": "Фіксована висота Z",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Відводити по Z перед кожним TOOL CALL і після нього, а також у кінці програми, без M91. Перед першим TOOL CALL завжди діє фіксована висота Z (для M140 потрібен активний інструмент)",
+ "Werkzeugwechsel: Z-Höhe": "Заміна інструмента: висота Z",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Фіксована висота Z для відведення під час заміни інструмента, у системі координат деталі",
+ "Werkzeugwechsel: Achse wegfahren": "Заміна інструмента: відвести вісь",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Після відведення по Z відвести одну вісь від деталі перед заміною інструмента",
+ "Werkzeugwechsel: Position der Achse": "Заміна інструмента: позиція осі",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Позиція осі, яку відводять під час заміни інструмента",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 у кінці програми",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Прибрати інструмент у кінці (TOOL CALL 0 Z)"
+}

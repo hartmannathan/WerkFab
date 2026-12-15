@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "NC რედაქტორი",
+ "NC-Datei öffnen in": "NC ფაილის გახსნა აქ",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "სად აჩვენებს პროგრამას „NC ფაილის რედაქტორში გახსნა“. გარე რედაქტორს დესკტოპ აპლიკაცია სჭირდება.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (NC პროგრამის ფანჯარა)",
+ "Externer NC-Editor": "გარე NC რედაქტორი",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "პროგრამა, რომლითაც იხსნება NC პროგრამა, მაგ. CIMCO Edit. ცარიელი: CIMCO Edit, თუ დაინსტალირებულია, სხვა შემთხვევაში პროგრამა, რომლითაც სისტემა ხსნის ფაილს.",
+ "Nach einem installierten CIMCO Edit suchen": "დაინსტალირებული CIMCO Edit-ის ძებნა",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit ვერ მოიძებნა.",
+ "CIMCO Edit suchen": "CIMCO Edit-ის ძებნა",
+ "Der externe NC-Editor braucht die Desktop-App.": "გარე NC რედაქტორს დესკტოპ აპლიკაცია სჭირდება.",
+ "{0} im externen NC-Editor geöffnet": "{0} გაიხსნა გარე NC რედაქტორში",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "გარე NC რედაქტორი ვერ მოიძებნა: {0} (პარამეტრები → წარმოება → NC რედაქტორი)",
+ "Externer NC-Editor: {0}": "გარე NC რედაქტორი: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "პროგრამის გახსნა გარე NC რედაქტორში, მაგ. CIMCO Edit (პარამეტრები → წარმოება → NC რედაქტორი)",
+ "↗ Externer Editor": "↗ გარე რედაქტორი"
+}

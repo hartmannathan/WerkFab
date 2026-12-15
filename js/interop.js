@@ -1139,7 +1139,34 @@ export function convertCps(text, fileName = 'post.cps') {
   const report = [`Grundlage: ${base.name} (aus Hersteller/Beschreibung „${[vendor, description].filter(Boolean).join(' – ')}“)`];
   def.ext = ext.replace(/^\./, '');
   report.push(`Dateiendung: .${def.ext}`);
-  if (baseId === 'heidenhain') return { def, report: [...report, 'Klartext-Steuerung: Satzaufbau aus der WerkFab-Vorlage übernommen.'] };
+  if (baseId === 'heidenhain') {
+    // the program logic is WerkFab's own; the settings of the file become the defaults of this post
+    const P = cpsProperties(text), D = {}, on = v => v === true || v === 'true';
+    const take = (from, to, map = on) => { if (from in P) { const v = map(P[from]); if (v !== undefined) D[to] = v; } };
+    take('writeVersion', 'writeVersion'); take('showNotes', 'showNotes'); take('structureComments', 'structureComments');
+    take('preloadTool', 'preloadTool'); take('optionalStop', 'optionalStop'); take('toolAsName', 'toolAsName');
+    take('useM140', 'useM140'); take('useParkPosition', 'homeXY'); take('useFunctionTCPM', 'tcpm');
+    take('showSequenceNumbers', 'lineNumbers'); take('parametricFeeds', 'parametricFeed'); take('expandCycles', 'cycles', v => !on(v));
+    take('usePlane', 'tiltedPlane', v => (on(v) ? 'spatial' : 'cycle19'));
+    take('safePositionMethod', 'safeRetract', v => (/^M9[12]$/i.test(String(v)) ? 'm91' : 'clearance'));
+    take('preferredTilt', 'preferTilt', v => (+v < 0 ? 'neg' : +v > 0 ? 'pos' : 'either'));
+    take('useSmoothing', 'smoothing', v => (+v > 0 ? 'auto' : 'off'));
+    take('useSubroutines', 'subroutines', v => (/^(none|false)$/i.test(String(v)) ? 'none' : 'ops'));
+    take('toolChangeRetractMax', 'tcRetract', v => (['m140', 'height'].includes(String(v)) ? String(v) : 'off'));
+    take('toolChangeRetractHeight', 'tcRetractZ', v => (Number.isFinite(+v) ? +v : undefined));
+    take('toolChangeMoveAxis', 'tcAxis', v => (/^[xy]$/i.test(String(v)) ? String(v).toLowerCase() : 'off'));
+    take('toolChangeMovePosition', 'tcAxisPos', v => (Number.isFinite(+v) ? +v : undefined));
+    if (/writeBlock\(\s*"TOOL CALL 0 Z"\s*\)/.test(block(text, /function\s+onClose\s*\(/))) D.toolCall0 = true;
+    const lim = (name, key) => { const m = text.match(new RegExp('\\b' + name + '\\s*=\\s*spatial\\(\\s*([\\d.]+)\\s*,\\s*MM')); if (m) D[key] = +m[1]; };
+    lim('minimumChordLength', 'minChord'); lim('minimumCircularRadius', 'minArcRadius'); lim('maximumCircularRadius', 'maxArcRadius');
+    const hel = text.match(/\ballowHelicalMoves\s*=\s*(true|false)/); if (hel) D.allowHelical = hel[1] === 'true';
+    def.propDefaults = D;
+    const long = str(/\blongDescription\s*=\s*"([^"]*)"/);
+    if (long) def.note = long;
+    return { def, report: [...report, 'Klartext-Steuerung: Satzaufbau aus der WerkFab-Vorlage übernommen.', `${Object.keys(D).length} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).`,
+      ...(D.tcRetract && D.tcRetract !== 'off' ? [`Werkzeugwechsel: Z freifahren mit ${D.tcRetract === 'm140' ? 'M140 MB MAX' : 'fester Höhe'}${D.tcAxis && D.tcAxis !== 'off' ? `, danach ${D.tcAxis.toUpperCase()} auf ${D.tcAxisPos}` : ''}`] : []),
+      '⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).'] };
+  }
 
   // comments
   const fc = block(text, /function\s+formatComment\s*\(/);

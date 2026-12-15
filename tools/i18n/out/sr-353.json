@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} подешавања датотеке преузето као подразумеване вредности (својства постпроцесора).",
+ "fester Höhe": "фиксна висина",
+ ", danach {0} auf {1}": ", затим {0} на {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Замена алата: одмицање по Z – {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ Програмска логика (JavaScript) се не извршава – упоредите први програм са досадашњим (Алати → Упореди NC програме).",
+ "NC-Programm:": "NC програм:",
+ "Werkzeugwechsel: Z freifahren": "Замена алата: одмицање по Z",
+ "Feste Z-Höhe": "Фиксна висина Z",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Одмаћи по Z пре и после сваког TOOL CALL и на крају програма, без M91. Пре првог TOOL CALL увек важи фиксна висина Z (M140 захтева активан алат)",
+ "Werkzeugwechsel: Z-Höhe": "Замена алата: висина Z",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Фиксна висина Z за одмицање при замени алата, у координатном систему радног комада",
+ "Werkzeugwechsel: Achse wegfahren": "Замена алата: одмакни осу",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "После одмицања по Z одмаћи једну осу од радног комада пре замене алата",
+ "Werkzeugwechsel: Position der Achse": "Замена алата: положај осе",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Положај осе која се одмиче при замени алата",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 на крају програма",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Одложи алат на крају (TOOL CALL 0 Z)"
+}

@@ -1,0 +1,7 @@
+{
+ "Dokumenteinheiten": "文档单位",
+ "Das Dokument rechnet in Millimetern": "文档以毫米计算",
+ "Alle auf Postprozessor-Vorgaben zurücksetzen": "全部重置为后处理器默认值",
+ "NC-Programm „{0}“ im Dokument gespeichert.": "NC 程序“{0}”已保存到文档中。",
+ "Als NC-Programm im Dokument speichern, ohne die Datei zu schreiben": "另存为文档中的 NC 程序，不写入文件"
+}

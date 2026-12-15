@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "已将文件的 {0} 项设置采用为默认值（后处理器属性）。",
+ "fester Höhe": "固定高度",
+ ", danach {0} auf {1}": "，然后 {0} 移至 {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "换刀：Z 退刀方式 {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ 程序逻辑（JavaScript）不会执行 – 请将第一个程序与原先的程序比较（实用程序 → 比较 NC 程序）。",
+ "NC-Programm:": "NC 程序：",
+ "Werkzeugwechsel: Z freifahren": "换刀：Z 退刀",
+ "Feste Z-Höhe": "固定 Z 高度",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "在每个 TOOL CALL 前后及程序结尾沿 Z 退刀，不使用 M91。第一个 TOOL CALL 之前始终采用固定 Z 高度（M140 需要有效刀具）",
+ "Werkzeugwechsel: Z-Höhe": "换刀：Z 高度",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "换刀时退刀的固定 Z 高度，位于工件坐标系中",
+ "Werkzeugwechsel: Achse wegfahren": "换刀：移开轴",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "沿 Z 退刀后，在换刀前将一个轴从工件处移开",
+ "Werkzeugwechsel: Position der Achse": "换刀：轴位置",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "换刀时被移开的轴的位置",
+ "TOOL CALL 0 am Programmende": "程序结尾处 TOOL CALL 0",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "结束时放回刀具（TOOL CALL 0 Z）"
+}

@@ -132,3 +132,31 @@ for (const [id, dialect] of Object.entries(POSTS)) {
   const fo = cam.fitOffset({ type: 'contour', side: 'outside', fit: 'g6', fitSize: 25 }, pf);
   ok('Passung g6 Ø25 Zapfen: 0,00675 mm weniger Aufmaß', Math.abs(fo.radial + 0.00675) < 1e-9, String(fo.radial));
 }
+
+// ---- built-in properties: arc limits, helix, rapids as feed moves ----
+{
+  const circle = (r, n, zStep = 0) => [{ t: 'r', x: r, y: 0, z: 0 }, ...Array.from({ length: n }, (_, k) => ({ t: 'f', f: 500, x: r * Math.cos((k + 1) * Math.PI / n), y: r * Math.sin((k + 1) * Math.PI / n), z: -(k + 1) * zStep }))];
+  const arcs = m => m.filter(x => x.t === 'a').length;
+  ok('Integriert: Bogen wird ohne Grenzen erkannt', arcs(post.fitArcs(circle(20, 120), 0.005, true)) >= 1);
+  ok('Integriert: Maximaler Zirkularradius – größerer Bogen bleibt Geraden', arcs(post.fitArcs(circle(20, 120), 0.005, true, { maxR: 5 })) === 0 && post.fitArcs(circle(20, 120), 0.005, true, { maxR: 5 }).length === 121);
+  ok('Integriert: Minimaler Zirkularradius – kleinerer Bogen bleibt Geraden', arcs(post.fitArcs(circle(0.5, 40), 0.005, true)) >= 1 && arcs(post.fitArcs(circle(0.5, 40), 0.005, true, { minR: 1 })) === 0);
+  const short = circle(20, 120).slice(0, 5);
+  ok('Integriert: Minimale Sehnenlänge – kurzer Bogen bleibt Geraden', arcs(post.fitArcs(short, 0.005, true)) >= 1 && arcs(post.fitArcs(short, 0.005, true, { minChord: 10 })) === 0 && arcs(post.fitArcs(circle(20, 120), 0.005, true, { minChord: 10 })) >= 1);
+  const g = gens[0];
+  const count = (code, re) => code.split('\n').filter(l => re.test(l)).length;
+  const base = post.postProcess(p, g, null, { postId: 'fanuc', props: {} }).code;
+  const noFeed = post.postProcess(p, g, null, { postId: 'fanuc', props: { rapidMap: 'always' } }).code;
+  const noDate = c => c.split('\n').filter(l => !/Erstellt/.test(l)).join('\n');
+  ok('Integriert: Schnellvorschub-Zuordnung ohne Schnellvorschub ändert nichts', noDate(noFeed) === noDate(base));
+  const always = post.postProcess(p, g, null, { postId: 'fanuc', props: { rapidMap: 'always', rapidFeed: 7777 } }).code;
+  const single = post.postProcess(p, g, null, { postId: 'fanuc', props: { rapidMap: 'single', rapidFeed: 7777 } }).code;
+  const axial = post.postProcess(p, g, null, { postId: 'fanuc', props: { rapidMap: 'axial', rapidFeed: 7777 } }).code;
+  const g0 = c => count(c, /\bG0?0\b(?!\d)/), hf = c => count(c, /F7777\b/);
+  ok('Integriert: Schnellvorschub immer – weniger Eilgänge, Vorschub im Programm', g0(always) < g0(base) && hf(always) > 0, `G0 ${g0(base)} → ${g0(always)}, F7777 ${hf(always)}×`);
+  ok('Integriert: Eilgang in einer Achse / axial und radial – zwischen „beibehalten“ und „immer“', hf(always) >= hf(single) && hf(single) >= hf(axial) && hf(single) > 0 && hf(base) === 0, `F7777: immer ${hf(always)}×, eine Achse ${hf(single)}×, axial/radial ${hf(axial)}×, beibehalten ${hf(base)}×`);
+  ok('Integriert: Programme mit Schnellvorschub fehlerfrei', [always, single, axial].every(c => lintIso(c, { dialect: 'fanuc' }).length === 0));
+  const helOff = post.postProcess(p, g, null, { postId: 'fanuc', props: { allowHelical: false, planeArcs: false } }).code;
+  const helOn = post.postProcess(p, g, null, { postId: 'fanuc', props: { planeArcs: false } }).code;
+  const helix = c => count(c, /\bG0?[23]\b.*\bZ-?\d/);
+  ok('Integriert: Helixbewegungen aus – keine Bögen mit Z', helix(helOn) > 0 && helix(helOff) === 0 && lintIso(helOff, { dialect: 'fanuc' }).length === 0, `mit Helix ${helix(helOn)}, ohne ${helix(helOff)}`);
+}

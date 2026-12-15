@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "NC uređivač",
+ "NC-Datei öffnen in": "Otvori NC datoteku u",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "Gdje „Otvori NC datoteku u uređivaču” prikazuje program. Vanjski uređivač zahtijeva desktop aplikaciju.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (prozor NC programa)",
+ "Externer NC-Editor": "Vanjski NC uređivač",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "Program kojim se otvara NC program, npr. CIMCO Edit. Prazno: CIMCO Edit ako je instaliran, inače program kojim sustav otvara datoteku.",
+ "Nach einem installierten CIMCO Edit suchen": "Traži instalirani CIMCO Edit",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit nije pronađen.",
+ "CIMCO Edit suchen": "Traži CIMCO Edit",
+ "Der externe NC-Editor braucht die Desktop-App.": "Vanjski NC uređivač zahtijeva desktop aplikaciju.",
+ "{0} im externen NC-Editor geöffnet": "{0} otvoreno u vanjskom NC uređivaču",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "Vanjski NC uređivač nije pronađen: {0} (Postavke → Izrada → NC uređivač)",
+ "Externer NC-Editor: {0}": "Vanjski NC uređivač: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "Otvori program u vanjskom NC uređivaču, npr. CIMCO Edit (Postavke → Izrada → NC uređivač)",
+ "↗ Externer Editor": "↗ Vanjski uređivač"
+}

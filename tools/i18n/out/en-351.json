@@ -1,0 +1,7 @@
+{
+ "Dokumenteinheiten": "Document units",
+ "Das Dokument rechnet in Millimetern": "The document works in millimeters",
+ "Alle auf Postprozessor-Vorgaben zurücksetzen": "Reset all to post processor defaults",
+ "NC-Programm „{0}“ im Dokument gespeichert.": "NC program “{0}” saved in the document.",
+ "Als NC-Programm im Dokument speichern, ohne die Datei zu schreiben": "Save as NC program in the document without writing the file"
+}

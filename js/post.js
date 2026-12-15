@@ -351,9 +351,12 @@ function circle3(a, b, c) {
   return { x, y, r: Math.hypot(a.x - x, a.y - y) };
 }
 
-export function fitArcs(moves, tol = 0.005, helix = true) {
+export function fitArcs(moves, tol = 0.005, helix = true, lim = null) {
   const out = [];
   let i = 0;
+  // limits of the post (built-in properties): an arc outside of them stays the lines it was made of
+  const maxR = lim?.maxR > 0 ? lim.maxR : 1000, minR = lim?.minR > 0 ? lim.minR : 0, minChord = lim?.minChord > 0 ? lim.minChord : 0;
+  const refused = (a, from) => a.r > maxR || a.r < minR || (minChord > 0 && Math.hypot(a.x - from.x, a.y - from.y) < minChord && Math.abs(a.sw) < 3);
   while (i < moves.length) {
     const m = moves[i];
     const st = moves[i - 1];
@@ -384,7 +387,8 @@ export function fitArcs(moves, tol = 0.005, helix = true) {
       }
       if (end >= i && r0 >= 0.05 && endSweep * r0 > 0.02) {
         const e = moves[end];
-        out.push({ t: 'a', x: e.x, y: e.y, z: e.z, f: m.f, cx: pa.cx, cy: pa.cy, cw: pa.cw, sw: endSweep, r: r0, ...(m.comp ? { comp: m.comp } : {}), ...(m.lead ? { lead: m.lead } : {}) });
+        const arc = { t: 'a', x: e.x, y: e.y, z: e.z, f: m.f, cx: pa.cx, cy: pa.cy, cw: pa.cw, sw: endSweep, r: r0, ...(m.comp ? { comp: m.comp } : {}), ...(m.lead ? { lead: m.lead } : {}) };
+        if (refused(arc, st)) for (let k = i; k <= end; k++) out.push(moves[k]); else out.push(arc);
         i = end + 1;
         continue;
       }
@@ -425,13 +429,14 @@ export function fitArcs(moves, tol = 0.005, helix = true) {
       // nearly straight runs stay lines: huge-radius arcs are numerically fragile on controls
       const chord = Math.hypot(mj.x - st.x, mj.y - st.y);
       const sag = c.r - Math.sqrt(Math.max(0, c.r * c.r - (chord / 2) ** 2));
-      if (c.r > 1000 || sag < 4 * tol) continue;
+      if (c.r > maxR || sag < 4 * tol) continue;
       best = j;
       bestArc = { cx: c.x, cy: c.y, cw: dir < 0, sw: sweep, r: c.r };
     }
     if (best >= i + 2) {
       const e = moves[best];
-      out.push({ t: 'a', x: e.x, y: e.y, z: e.z, f: m.f, ...bestArc, ...(m.comp ? { comp: m.comp } : {}), ...(m.lead ? { lead: m.lead } : {}) });
+      const arc = { t: 'a', x: e.x, y: e.y, z: e.z, f: m.f, ...bestArc, ...(m.comp ? { comp: m.comp } : {}), ...(m.lead ? { lead: m.lead } : {}) };
+      if (refused(arc, st)) for (let k = i; k <= best; k++) out.push(moves[k]); else out.push(arc);
       i = best + 1;
     } else { out.push(m); i++; }
   }
@@ -747,6 +752,11 @@ export const POST_PROPS = [
   { key: 'safeRetract', group: 'retract', label: 'Sicherer Rückzug', type: { heidenhain: [['clearance', 'Sicherheitshöhe'], ['m91', 'M91 (Maschinenkoordinaten)']], default: [['clearance', 'Sicherheitshöhe'], ['g28', 'G28 (Referenzpunkt)'], ['g53', 'G53 (Maschinenkoordinaten)']] }, def: 'clearance' },
   { key: 'm91Z', group: 'retract', label: 'Rückzugshöhe M91', type: 'num', def: 0, only: HH, help: 'Z-Wert in Maschinenkoordinaten für den M91-Rückzug' },
   { key: 'useM140', group: 'retract', label: 'M140 verwenden', type: 'bool', def: false, only: HH, help: 'M140 MB MAX: in Werkzeugachse maximal zurückziehen' },
+  { key: 'tcRetract', group: 'retract', label: 'Werkzeugwechsel: Z freifahren', type: [['off', 'Aus'], ['m140', 'M140 MB MAX'], ['height', 'Feste Z-Höhe']], def: 'off', only: HH, help: 'Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)' },
+  { key: 'tcRetractZ', group: 'retract', label: 'Werkzeugwechsel: Z-Höhe', type: 'num', def: 200, only: HH, help: 'Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem' },
+  { key: 'tcAxis', group: 'retract', label: 'Werkzeugwechsel: Achse wegfahren', type: [['off', 'Aus'], ['y', 'Y'], ['x', 'X']], def: 'off', only: HH, help: 'Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird' },
+  { key: 'tcAxisPos', group: 'retract', label: 'Werkzeugwechsel: Position der Achse', type: 'num', def: 300, only: HH, help: 'Position der Achse, die beim Werkzeugwechsel weggefahren wird' },
+  { key: 'toolCall0', group: 'retract', label: 'TOOL CALL 0 am Programmende', type: 'bool', def: false, only: HH, help: 'Werkzeug am Ende ablegen (TOOL CALL 0 Z)' },
   { key: 'tcX', group: 'retract', label: 'Werkzeugwechsel X (Ø)', type: 'num', def: 0, only: ['lathe'], help: 'Drehen: Durchmesser, auf dem der Revolver schaltet (Okuma, LinuxCNC). 0 = Rohteil-Ø + 200 mm' },
   { key: 'tcZ', group: 'retract', label: 'Werkzeugwechsel Z', type: 'num', def: 0, only: ['lathe'], help: 'Drehen: Z vor der Planfläche, auf dem der Revolver schaltet. 0 = Sicherheitsabstand + 100 mm' },
   { key: 'latheY', group: 'prefs', label: 'Y-Achse statt Polar-Interpolation', type: 'bool', def: false, only: ['lathe'], help: 'Drehmaschine mit Y-Achse: Schlüsselflächen, Konturen und Taschen auf der Planfläche fahren mit feststehendem Teil (C fest) in X und Y – genauer als die Polar-Interpolation. Was über den Y-Weg hinausgeht, bleibt bei der Polar-Interpolation.' },
@@ -779,6 +789,12 @@ export const POST_PROPS = [
   { key: 'arcs', group: 'builtin', label: 'Kreisbögen ausgeben', type: 'bool', def: true },
   { key: 'planeArcs', group: 'builtin', label: 'Kreisbögen in XZ und YZ (G18/G19)', type: 'bool', def: true, only: ['fanuc', 'sinumerik', 'linuxcnc', 'grbl', 'gcode'], help: 'Bahnen über Rundungen in senkrechten Ebenen als G2/G3 mit G18 bzw. G19 statt vieler kurzer Geraden – deutlich kürzere Programme beim 3D-Schlichten' },
   { key: 'cycles', group: 'builtin', label: 'Bohrzyklen ausgeben', type: 'bool', def: true },
+  { key: 'allowHelical', group: 'builtin', label: 'Helixbewegungen zulassen', type: 'bool', def: true, help: 'Aus: Helixbahnen (Bohrfräsen, Gewindefräsen, Rampen) werden als kurze Geraden ausgegeben' },
+  { key: 'rapidMap', group: 'builtin', label: 'Schnellvorschub-Zuordnung', type: [['keep', 'Eilgangbewegung beibehalten'], ['single', 'Eilgangbewegung in einer Achse beibehalten'], ['axial', 'Axiale und radiale Eilgangbewegung beibehalten'], ['always', 'Schnellvorschub immer verwenden']], def: 'keep', help: 'Eilgänge als Bewegung mit dem Schnellvorschub ausgeben – für Maschinen, die im Eilgang nicht geradlinig fahren. Wirkt nur mit einem Schnellvorschub über 0' },
+  { key: 'rapidFeed', group: 'builtin', label: 'Schnellvorschub', type: 'num', def: 0, help: 'Vorschub in mm/min für Eilgänge, die als Vorschubbewegung ausgegeben werden' },
+  { key: 'maxArcRadius', group: 'builtin', label: 'Maximaler Zirkularradius', type: 'num', def: 1000, help: 'Bögen mit größerem Radius werden als Geraden ausgegeben (mm)' },
+  { key: 'minChord', group: 'builtin', label: 'Minimale Sehnenlänge', type: 'num', def: 0.25, help: 'Bögen, deren Anfang und Ende näher beieinander liegen, werden als Geraden ausgegeben (mm)' },
+  { key: 'minArcRadius', group: 'builtin', label: 'Minimaler Zirkularradius', type: 'num', def: 0.01, help: 'Bögen mit kleinerem Radius werden als Geraden ausgegeben (mm)' },
   { key: 'rotaryFeed', group: 'builtin', label: 'Vorschub mit Drehachse', type: [['mm', 'wie programmiert (mm/min)'], ['comp', 'umgerechnet (Grad zählen wie mm)'], ['inverse', 'zeitreziprok (G93)']], def: 'mm', only: ['fanuc', 'linuxcnc', 'grbl', 'gcode'], help: '4-Achs-Sätze mit X/Y/Z und A zusammen: Viele Steuerungen rechnen dort Grad wie Millimeter, der Fräser läuft dann am Werkstück zu langsam oder zu schnell. „Umgerechnet“ schreibt den F-Wert so, dass eine solche Steuerung den gewünschten Vorschub an der Schneide fährt. „Zeitreziprok“ schaltet auf G93 und gibt in jedem Satz 1/Zeit an – eindeutig, wenn die Steuerung G93 kennt.' },
   // M functions the user switched off: removed from every block of the program (list of numbers)
   { key: 'mOff', group: 'mcodes', label: 'M-Befehle', type: 'mlist', def: [] },
@@ -831,7 +847,8 @@ const pick = (v, fam) => (v && typeof v === 'object' && !Array.isArray(v) ? (v[f
 export const propType = (prop, def) => pick(prop.type, postFamily(def));
 export function postProps(def, values = {}) {
   const fam = postFamily(def), out = {};
-  for (const p of POST_PROPS) out[p.key] = values[p.key] ?? pick(p.def, fam);
+  // an imported post brings its own defaults (def.propDefaults)
+  for (const p of POST_PROPS) out[p.key] = values[p.key] ?? def.propDefaults?.[p.key] ?? pick(p.def, fam);
   return out;
 }
 
@@ -939,7 +956,7 @@ export function runPost(def, project, gen, opts = {}) {
     let t = String(tpl);
     if (hh) {
       if (P.safeRetract === 'm91') t = t.replace(/^L Z\{safe\} R0 FMAX/gm, `L Z${W.num(+P.m91Z || 0)} R0 FMAX M91`);
-      if (P.useM140 || hhTilt) t = t.replace(/^L Z\{safe\} R0 FMAX( M5)?$/gm, (_, m5) => `M140 MB MAX${m5 || ''}`).replace(/^(L Z[^\n]*? M91)( M5)?$/gm, (_, l, m5) => `M140 MB MAX${m5 || ''}`);
+      if (P.useM140 || hhTilt) t = t.replace(/^L Z\{safe\} R0 FMAX( M[35])?$/gm, (_, m5) => `M140 MB MAX${m5 || ''}`).replace(/^(L Z[^\n]*? M91)( M[35])?$/gm, (_, l, m5) => `M140 MB MAX${m5 || ''}`);
       if (P.toolAsName) t = t.replace(/TOOL CALL \{t\}/g, 'TOOL CALL {tcall}');
     } else if (!lathe) {
       // Okuma OSP: G28 is no reference return and G53 cancels the tool length offset – the clearance height stays.
@@ -951,8 +968,31 @@ export function runPost(def, project, gen, opts = {}) {
     }
     return t;
   };
-  const tcFirst = W.tag(retractTpl(def.toolChangeFirst ?? def.toolChange), def.toolChangeFirst ? 'toolChangeFirst' : 'toolChange'), tcNext = W.tag(retractTpl(def.toolChange), 'toolChange');
-  let footer = W.tag(retractTpl(def.footer), 'footer');
+  // Heidenhain: own retract around the tool change, without machine coordinates: Z up (M140 MB MAX, or a fixed height –
+  // always the fixed height before the first TOOL CALL, where no tool is active yet), then one axis away from the part
+  const tcOn = hh && !lathe && (P.tcRetract === 'm140' || P.tcRetract === 'height' || P.tcAxis === 'x' || P.tcAxis === 'y');
+  const tcZ = first => (P.tcRetract === 'm140' && !first ? 'M140 MB MAX' : P.tcRetract === 'm140' || P.tcRetract === 'height' ? `L Z${W.num(+P.tcRetractZ || 0)} R0 FMAX` : null);
+  const tcAway = () => (P.tcAxis === 'x' || P.tcAxis === 'y' ? `L ${P.tcAxis.toUpperCase()}${W.num(+P.tcAxisPos || 0)} R0 FMAX` : null);
+  const tcTpl = (tpl, first) => {
+    if (!tcOn || !tpl) return tpl;
+    const ls = String(tpl).split('\n'), k = ls.findIndex(l => /^TOOL CALL/.test(l));
+    if (k < 0) return tpl;
+    const at = k > 0 && /^#/.test(ls[k - 1]) ? k - 1 : k; // the tool comment stays with its TOOL CALL
+    const after = tcZ(false);
+    // a retract the template already writes at that place is not written twice
+    const same = (a, b) => a != null && b != null && String(b).startsWith(a);
+    const before = tcZ(first);
+    return [...ls.slice(0, at), same(before, ls[at - 1]) ? null : before, tcAway(), ...ls.slice(at, k + 1), same(after, ls[k + 1]) ? null : after, ...ls.slice(k + 1)].filter(l => l != null).join('\n');
+  };
+  const tcFoot = tpl => {
+    if (!tpl || !hh || lathe || (!tcOn && !P.toolCall0)) return tpl;
+    const ls = String(tpl).split('\n'), k = ls.findIndex(l => /^M30\b|^M2\b|^END PGM/.test(l));
+    if (k < 0) return tpl;
+    const z = tcZ(false), has = ls.slice(0, k).some(l => z != null && l.startsWith(z));
+    return [...ls.slice(0, k), ...(tcOn ? [has ? null : z, tcAway()] : []), P.toolCall0 ? 'TOOL CALL 0 Z' : null, ...ls.slice(k)].filter(l => l != null).join('\n');
+  };
+  const tcFirst = W.tag(tcTpl(retractTpl(def.toolChangeFirst ?? def.toolChange), true), def.toolChangeFirst ? 'toolChangeFirst' : 'toolChange'), tcNext = W.tag(tcTpl(retractTpl(def.toolChange), false), 'toolChange');
+  let footer = W.tag(tcFoot(retractTpl(def.footer)), 'footer');
 
   // built-in and imported posts write G54 / O1000: use the setup's WCS offset and program number
   const header = W.tag(String(def.header || '').replace(/\bG54\b/g, '{wcs}').replace(/^O1000$/m, 'O{prognum}'), 'header');
@@ -1532,8 +1572,21 @@ export function runPost(def, project, gen, opts = {}) {
       const mx = r.multi && !lathe ? r.multi : null;
       const mxOut = !!mx && ['heidenhain', 'sinumerik', 'fanuc'].includes(fam) && tilt.identity && !okuma;
       const src = mx && !mxOut && mx.upright ? mx.upright : r.moves;
-      let moves = P.arcs !== false && !lathe && !r.rotary && !mxOut ? fitArcs(src, tolA, helixOk) : src;
+      const arcLim = { maxR: +P.maxArcRadius, minR: +P.minArcRadius, minChord: +P.minChord };
+      let moves = P.arcs !== false && !lathe && !r.rotary && !mxOut ? fitArcs(src, tolA, helixOk && P.allowHelical !== false, arcLim) : src;
       if (planeTpl && P.arcs !== false && P.planeArcs !== false && !lathe && !r.rotary && !mxOut) moves = fitPlaneArcs(moves, tolA);
+      // rapids as moves with a high feed (built-in property): all of them, or those that move in more than one axis,
+      // or those that move along the tool axis and across it at once
+      if (!lathe && !r.rotary && !mxOut && P.rapidMap && P.rapidMap !== 'keep' && +P.rapidFeed > 0) {
+        const hf = Math.min(+P.rapidFeed, maxF);
+        moves = moves.map((m, k) => {
+          const pv = moves[k - 1];
+          if (m.t !== 'r' || !pv) return m;
+          const dx = Math.abs(m.x - pv.x) > 1e-6, dy = Math.abs(m.y - pv.y) > 1e-6, dz = Math.abs(m.z - pv.z) > 1e-6;
+          const turn = P.rapidMap === 'always' || (P.rapidMap === 'single' && dx + dy + dz > 1) || (P.rapidMap === 'axial' && dz && (dx || dy));
+          return turn ? { ...m, t: 'f', f: hf } : m;
+        });
+      }
       // 5-axis simultaneous: the moves hold the tip of the upright tool (same pivot) and the tool axis m.ax; the program gets the
       // real tip and the axis as a vector (no machine kinematics needed): Heidenhain LN … TX TY TZ under TCPM,
       // Sinumerik A3= B3= C3= under TRAORI, Fanuc I J K under G43.5. Other controls get the same surface as a

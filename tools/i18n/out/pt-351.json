@@ -1,0 +1,7 @@
+{
+ "Dokumenteinheiten": "Unidades do documento",
+ "Das Dokument rechnet in Millimetern": "O documento calcula em milímetros",
+ "Alle auf Postprozessor-Vorgaben zurücksetzen": "Redefinir tudo para os padrões do pós-processador",
+ "NC-Programm „{0}“ im Dokument gespeichert.": "Programa NC “{0}” salvo no documento.",
+ "Als NC-Programm im Dokument speichern, ohne die Datei zu schreiben": "Salvar como programa NC no documento sem gravar o arquivo"
+}

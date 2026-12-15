@@ -1,5 +1,22 @@
 # Änderungen
 
+## v1.0.0-rc.66 – 2026-12-15
+
+### NC-Programm und Postprozessor
+- **NC-Programm im Dokument**: Das Fenster heißt jetzt „NC-Programm: Name“. „Neues NC-Programm …“ im Browser legt ein NC-Programm im Dokument an: Mit **OK** werden die Einstellungen gespeichert, ohne die Datei zu schreiben; „Postprozessor“ schreibt das Programm. Der Knopf „NC-Programm“ in der Werkzeugleiste schreibt das Programm wie bisher und speichert es nur mit dem Haken „NC-Programm erstellen“ im Dokument. Das gespeicherte NC-Programm hat einen eigenen Namen (Vorgabe „NC-Programm1“, „NC-Programm2“ …), getrennt von Name/Nummer des Programms.
+- **NC-Programme im Browser**: Rechtsklick bietet Bearbeiten, Vergleichen und bearbeiten (zeigt das Programm im NC-Programm-Fenster, ohne eine Datei zu schreiben), Simulieren, Postprozess (schreibt sofort mit den gespeicherten Einstellungen), Einrichteblatt, Bearbeitungszeit, Duplizieren und Löschen. Ein NC-Programm ohne Operation trägt ein Warnzeichen.
+- **Postprozessor-Eigenschaften**: Zu Beginn ist nur die erste Gruppe aufgeklappt. Über das Menü ⋮ lassen sich alle Werte auf die Vorgaben des Postprozessors zurücksetzen.
+- **Gruppe „Integriert“** mit neuen Eigenschaften: Helixbewegungen zulassen, Schnellvorschub-Zuordnung (Eilgänge als Bewegung mit einem Schnellvorschub – immer, bei mehr als einer Achse, oder bei axial und radial zugleich), Schnellvorschub, maximaler und minimaler Zirkularradius, minimale Sehnenlänge. Bögen außerhalb der Grenzen werden als Geraden ausgegeben.
+- **Reiter „Operationen“**: Rechts steht die Ausgabe als Tabelle mit Operation, Setup, Nullpunkt und Werkzeug.
+- **Postprozessor-Bibliothek zum Auswählen**: Der Eintrag „Aus Bibliothek wählen …“ in der Postprozessor-Liste öffnet ein Fenster mit Suche, Ablage (Dokument, eigene Bibliothek, mitgeliefert), Tabelle, Filter nach Fräsen/Drehen und Informationen zum gewählten Postprozessor.
+- **Heidenhain: Freifahren beim Werkzeugwechsel** (iTNC 530, TNC 640): neue Eigenschaften unter „Sicherer Rückzug und Referenzposition“ – Z freifahren mit M140 MB MAX oder auf eine feste Z-Höhe (vor dem ersten TOOL CALL immer die feste Höhe), danach X oder Y auf eine Position wegfahren, und TOOL CALL 0 am Programmende. Das Freifahren steht vor und nach jedem TOOL CALL und am Programmende, ohne M91.
+- **Import von Heidenhain-.cps-Dateien**: Die Einstellungen der Datei (Werkzeug vorwählen, optionaler Halt, sicherer Rückzug, M140, Schwenkrichtung, Satznummern, Bogengrenzen, eigenes Freifahren beim Werkzeugwechsel …) werden die Vorgaben des importierten Postprozessors. Die Programmlogik der Datei wird weiterhin nicht ausgeführt.
+- M140 ersetzt jetzt auch den Rückzug nach dem TOOL CALL (Satz mit M3), wenn „M140 verwenden“ eingeschaltet ist.
+- **Externer NC-Editor** (Desktop-App): Unter Einstellungen → Fertigung → NC-Editor lässt sich wählen, dass „NC-Datei im Editor öffnen“ das Programm in einem externen NC-Editor öffnet, z. B. CIMCO Edit. Ohne eingetragenes Programm wird ein installiertes CIMCO Edit gesucht, sonst öffnet das Programm, das das System für die Datei verwendet. Im NC-Programm-Fenster gibt es dafür den Knopf „Externer Editor“. Warnungen des Postprozessors zeigt weiterhin das NC-Programm-Fenster.
+
+### Fertigung
+- **Geodätische Linie**: „Querzustellungsrichtung umkehren“ – die Bahnen werden von der fernen Seite zur Leitkurve gezählt und in dieser Reihenfolge gefahren; mit begrenzter Anzahl bleiben die Bahnen der fernen Seite.
+
 ## v1.0.0-rc.65 – 2026-12-14
 
 - **NC-Programm, lange Programme:** Bei sehr langen Programmen (das Frästestteil hat rund 396 000 Zeilen) fror die App nach „Postprozessor“ ein und das Fenster wurde leer, weil das NC-Fenster für jede Zeile ein eigenes Element anlegte. Jetzt werden nur die sichtbaren Zeilen aufgebaut; das Fenster öffnet auch bei solchen Programmen in wenigen Sekunden, Blättern, Suchen, Schieberegler und markierte Problemzeilen arbeiten wie bisher.

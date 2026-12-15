@@ -4609,12 +4609,25 @@ function renderTree() {
     const ncs = p.cam.ncPrograms || [];
     t.append(node({ svg: SVG.folder, name: `NC-Programme (${ncs.length})`, open: !O('nc-closed'), okey: 'nc-closed' }));
     if (!O('nc-closed')) {
-      for (const nc of ncs) t.append(node({ icon: '⎙', name: nc.name, depth: 1, onclick: () => openPostDialog(nc),
-        oncontext: e => ctxMenu(e.clientX, e.clientY, [
-          { label: 'Postprozess …', onclick: () => openPostDialog(nc) },
-          { label: 'Löschen', icon: '✕', danger: true, onclick: () => commit(pp => { pp.cam.ncPrograms = pp.cam.ncPrograms.filter(x => x.id !== nc.id); }) },
-        ], nc.name) }));
-      t.append(node({ icon: '＋', name: 'Neues NC-Programm …', depth: 1, onclick: () => openPostDialog() }));
+      for (const nc of ncs) {
+        // an NC program whose operations are all gone writes nothing
+        const empty = !(nc.ops || []).some(id => p.cam.ops.some(o => o.id === id));
+        t.append(node({ icon: empty ? '⚠' : '⎙', name: nc.name, depth: 1, onclick: () => openPostDialog(nc),
+          oncontext: e => ctxMenu(e.clientX, e.clientY, [
+            { label: 'Bearbeiten …', onclick: () => openPostDialog(nc) },
+            { label: 'Vergleichen und bearbeiten …', onclick: () => openPostDialog(nc, { run: 'view' }) },
+            { sep: true },
+            { label: 'Simulieren', onclick: () => openSim() },
+            { label: 'Postprozess', onclick: () => openPostDialog(nc, { run: true }) },
+            { sep: true },
+            { label: 'Einrichteblatt', onclick: () => openSetupSheet() },
+            { label: 'Bearbeitungszeit', onclick: () => openMachiningTime() },
+            { sep: true },
+            { label: 'Duplizieren', onclick: () => commit(pp => { const names = new Set(pp.cam.ncPrograms.map(x => x.name)); let n = pp.cam.ncPrograms.length + 1; while (names.has('NC-Programm' + n)) n++; const c = JSON.parse(JSON.stringify(nc)); pp.cam.ncPrograms.push({ ...c, id: uid('nc'), name: 'NC-Programm' + n, label: 'NC-Programm' + n }); }) },
+            { label: 'Löschen', icon: '✕', danger: true, onclick: () => commit(pp => { pp.cam.ncPrograms = pp.cam.ncPrograms.filter(x => x.id !== nc.id); }) },
+          ], nc.name) }));
+      }
+      t.append(node({ icon: '＋', name: 'Neues NC-Programm …', depth: 1, onclick: () => openPostDialog(null, { create: true }) }));
     }
   }
   t.parentElement.scrollTop = scroll;
@@ -9900,6 +9913,7 @@ function propsOpBody(b, op) {
     case 'guidemorph3d':
     case 'geodesic3d':
       put('passes', N('Bahnabstand', 'stepoverMm', { min: 0.01 }),
+        op.type === 'geodesic3d' ? C('Querzustellungsrichtung umkehren', 'geoReverse') : null,
         op.type === 'geodesic3d' ? C('Anzahl der Bahnen begrenzen', 'limitPasses') : null,
         op.type === 'geodesic3d' && op.limitPasses ? row('Anzahl der Bahnen', num(op.maxPasses ?? 3, v => ed(x => (x.maxPasses = Math.max(1, Math.round(v ?? 3)))), { unit: null, min: 1, int: true })) : null);
       if (op.type === 'blend3d') for (const [flag, cnt, hgt, label] of [['blendIn', 'blendInCount', 'blendInHeight', 'Einfahrdurchgänge'], ['blendOut', 'blendOutCount', 'blendOutHeight', 'Ausfahrdurchgänge']]) {
@@ -18349,6 +18363,11 @@ const PREF_TREE = [
         ['arcs', 'Kreisbögen (G2/G3) ausgeben', 'Sonst werden Bögen als kurze Geraden ausgegeben', 'bool'],
         ['lineNumbers', 'Satznummern', 'N10, N20 … vor jedem Satz', 'bool'],
       ]],
+      ['NC-Editor', [
+        ['ncEditor', 'NC-Datei öffnen in', 'Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.', [['builtin', 'WerkFab (NC-Programm-Fenster)'], ['external', 'Externer NC-Editor']]],
+        ['ncEditorPath', 'Externer NC-Editor', 'Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.', 'text'],
+        ['__ncEditorPick'],
+      ]],
       ['Simulation', [
         ['simSpeed', 'Simulationsgeschwindigkeit', 'Startwert beim Öffnen der Simulation', [['1', '1×'], ['5', '5×'], ['20', '20×'], ['60', '60×'], ['200', '200×'], ['1000', '1000×']]],
       ]],
@@ -18557,6 +18576,13 @@ function openSettings(page) {
       };
       ag.info().then(show, () => box.append(h('p', { class: 'hint' }, 'Der Anschluss antwortet nicht.')));
       return box;
+    }
+    if (key === '__ncEditorPick') {
+      const ed = window.werkfabApp?.ncEditor;
+      return h('div', { class: 'prefs-row' }, h('label', null, '', null), h('div', { class: 'prefs-ctl' },
+        ...(ed ? [h('button', { class: 'prefs-btn', onclick: async () => { const p = await ed.pick(); if (p) { draft.ncEditorPath = p; setDirty(true); draw(); } } }, 'Programm wählen …'),
+          h('button', { class: 'prefs-btn', title: 'Nach einem installierten CIMCO Edit suchen', onclick: async () => { const p = await ed.find(); if (p) { draft.ncEditorPath = p; setDirty(true); draw(); } else status('CIMCO Edit wurde nicht gefunden.'); } }, 'CIMCO Edit suchen')]
+          : [h('span', { class: 'hint' }, 'Nur in der Desktop-App')])));
     }
     if (key === '__slicerPick') {
       const sl = window.werkfabApp?.slicer;
@@ -21793,6 +21819,16 @@ function ncCompareDialog(nameA, textA, nameB, textB) {
   jump(1);
 }
 
+// NC program → external NC editor (desktop app). Returns true when the editor was started.
+async function openInNcEditor(r) {
+  const ed = window.werkfabApp?.ncEditor;
+  if (!ed) { status('Der externe NC-Editor braucht die Desktop-App.'); return false; }
+  const res = await ed.open({ name: r.file, text: r.code, exe: getSettings().ncEditorPath || '' });
+  if (res?.ok) { status(`${r.file} im externen NC-Editor geöffnet`); return true; }
+  status(res?.code === 'notfound' ? `Externer NC-Editor nicht gefunden: ${res.exe} (Einstellungen → Fertigung → NC-Editor)` : `Externer NC-Editor: ${res?.error || 'Fehler'}`);
+  return false;
+}
+
 function ncViewer(results) {
   document.querySelector('.nc-win')?.remove();
   vp.clear(ncPlot);
@@ -22038,6 +22074,7 @@ Abbrechen = eine Datei wählen`) ? { name: others[0].file, text: others[0].code 
       h('span', { class: 'hint', style: 'margin-right:auto' }, 'Zeile anklicken = Werkzeug im 3D-Fenster. Vor dem ersten Lauf an der Maschine prüfen.'),
       h('button', { onclick: () => navigator.clipboard.writeText(results[i].code).then(() => status('NC-Code kopiert')) }, 'Kopieren'),
       h('button', { onclick: () => download(results[i].file, results[i].code, 'text/plain') }, 'Herunterladen'),
+      ...(window.werkfabApp?.ncEditor ? [h('button', { title: 'Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)', onclick: () => openInNcEditor(editing ? { ...results[i], code: ta.value } : results[i]) }, '↗ Externer Editor')] : []),
       ...(window.werkfabApp?.machine ? [
         h('button', { title: 'Verbindung zur Maschine einstellen (IP-Adresse, Steuerung, Zielordner)', onclick: () => machineLinkDialog() }, '⚙'),
         h('button', { title: 'Das Programm gleichen Namens von der Steuerung holen und mit diesem vergleichen (z. B. Änderungen des Bedieners)', onclick: () => compareWithMachine(editing ? { ...results[i], code: ta.value } : results[i]) }, '⇣ Mit Maschine vergleichen'),
@@ -22049,7 +22086,53 @@ Abbrechen = eine Datei wählen`) ? { name: others[0].file, text: others[0].code 
   code.focus();
 }
 
-function openPostDialog(saved = null) {
+// Post processor library as a picker: groups on the left, the list in the middle, filter and information on the right.
+function pickPost(p, current, lathe, done) {
+  const back = h('div', { class: 'modal-back postlib-back' });
+  const close = () => back.remove();
+  const posts = allPosts(p);
+  const s = { group: 'all', q: '', mill: !lathe, turn: !!lathe, sel: current, tab: 'filter' };
+  const groupOf = x => (x.builtin ? 'builtin' : x.libOnly ? 'lib' : 'doc');
+  const GROUPS = [['all', 'Alle'], ['doc', 'Dokument'], ['lib', 'Eigene Bibliothek'], ['builtin', 'Mitgeliefert']];
+  const tree = h('div', { class: 'pl-tree' }), list = h('div', { class: 'pl-list' }), side = h('div', { class: 'pl-side' });
+  const shown = () => posts.filter(x => (s.group === 'all' || groupOf(x) === s.group) && (x.lathe ? s.turn : s.mill) && (!s.q || (x.name + ' ' + x.id + ' ' + (x.family || '')).toLowerCase().includes(s.q.toLowerCase())));
+  const pick = () => { const x = posts.find(q => q.id === s.sel); if (!x) return; close(); done(x.id); };
+  const draw = () => {
+    tree.replaceChildren(...GROUPS.map(([k, l]) => h('button', { class: 'pl-node' + (s.group === k ? ' on' : ''), onclick: () => { s.group = k; draw(); } }, l, h('small', null, String(posts.filter(x => k === 'all' || groupOf(x) === k).length)))));
+    const rows = shown();
+    list.replaceChildren(h('table', { class: 'pd-table pl-table' },
+      h('thead', null, h('tr', null, ...['Name', 'Steuerung', 'Funktion', 'Erweiterung', 'Ablage'].map(x => h('th', null, x)))),
+      h('tbody', null, ...rows.map(x => h('tr', { class: x.id === s.sel ? 'on' : '', onclick: () => { s.sel = x.id; s.tab = 'info'; draw(); }, ondblclick: () => { s.sel = x.id; pick(); } },
+        h('td', null, x.name), h('td', null, x.family || '–'), h('td', null, x.lathe ? 'Drehen' : 'Fräsen'), h('td', null, '.' + (x.ext || 'nc')), h('td', null, GROUPS.find(g => g[0] === groupOf(x))[1]))))),
+      rows.length ? '' : h('p', { class: 'hint', style: 'margin:10px' }, 'Kein Postprozessor passt zum Filter.'));
+    const cur = posts.find(x => x.id === s.sel);
+    const cb = (k, l) => { const i = h('input', { type: 'checkbox' }); i.checked = s[k]; i.onchange = () => { s[k] = i.checked; draw(); }; return h('label', { class: 'pd-check' }, i, l); };
+    side.replaceChildren(
+      h('div', { class: 'pd-tabs' }, h('button', { class: s.tab === 'filter' ? 'on' : '', onclick: () => { s.tab = 'filter'; draw(); } }, 'Filter'), h('button', { class: s.tab === 'info' ? 'on' : '', onclick: () => { s.tab = 'info'; draw(); } }, 'Informationen')),
+      ...(s.tab === 'filter' ? [h('div', { class: 'pl-h' }, 'Funktionen'), cb('mill', 'Fräsen'), cb('turn', 'Drehen'),
+        h('button', { class: 'pl-clear', onclick: () => { s.mill = s.turn = true; s.q = ''; search.value = ''; s.group = 'all'; draw(); } }, 'Filter löschen')]
+        : cur ? [['Name', cur.name], ['Steuerung', cur.family || '–'], ['Funktion', cur.lathe ? 'Drehen' : 'Fräsen'], ['Erweiterung', '.' + (cur.ext || 'nc')], ['Ablage', GROUPS.find(g => g[0] === groupOf(cur))[1]]].map(([a, b]) => h('div', { class: 'pl-info' }, h('span', null, a), h('b', null, b)))
+          : [h('p', { class: 'hint' }, 'Kein Postprozessor gewählt.')]));
+    selBtn.disabled = !cur;
+  };
+  const search = h('input', { type: 'search', placeholder: 'Suchen' });
+  search.oninput = () => { s.q = search.value; draw(); };
+  const selBtn = h('button', { class: 'primary', onclick: pick }, 'Auswählen');
+  back.append(h('div', { class: 'pd pl' },
+    h('div', { class: 'pd-head' }, h('div', { class: 'pl-wintitle' }, 'Postprozessor-Bibliothek'), h('span', { style: 'flex:1' }), h('button', { class: 'pd-x', title: 'Schließen', onclick: close }, '✕')),
+    h('div', { class: 'pl-body' }, h('div', { class: 'pl-left' }, search, tree), list, side),
+    h('div', { class: 'pd-foot' },
+      h('button', { title: 'Vorlagen des gewählten Postprozessors bearbeiten', onclick: () => { const id = s.sel; close(); document.querySelector('.post-back')?.remove(); openPostEditor(id); } }, 'Bearbeiten …'),
+      h('button', { title: 'Postprozessor importieren (.cps / .json)', onclick: () => $('#postFileInput').click() }, 'Importieren …'),
+      h('span', { style: 'flex:1' }), selBtn, h('button', { onclick: close }, 'Abbrechen'))));
+  document.body.append(back);
+  draw();
+}
+
+// Two ways in: "Postprozess" (toolbar) writes the program and keeps it in the document only if asked to;
+// an NC program of the document (new from the browser, or an existing one: create) is always kept and can be closed with OK.
+function openPostDialog(saved = null, opts = {}) {
+  const create = !!saved || !!opts.create;
   document.querySelector('.post-back')?.remove();
   const p = state.project;
   const pp = p.post || {};
@@ -22059,11 +22142,12 @@ function openPostDialog(saved = null) {
   const d = {
     useMachine: saved?.useMachine ?? pp.useMachine ?? true,
     postId: saved?.postId || (pp.useMachine !== false && g0?.machine?.post) || postForKind(p, pp.flavor, g0?.setup?.kind === 'turn' || g0?.kind === 'turn'),
-    name: saved?.name ?? pp.programName ?? String(p.cam.setups.find(x => x.id === sid)?.programNumber || 1001),
+    name: saved?.programName ?? (saved && !saved.label ? saved.name : null) ?? pp.programName ?? String(p.cam.setups.find(x => x.id === sid)?.programNumber || 1001),
     file: saved?.file ?? pp.fileName ?? '',
     comment: saved?.comment ?? pp.programComment ?? '',
     openEditor: saved?.openEditor ?? pp.openEditor ?? true,
-    saveInDoc: !!saved,
+    saveInDoc: create,
+    docName: saved?.label || saved?.name || (() => { const names = new Set((p.cam.ncPrograms || []).map(x => x.name)); let n = names.size + 1; while (names.has('NC-Programm' + n)) n++; return 'NC-Programm' + n; })(),
     ops: new Set(saved?.ops || p.cam.ops.filter(o => o.setup === sid && o.enabled !== false).map(o => o.id)),
     props: JSON.parse(JSON.stringify(saved?.props || pp.props || {})),
     tab: 'settings',
@@ -22074,7 +22158,8 @@ function openPostDialog(saved = null) {
   const tabBar = h('div', { class: 'pd-tabs' });
   const def = () => findPost(p, d.postId);
   const propVals = () => (d.props[d.postId] ||= {});
-  const closedGroups = new Set(['probing', 'builtin']);
+  // only the first group is open at the start
+  const closedGroups = new Set(POST_PROP_GROUPS.map(x => x[0]).slice(1));
 
   const R = (label, ctl, help) => h('div', { class: 'pd-row' }, h('label', { title: help || '' }, label), h('div', { class: 'pd-ctl' }, ctl));
   const CB = (v, on) => { const i = h('input', { type: 'checkbox' }); i.checked = !!v; i.onchange = () => on(i.checked); return i; };
@@ -22090,10 +22175,10 @@ function openPostDialog(saved = null) {
           const ops = p.cam.ops.filter(o => o.setup === st.id);
           const all = ops.length && ops.every(o => d.ops.has(o.id));
           return h('div', { class: 'pd-setup' },
-            h('label', { class: 'pd-check' }, CB(all, v => { ops.forEach(o => (v ? d.ops.add(o.id) : d.ops.delete(o.id))); drawLeft(); }), h('b', null, st.name)),
+            h('label', { class: 'pd-check' }, CB(all, v => { ops.forEach(o => (v ? d.ops.add(o.id) : d.ops.delete(o.id))); drawLeft(); drawRight(); }), h('b', null, st.name)),
             ...ops.map(o => {
               const r = getCam().results.get(o.id);
-              return h('label', { class: 'pd-check pd-op' + (o.enabled === false || r?.error ? ' off' : '') }, CB(d.ops.has(o.id), v => { v ? d.ops.add(o.id) : d.ops.delete(o.id); drawLeft(); }),
+              return h('label', { class: 'pd-check pd-op' + (o.enabled === false || r?.error ? ' off' : '') }, CB(d.ops.has(o.id), v => { v ? d.ops.add(o.id) : d.ops.delete(o.id); drawLeft(); drawRight(); }),
                 h('span', null, o.name), r?.error ? h('small', { class: 'err' }, ' (Fehler)') : o.enabled === false ? h('small', { class: 'hint' }, ' (deaktiviert)') : null);
             }));
         }));
@@ -22105,7 +22190,10 @@ function openPostDialog(saved = null) {
       h('div', { class: 'pd-title' }, 'Maschine und Postprozessor'),
       R('Maschinenkonfiguration verwenden', CB(d.useMachine, v => { d.useMachine = v; if (v && g0?.machine?.post) d.postId = g0.machine.post; drawLeft(); drawRight(); }), 'Postprozessor und Grenzen aus der Maschine des Setups'),
       R('Postprozessor', h('div', { class: 'pd-inline' },
-        SL(posts.map(x => [x.id, x.name + (x.builtin ? '' : ' (eigen)')]), d.postId, v => { d.postId = v; drawLeft(); drawRight(); }),
+        SL([...posts.map(x => [x.id, x.name + (x.builtin ? '' : ' (eigen)')]), ['__lib', 'Aus Bibliothek wählen …']], d.postId, v => {
+          if (v === '__lib') { drawLeft(); return pickPost(p, d.postId, g0?.setup?.kind === 'turn', id => { d.postId = id; drawLeft(); drawRight(); }); }
+          d.postId = v; drawLeft(); drawRight();
+        }),
         h('button', { class: 'pd-ico', title: 'Postprozessor bearbeiten', onclick: () => { close(); openPostEditor(d.postId); } }, '✎'),
         h('button', { class: 'pd-ico', title: 'Postprozessor importieren (.cps / .json)', onclick: () => $('#postFileInput').click() }, '📂'))),
       g0?.machine ? R('Maschine', h('span', null, g0.machine.name)) : null,
@@ -22117,17 +22205,30 @@ function openPostDialog(saved = null) {
         window.showDirectoryPicker ? h('button', { class: 'pd-ico', title: 'Ordner wählen', onclick: async () => { try { await rememberDir(await window.showDirectoryPicker({ mode: 'readwrite' })); drawLeft(); } catch { /* cancelled */ } } }, '📂') : null,
         outDir ? h('button', { class: 'pd-ico', title: 'Wieder in Downloads speichern', onclick: async () => { await rememberDir(null); drawLeft(); } }, '✕') : null)),
       R('NC-Erweiterung', h('span', { class: 'hint' }, '.' + (dd.ext || 'nc'))),
-      R('Einheit', SL([['mm', 'Millimeter']], 'mm', () => {})),
+      R('Einheit', SL([['doc', 'Dokumenteinheiten'], ['mm', 'Millimeter']], 'doc', () => {}), 'Das Dokument rechnet in Millimetern'),
       R('NC-Datei im Editor öffnen', CB(d.openEditor, v => (d.openEditor = v))),
       h('div', { class: 'pd-title' }, 'Im Dokument speichern'),
-      R('NC-Programm erstellen', CB(d.saveInDoc, v => (d.saveInDoc = v)), 'Einstellungen als NC-Programm im Browser speichern'),
+      R('NC-Programm erstellen', (() => { const c = CB(d.saveInDoc, v => { d.saveInDoc = v; drawLeft(); }); c.disabled = create; return c; })(), 'Einstellungen als NC-Programm im Browser speichern'),
+      d.saveInDoc ? R('Name', TX(d.docName, v => { d.docName = v; title.textContent = 'NC-Programm: ' + (v || ''); })) : null,
     ].filter(Boolean));
     const fileIn = left.querySelectorAll('.pd-row input[type=text]')[1];
   };
 
   const drawRight = () => {
+    if (d.tab === 'ops') {
+      const rows = [];
+      for (const st of p.cam.setups) for (const o of p.cam.ops.filter(x => x.setup === st.id && d.ops.has(x.id))) {
+        const t = opToolData(o);
+        rows.push(h('tr', null, h('td', null, o.name), h('td', null, st.name), h('td', null, `G${53 + (+st.wcsOffset || 1)}`), h('td', null, t ? `T${t.number} ${t.name || toolTitle(t)}` : '–')));
+      }
+      right.replaceChildren(h('div', { class: 'pd-title' }, `Ausgabe (${rows.length})`),
+        rows.length ? h('table', { class: 'pd-table' }, h('thead', null, h('tr', null, ...['Operation', 'Setup', 'Nullpunkt', 'Werkzeug'].map(x => h('th', null, x)))), h('tbody', null, ...rows))
+          : h('p', { class: 'hint', style: 'margin:10px 4px' }, 'Keine Operation ausgewählt.'));
+      return;
+    }
     const dd = def(), vals = postProps(dd, propVals());
-    right.replaceChildren(h('div', { class: 'pd-title' }, 'Postprozessor-Eigenschaften'));
+    right.replaceChildren(h('div', { class: 'pd-title pd-title-menu' }, h('span', null, 'Postprozessor-Eigenschaften'),
+      h('button', { class: 'pd-ico', title: 'Mehr', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); ctxMenu(r.right - 4, r.bottom, [{ label: 'Alle auf Postprozessor-Vorgaben zurücksetzen', onclick: () => { d.props[d.postId] = {}; drawRight(); } }]); } }, '⋮')));
     for (const [gk, gl] of POST_PROP_GROUPS) {
       const props = POST_PROPS.filter(x => x.group === gk && propApplies(x, dd));
       if (!props.length) continue;
@@ -22159,10 +22260,24 @@ function openPostDialog(saved = null) {
   };
 
   const drawTabs = () => tabBar.replaceChildren(
-    h('button', { class: d.tab === 'settings' ? 'on' : '', onclick: () => { d.tab = 'settings'; drawTabs(); drawLeft(); } }, 'Einstellungen'),
-    h('button', { class: d.tab === 'ops' ? 'on' : '', onclick: () => { d.tab = 'ops'; drawTabs(); drawLeft(); } }, 'Operationen'));
+    h('button', { class: d.tab === 'settings' ? 'on' : '', onclick: () => { d.tab = 'settings'; drawTabs(); drawLeft(); drawRight(); } }, 'Einstellungen'),
+    h('button', { class: d.tab === 'ops' ? 'on' : '', onclick: () => { d.tab = 'ops'; drawTabs(); drawLeft(); drawRight(); } }, 'Operationen'));
 
-  const run = async () => {
+  const recId = saved?.id || uid('nc');
+  // OK: keep the settings as an NC program in the document, without writing the file
+  const keep = () => {
+    commit(pp2 => {
+      ensurePost(pp2, d.postId);
+      pp2.cam.ncPrograms ||= [];
+      const rec = { id: recId, name: d.docName || d.name || 'NC-Programm', label: d.docName, programName: d.name, postId: d.postId, useMachine: d.useMachine, file: d.file, comment: d.comment, openEditor: d.openEditor, ops: [...d.ops], props: d.props };
+      const k = pp2.cam.ncPrograms.findIndex(x => x.id === rec.id);
+      if (k >= 0) pp2.cam.ncPrograms[k] = rec; else pp2.cam.ncPrograms.push(rec);
+    }, 'meta');
+    close();
+    status(`NC-Programm „${d.docName || d.name}“ im Dokument gespeichert.`);
+  };
+  // preview: the program is made and shown in the NC program window, no file is written
+  const run = async (preview = false) => {
     const dd = def();
     const ext = dd.ext || 'nc';
     const rp = resolved();
@@ -22178,7 +22293,7 @@ function openPostDialog(saved = null) {
       pp2.post.props = d.props;
       if (d.saveInDoc) {
         pp2.cam.ncPrograms ||= [];
-        const rec = { id: saved?.id || uid('nc'), name: d.name || 'NC-Programm', postId: d.postId, useMachine: d.useMachine, file: d.file, comment: d.comment, openEditor: d.openEditor, ops: [...d.ops], props: d.props };
+        const rec = { id: recId, name: d.docName || d.name || 'NC-Programm', label: d.docName, programName: d.name, postId: d.postId, useMachine: d.useMachine, file: d.file, comment: d.comment, openEditor: d.openEditor, ops: [...d.ops], props: d.props };
         const k = pp2.cam.ncPrograms.findIndex(x => x.id === rec.id);
         if (k >= 0) pp2.cam.ncPrograms[k] = rec; else pp2.cam.ncPrograms.push(rec);
       }
@@ -22192,14 +22307,14 @@ function openPostDialog(saved = null) {
       const fileSafe = s => String(s).replace(/[\\/:*?"<>|]+/g, '_');
       const baseName = fileSafe(d.file || d.name || safeName()), part = setups.length > 1 ? '_' + fileSafe(st.name) : '';
       const file = `${baseName}${part}.${ext}`;
-      const where = await writeOutput(file, res.code);
+      const where = preview ? '(nicht gespeichert)' : await writeOutput(file, res.code);
       out.push({ ...res, file, where, gen: g, postId: d.postId });
       lastPost = res;
     }
     close();
     // serial numbers: the next program run starts after the numbers just written
     const serial = p.cam.ops.filter(o => d.ops.has(o.id) && o.type === 'trace' && o.serialOn && o.serialAuto !== false && o.enabled !== false);
-    if (out.length && serial.length) commit(pp2 => {
+    if (out.length && serial.length && !preview) commit(pp2 => {
       for (const o of pp2.cam.ops) {
         if (!serial.some(x => x.id === o.id)) continue;
         const nums = serialNumbers(o, pp2.cam.setups.find(s => s.id === o.setup));
@@ -22209,16 +22324,25 @@ function openPostDialog(saved = null) {
     const done = out.map(r => `${r.file} ${r.where}`).join(' · ');
     const nextNo = serial.length ? serialNumbers(serial[0], p.cam.setups.find(s => s.id === serial[0].setup)).at(-1) + (Math.round(+serial[0].serialStep || 1) || 1) : null;
     status(nextNo == null ? done : `${done} · nächste Seriennummer ${nextNo}`);
-    if (d.openEditor || out.some(r => r.warnings.length)) ncViewer(out);
+    // "NC-Datei im Editor öffnen": the external NC editor where one is set (desktop app), else the NC program window;
+    // warnings are always shown here
+    let external = false;
+    if (preview) return ncViewer(out);
+    if (d.openEditor && getSettings().ncEditor === 'external' && window.werkfabApp?.ncEditor) { external = true; for (const r of out) if (!(await openInNcEditor(r))) external = false; }
+    if ((d.openEditor && !external) || out.some(r => r.warnings.length)) ncViewer(out);
   };
 
+  const title = h('div', { class: 'pd-wintitle' }, 'NC-Programm: ' + d.docName);
   back.append(h('div', { class: 'pd' },
+    title,
     h('div', { class: 'pd-head' }, tabBar, h('span', { style: 'flex:1' }), h('button', { class: 'pd-x', title: 'Schließen', onclick: close }, '✕')),
     h('div', { class: 'pd-main' }, left, right),
-    h('div', { class: 'pd-foot' }, h('button', { class: 'primary', onclick: run }, 'Postprozessor'), h('button', { onclick: close }, 'Abbrechen'))));
+    h('div', { class: 'pd-foot' }, h('button', { class: 'primary', onclick: run }, 'Postprozessor'), create ? h('button', { title: 'Als NC-Programm im Dokument speichern, ohne die Datei zu schreiben', onclick: keep }, 'OK') : null, h('button', { onclick: close }, 'Abbrechen'))));
   back.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   document.body.append(back);
   drawTabs(); drawLeft(); drawRight();
+  // "Postprozess" on an NC program of the document: written at once with its stored settings
+  if (opts.run) run(opts.run === 'view');
 }
 
 // ---------- boot ----------

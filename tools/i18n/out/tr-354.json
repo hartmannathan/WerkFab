@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "NC düzenleyici",
+ "NC-Datei öffnen in": "NC dosyasını şurada aç",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "“NC dosyasını düzenleyicide aç” komutunun programı nerede göstereceği. Harici düzenleyici için masaüstü uygulaması gerekir.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (NC programı penceresi)",
+ "Externer NC-Editor": "Harici NC düzenleyici",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "NC programının açılacağı program, örn. CIMCO Edit. Boş: kuruluysa CIMCO Edit, değilse sistemin dosyayı açtığı program.",
+ "Nach einem installierten CIMCO Edit suchen": "Kurulu bir CIMCO Edit ara",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit bulunamadı.",
+ "CIMCO Edit suchen": "CIMCO Edit'i ara",
+ "Der externe NC-Editor braucht die Desktop-App.": "Harici NC düzenleyici için masaüstü uygulaması gerekir.",
+ "{0} im externen NC-Editor geöffnet": "{0} harici NC düzenleyicide açıldı",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "Harici NC düzenleyici bulunamadı: {0} (Tercihler → İmalat → NC düzenleyici)",
+ "Externer NC-Editor: {0}": "Harici NC düzenleyici: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "Programı harici NC düzenleyicide aç, örn. CIMCO Edit (Tercihler → İmalat → NC düzenleyici)",
+ "↗ Externer Editor": "↗ Harici düzenleyici"
+}

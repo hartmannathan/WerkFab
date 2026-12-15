@@ -1,0 +1,7 @@
+{
+ "Dokumenteinheiten": "Единицы документа",
+ "Das Dokument rechnet in Millimetern": "Документ считает в миллиметрах",
+ "Alle auf Postprozessor-Vorgaben zurücksetzen": "Сбросить всё до значений постпроцессора",
+ "NC-Programm „{0}“ im Dokument gespeichert.": "Управляющая программа «{0}» сохранена в документе.",
+ "Als NC-Programm im Dokument speichern, ohne die Datei zu schreiben": "Сохранить как управляющую программу в документе, не записывая файл"
+}

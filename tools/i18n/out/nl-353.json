@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} instellingen van het bestand als standaardwaarden overgenomen (eigenschappen van postprocessor).",
+ "fester Höhe": "vaste hoogte",
+ ", danach {0} auf {1}": ", daarna {0} naar {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Gereedschapswissel: Z vrijzetten met {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ Programmalogica (JavaScript) wordt niet uitgevoerd – vergelijk het eerste programma met het vorige (Hulpprogramma’s → NC-programma’s vergelijken).",
+ "NC-Programm:": "NC-programma:",
+ "Werkzeugwechsel: Z freifahren": "Gereedschapswissel: Z vrijzetten",
+ "Feste Z-Höhe": "Vaste Z-hoogte",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Voor en na elke TOOL CALL en aan het programma-einde in Z vrijzetten, zonder M91. Vóór de eerste TOOL CALL geldt altijd de vaste Z-hoogte (M140 heeft een actief gereedschap nodig)",
+ "Werkzeugwechsel: Z-Höhe": "Gereedschapswissel: Z-hoogte",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Vaste Z-hoogte voor het vrijzetten bij de gereedschapswissel, in het werkstukcoördinatensysteem",
+ "Werkzeugwechsel: Achse wegfahren": "Gereedschapswissel: as wegbewegen",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Na het vrijzetten in Z een as van het werkstuk wegbewegen voordat het gereedschap wordt gewisseld",
+ "Werkzeugwechsel: Position der Achse": "Gereedschapswissel: positie van de as",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Positie van de as die bij de gereedschapswissel wordt wegbewogen",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 aan het programma-einde",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Gereedschap aan het einde wegleggen (TOOL CALL 0 Z)"
+}

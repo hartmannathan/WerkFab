@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} configurações do arquivo adotadas como padrões (propriedades do pós-processador).",
+ "fester Höhe": "uma altura fixa",
+ ", danach {0} auf {1}": ", depois {0} para {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Troca de ferramenta: recuar Z com {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ A lógica do programa (JavaScript) não é executada – compare o primeiro programa com o anterior (Utilitários → Comparar programas NC).",
+ "NC-Programm:": "Programa NC:",
+ "Werkzeugwechsel: Z freifahren": "Troca de ferramenta: recuar Z",
+ "Feste Z-Höhe": "Altura Z fixa",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Recuar em Z antes e depois de cada TOOL CALL e no fim do programa, sem M91. Antes do primeiro TOOL CALL sempre vale a altura Z fixa (M140 precisa de uma ferramenta ativa)",
+ "Werkzeugwechsel: Z-Höhe": "Troca de ferramenta: altura Z",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Altura Z fixa para o recuo na troca de ferramenta, no sistema de coordenadas da peça",
+ "Werkzeugwechsel: Achse wegfahren": "Troca de ferramenta: afastar eixo",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Após o recuo em Z, afastar um eixo da peça antes de trocar a ferramenta",
+ "Werkzeugwechsel: Position der Achse": "Troca de ferramenta: posição do eixo",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Posição do eixo que é afastado na troca de ferramenta",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 no fim do programa",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Guardar a ferramenta no fim (TOOL CALL 0 Z)"
+}

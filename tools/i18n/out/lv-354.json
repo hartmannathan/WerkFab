@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "NC redaktors",
+ "NC-Datei öffnen in": "Atvērt NC failu programmā",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "Kur „Atvērt NC failu redaktorā” rāda programmu. Ārējam redaktoram nepieciešama darbvirsmas lietotne.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (NC programmas logs)",
+ "Externer NC-Editor": "Ārējais NC redaktors",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "Programma, ar kuru atver NC programmu, piem., CIMCO Edit. Tukšs: CIMCO Edit, ja tas ir instalēts, citādi programma, ar kuru sistēma atver failu.",
+ "Nach einem installierten CIMCO Edit suchen": "Meklēt instalētu CIMCO Edit",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit netika atrasts.",
+ "CIMCO Edit suchen": "Meklēt CIMCO Edit",
+ "Der externe NC-Editor braucht die Desktop-App.": "Ārējam NC redaktoram nepieciešama darbvirsmas lietotne.",
+ "{0} im externen NC-Editor geöffnet": "{0} atvērts ārējā NC redaktorā",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "Ārējais NC redaktors nav atrasts: {0} (Iestatījumi → Ražošana → NC redaktors)",
+ "Externer NC-Editor: {0}": "Ārējais NC redaktors: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "Atvērt programmu ārējā NC redaktorā, piem., CIMCO Edit (Iestatījumi → Ražošana → NC redaktors)",
+ "↗ Externer Editor": "↗ Ārējais redaktors"
+}

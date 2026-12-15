@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} ajustes del archivo adoptados como valores predeterminados (propiedades del postprocesador).",
+ "fester Höhe": "una altura fija",
+ ", danach {0} auf {1}": ", después {0} a {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Cambio de herramienta: retirar Z con {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ La lógica del programa (JavaScript) no se ejecuta – compare el primer programa con el anterior (Utilidades → Comparar programas CN).",
+ "NC-Programm:": "Programa CN:",
+ "Werkzeugwechsel: Z freifahren": "Cambio de herramienta: retirar Z",
+ "Feste Z-Höhe": "Altura Z fija",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Retirar en Z antes y después de cada TOOL CALL y al final del programa, sin M91. Antes del primer TOOL CALL siempre se aplica la altura Z fija (M140 necesita una herramienta activa)",
+ "Werkzeugwechsel: Z-Höhe": "Cambio de herramienta: altura Z",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Altura Z fija para la retirada en el cambio de herramienta, en el sistema de coordenadas de la pieza",
+ "Werkzeugwechsel: Achse wegfahren": "Cambio de herramienta: apartar eje",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Tras la retirada en Z, apartar un eje de la pieza antes de cambiar la herramienta",
+ "Werkzeugwechsel: Position der Achse": "Cambio de herramienta: posición del eje",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Posición del eje que se aparta en el cambio de herramienta",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 al final del programa",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Depositar la herramienta al final (TOOL CALL 0 Z)"
+}

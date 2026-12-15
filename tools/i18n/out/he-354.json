@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "עורך NC",
+ "NC-Datei öffnen in": "פתיחת קובץ NC ב",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "היכן ”פתיחת קובץ NC בעורך“ מציג את התוכנית. העורך החיצוני דורש את יישום שולחן העבודה.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (חלון תוכנית NC)",
+ "Externer NC-Editor": "עורך NC חיצוני",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "התוכנה שבה נפתחת תוכנית ה-NC, למשל CIMCO Edit. ריק: CIMCO Edit אם הוא מותקן, אחרת התוכנה שבה המערכת פותחת את הקובץ.",
+ "Nach einem installierten CIMCO Edit suchen": "חיפוש CIMCO Edit מותקן",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit לא נמצא.",
+ "CIMCO Edit suchen": "חיפוש CIMCO Edit",
+ "Der externe NC-Editor braucht die Desktop-App.": "עורך ה-NC החיצוני דורש את יישום שולחן העבודה.",
+ "{0} im externen NC-Editor geöffnet": "{0} נפתח בעורך ה-NC החיצוני",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "עורך NC חיצוני לא נמצא: {0} (הגדרות → ייצור → עורך NC)",
+ "Externer NC-Editor: {0}": "עורך NC חיצוני: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "פתיחת התוכנית בעורך ה-NC החיצוני, למשל CIMCO Edit (הגדרות → ייצור → עורך NC)",
+ "↗ Externer Editor": "↗ עורך חיצוני"
+}

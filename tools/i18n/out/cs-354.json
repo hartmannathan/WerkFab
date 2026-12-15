@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "NC editor",
+ "NC-Datei öffnen in": "Otevřít soubor NC v",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "Kde „Otevřít soubor NC v editoru“ zobrazí program. Externí editor vyžaduje desktopovou aplikaci.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (okno NC programu)",
+ "Externer NC-Editor": "Externí NC editor",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "Program, kterým se NC program otevírá, např. CIMCO Edit. Prázdné: CIMCO Edit, pokud je nainstalován, jinak program, kterým soubor otevírá systém.",
+ "Nach einem installierten CIMCO Edit suchen": "Hledat nainstalovaný CIMCO Edit",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit nebyl nalezen.",
+ "CIMCO Edit suchen": "Hledat CIMCO Edit",
+ "Der externe NC-Editor braucht die Desktop-App.": "Externí NC editor vyžaduje desktopovou aplikaci.",
+ "{0} im externen NC-Editor geöffnet": "{0} otevřen v externím NC editoru",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "Externí NC editor nenalezen: {0} (Nastavení → Výroba → NC editor)",
+ "Externer NC-Editor: {0}": "Externí NC editor: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "Otevřít program v externím NC editoru, např. CIMCO Edit (Nastavení → Výroba → NC editor)",
+ "↗ Externer Editor": "↗ Externí editor"
+}

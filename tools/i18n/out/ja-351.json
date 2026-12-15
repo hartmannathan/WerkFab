@@ -1,0 +1,7 @@
+{
+ "Dokumenteinheiten": "ドキュメントの単位",
+ "Das Dokument rechnet in Millimetern": "ドキュメントはミリメートルで計算します",
+ "Alle auf Postprozessor-Vorgaben zurücksetzen": "すべてをポストプロセッサの既定値にリセット",
+ "NC-Programm „{0}“ im Dokument gespeichert.": "NCプログラム「{0}」をドキュメントに保存しました。",
+ "Als NC-Programm im Dokument speichern, ohne die Datei zu schreiben": "ファイルを書き出さずに、NCプログラムとしてドキュメントに保存"
+}

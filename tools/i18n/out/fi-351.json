@@ -1,0 +1,7 @@
+{
+ "Dokumenteinheiten": "Dokumentin yksiköt",
+ "Das Dokument rechnet in Millimetern": "Dokumentti laskee millimetreinä",
+ "Alle auf Postprozessor-Vorgaben zurücksetzen": "Palauta kaikki postprosessorin oletuksiin",
+ "NC-Programm „{0}“ im Dokument gespeichert.": "NC-ohjelma ”{0}” tallennettu dokumenttiin.",
+ "Als NC-Programm im Dokument speichern, ohne die Datei zu schreiben": "Tallenna NC-ohjelmana dokumenttiin kirjoittamatta tiedostoa"
+}

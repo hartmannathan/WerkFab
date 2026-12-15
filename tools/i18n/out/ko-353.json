@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "파일의 설정 {0}개를 기본값으로 적용했습니다(포스트 프로세서 속성).",
+ "fester Höhe": "고정 높이",
+ ", danach {0} auf {1}": ", 이후 {0}축을 {1} 위치로",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "공구 교환: Z 후퇴 – {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ 프로그램 로직(JavaScript)은 실행되지 않습니다 – 첫 프로그램을 기존 프로그램과 비교하십시오(유틸리티 → NC 프로그램 비교).",
+ "NC-Programm:": "NC 프로그램:",
+ "Werkzeugwechsel: Z freifahren": "공구 교환: Z 후퇴",
+ "Feste Z-Höhe": "고정 Z 높이",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "모든 TOOL CALL 전후와 프로그램 끝에서 M91 없이 Z로 후퇴합니다. 첫 TOOL CALL 전에는 항상 고정 Z 높이가 적용됩니다(M140에는 활성 공구가 필요함)",
+ "Werkzeugwechsel: Z-Höhe": "공구 교환: Z 높이",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "공구 교환 시 후퇴에 사용하는 고정 Z 높이, 공작물 좌표계 기준",
+ "Werkzeugwechsel: Achse wegfahren": "공구 교환: 축 회피",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Z로 후퇴한 후 공구를 교환하기 전에 한 축을 공작물에서 멀리 이동합니다",
+ "Werkzeugwechsel: Position der Achse": "공구 교환: 축 위치",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "공구 교환 시 회피 이동하는 축의 위치",
+ "TOOL CALL 0 am Programmende": "프로그램 끝에 TOOL CALL 0",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "끝에서 공구 반납(TOOL CALL 0 Z)"
+}

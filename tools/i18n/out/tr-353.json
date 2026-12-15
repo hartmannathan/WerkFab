@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "Dosyanın {0} ayarı varsayılan olarak alındı (post işlemci özellikleri).",
+ "fester Höhe": "sabit yükseklik",
+ ", danach {0} auf {1}": ", ardından {0} ekseni {1} konumuna",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Takım değiştirme: Z geri çekme – {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ Program mantığı (JavaScript) yürütülmez – lütfen ilk programı öncekiyle karşılaştırın (Yardımcı programlar → NC programlarını karşılaştır).",
+ "NC-Programm:": "NC programı:",
+ "Werkzeugwechsel: Z freifahren": "Takım değiştirme: Z geri çekme",
+ "Feste Z-Höhe": "Sabit Z yüksekliği",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Her TOOL CALL öncesinde ve sonrasında ve program sonunda M91 olmadan Z'de geri çek. İlk TOOL CALL öncesinde her zaman sabit Z yüksekliği geçerlidir (M140 etkin bir takım gerektirir)",
+ "Werkzeugwechsel: Z-Höhe": "Takım değiştirme: Z yüksekliği",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Takım değiştirmede geri çekme için sabit Z yüksekliği, iş parçası koordinat sisteminde",
+ "Werkzeugwechsel: Achse wegfahren": "Takım değiştirme: ekseni uzaklaştır",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Z'de geri çekmeden sonra, takım değiştirilmeden önce bir ekseni iş parçasından uzaklaştır",
+ "Werkzeugwechsel: Position der Achse": "Takım değiştirme: eksen konumu",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Takım değiştirmede uzaklaştırılan eksenin konumu",
+ "TOOL CALL 0 am Programmende": "Program sonunda TOOL CALL 0",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Takımı sonda bırak (TOOL CALL 0 Z)"
+}

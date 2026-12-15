@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "NC-editori",
+ "NC-Datei öffnen in": "Avaa NC-tiedosto kohteessa",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "Missä ”Avaa NC-tiedosto editorissa” näyttää ohjelman. Ulkoinen editori vaatii työpöytäsovelluksen.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (NC-ohjelmaikkuna)",
+ "Externer NC-Editor": "Ulkoinen NC-editori",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "Ohjelma, jolla NC-ohjelma avataan, esim. CIMCO Edit. Tyhjä: CIMCO Edit, jos se on asennettu, muuten ohjelma, jolla järjestelmä avaa tiedoston.",
+ "Nach einem installierten CIMCO Edit suchen": "Etsi asennettua CIMCO Edit -ohjelmaa",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit -ohjelmaa ei löytynyt.",
+ "CIMCO Edit suchen": "Etsi CIMCO Edit",
+ "Der externe NC-Editor braucht die Desktop-App.": "Ulkoinen NC-editori vaatii työpöytäsovelluksen.",
+ "{0} im externen NC-Editor geöffnet": "{0} avattu ulkoisessa NC-editorissa",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "Ulkoista NC-editoria ei löytynyt: {0} (Asetukset → Valmistus → NC-editori)",
+ "Externer NC-Editor: {0}": "Ulkoinen NC-editori: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "Avaa ohjelma ulkoisessa NC-editorissa, esim. CIMCO Edit (Asetukset → Valmistus → NC-editori)",
+ "↗ Externer Editor": "↗ Ulkoinen editori"
+}

@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "محرر NC",
+ "NC-Datei öffnen in": "فتح ملف NC في",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "المكان الذي يعرض فيه «فتح ملف NC في المحرر» البرنامج. المحرر الخارجي يتطلب تطبيق سطح المكتب.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (نافذة برنامج NC)",
+ "Externer NC-Editor": "محرر NC خارجي",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "البرنامج الذي يُفتح به برنامج NC، مثل CIMCO Edit. فارغ: CIMCO Edit إذا كان مثبتًا، وإلا البرنامج الذي يفتح به النظام الملف.",
+ "Nach einem installierten CIMCO Edit suchen": "البحث عن CIMCO Edit مثبت",
+ "CIMCO Edit wurde nicht gefunden.": "لم يتم العثور على CIMCO Edit.",
+ "CIMCO Edit suchen": "البحث عن CIMCO Edit",
+ "Der externe NC-Editor braucht die Desktop-App.": "محرر NC الخارجي يتطلب تطبيق سطح المكتب.",
+ "{0} im externen NC-Editor geöffnet": "تم فتح {0} في محرر NC الخارجي",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "لم يتم العثور على محرر NC الخارجي: {0} (الإعدادات → التصنيع → محرر NC)",
+ "Externer NC-Editor: {0}": "محرر NC الخارجي: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "فتح البرنامج في محرر NC الخارجي، مثل CIMCO Edit (الإعدادات → التصنيع → محرر NC)",
+ "↗ Externer Editor": "↗ محرر خارجي"
+}

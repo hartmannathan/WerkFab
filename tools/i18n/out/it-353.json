@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} impostazioni del file acquisite come valori predefiniti (proprietà del postprocessore).",
+ "fester Höhe": "un'altezza fissa",
+ ", danach {0} auf {1}": ", quindi {0} a {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Cambio utensile: svincolo in Z con {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ La logica del programma (JavaScript) non viene eseguita – confrontare il primo programma con quello precedente (Utilità → Confronta programmi NC).",
+ "NC-Programm:": "Programma NC:",
+ "Werkzeugwechsel: Z freifahren": "Cambio utensile: svincolo in Z",
+ "Feste Z-Höhe": "Altezza Z fissa",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Svincolare in Z prima e dopo ogni TOOL CALL e a fine programma, senza M91. Prima del primo TOOL CALL vale sempre l'altezza Z fissa (M140 richiede un utensile attivo)",
+ "Werkzeugwechsel: Z-Höhe": "Cambio utensile: altezza Z",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Altezza Z fissa per lo svincolo al cambio utensile, nel sistema di coordinate del pezzo",
+ "Werkzeugwechsel: Achse wegfahren": "Cambio utensile: allontana asse",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Dopo lo svincolo in Z, allontanare un asse dal pezzo prima di cambiare l'utensile",
+ "Werkzeugwechsel: Position der Achse": "Cambio utensile: posizione dell'asse",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Posizione dell'asse che viene allontanato al cambio utensile",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 a fine programma",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Deporre l'utensile alla fine (TOOL CALL 0 Z)"
+}

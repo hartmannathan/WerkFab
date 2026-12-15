@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "NC 编辑器",
+ "NC-Datei öffnen in": "NC 文件打开方式",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "“在编辑器中打开 NC 文件”显示程序的位置。外部编辑器需要桌面应用。",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab（NC 程序窗口）",
+ "Externer NC-Editor": "外部 NC 编辑器",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "用于打开 NC 程序的程序，例如 CIMCO Edit。留空：如已安装则使用 CIMCO Edit，否则使用系统打开该文件的程序。",
+ "Nach einem installierten CIMCO Edit suchen": "搜索已安装的 CIMCO Edit",
+ "CIMCO Edit wurde nicht gefunden.": "未找到 CIMCO Edit。",
+ "CIMCO Edit suchen": "搜索 CIMCO Edit",
+ "Der externe NC-Editor braucht die Desktop-App.": "外部 NC 编辑器需要桌面应用。",
+ "{0} im externen NC-Editor geöffnet": "已在外部 NC 编辑器中打开 {0}",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "未找到外部 NC 编辑器：{0}（设置 → 制造 → NC 编辑器）",
+ "Externer NC-Editor: {0}": "外部 NC 编辑器：{0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "在外部 NC 编辑器中打开程序，例如 CIMCO Edit（设置 → 制造 → NC 编辑器）",
+ "↗ Externer Editor": "↗ 外部编辑器"
+}

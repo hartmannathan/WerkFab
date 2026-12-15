@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} הגדרות מהקובץ אומצו כברירות מחדל (מאפייני פוסט-פרוססור).",
+ "fester Höhe": "גובה קבוע",
+ ", danach {0} auf {1}": ", ולאחר מכן {0} אל {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "החלפת כלי: נסיגה ב-Z – {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ לוגיקת התוכנית (JavaScript) אינה מבוצעת – יש להשוות את התוכנית הראשונה לקודמת (כלי עזר → השוואת תוכניות NC).",
+ "NC-Programm:": "תוכנית NC:",
+ "Werkzeugwechsel: Z freifahren": "החלפת כלי: נסיגה ב-Z",
+ "Feste Z-Höhe": "גובה Z קבוע",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "נסיגה ב-Z לפני ואחרי כל TOOL CALL ובסוף התוכנית, ללא M91. לפני ה-TOOL CALL הראשון חל תמיד גובה Z הקבוע (M140 דורש כלי פעיל)",
+ "Werkzeugwechsel: Z-Höhe": "החלפת כלי: גובה Z",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "גובה Z קבוע לנסיגה בהחלפת כלי, במערכת הקואורדינטות של החלק",
+ "Werkzeugwechsel: Achse wegfahren": "החלפת כלי: הרחקת ציר",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "לאחר הנסיגה ב-Z, הרחקת ציר מהחלק לפני החלפת הכלי",
+ "Werkzeugwechsel: Position der Achse": "החלפת כלי: מיקום הציר",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "מיקום הציר שמורחק בהחלפת כלי",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 בסוף התוכנית",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "החזרת הכלי בסוף (TOOL CALL 0 Z)"
+}

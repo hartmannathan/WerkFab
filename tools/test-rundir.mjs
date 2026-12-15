@@ -136,3 +136,18 @@ ok('Beide Richtungen: wie ohne Angabe', Math.abs(again.cut - both.cut) < 1e-6 &&
     ok('… die erste Bahn liegt um die „Erste Höhe“ über dem Modell, die zweite auf halber Höhe', Math.abs(zAt(f1, y1[2]) - zAt(f1, y0[2]) - 3) < 0.6 && Math.abs(zAt(f1, y1[2] + 4) - zAt(f1, y0[2]) - 1.5) < 0.6, `${zAt(f1, y1[2]).toFixed(2)} / ${zAt(f1, y1[2] + 4).toFixed(2)} / ${zAt(f1, y0[2]).toFixed(2)}`);
   }
 }
+{
+  // "Geodätische Linie", stepover direction reversed: the passes are counted from the far side
+  const geo = extra => {
+    const p = testProject();
+    p.cam.ops = [{ id: 'o1', name: 'geo', setup: 'S1', enabled: true, type: 'geodesic3d', tool: 'T4', stockToLeave: 0, stepoverMm: 3, ...extra }];
+    const r = cam.generateSetup(p, bodies, p.cam.setups[0], null, null).results.get('o1');
+    const m = r?.moves || [], cuts = m.filter(q => q.t !== 'r' && Number.isFinite(q.x));
+    const dist = q => Math.max(Math.abs(q.x - 60) / 60, Math.abs(q.y - 40) / 40);
+    return { r, n: cuts.length, mean: cuts.reduce((s, q) => s + dist(q), 0) / Math.max(1, cuts.length), first: cuts.slice(0, 30).reduce((s, q) => s + dist(q), 0) / Math.max(1, Math.min(30, cuts.length)), last: cuts.slice(-30).reduce((s, q) => s + dist(q), 0) / Math.max(1, Math.min(30, cuts.length)) };
+  };
+  const near = geo({ limitPasses: true, maxPasses: 2 }), far = geo({ limitPasses: true, maxPasses: 2, geoReverse: true });
+  ok('Geodätisch, 2 Bahnen: am Umriss – umgekehrt in der Mitte', !near.r?.error && !far.r?.error && near.n > 20 && far.n > 20 && far.mean < near.mean - 0.2, near.r?.error || far.r?.error || `Abstand von der Mitte ${near.mean.toFixed(2)} → ${far.mean.toFixed(2)}`);
+  const all = geo({}), rev = geo({ geoReverse: true });
+  ok('Geodätisch umgekehrt: alle Bahnen, von innen nach außen', !rev.r?.error && Math.abs(rev.n - all.n) < all.n * 0.2 && rev.first < rev.last - 0.2, rev.r?.error || `${all.n} / ${rev.n} Punkte, Anfang ${rev.first.toFixed(2)}, Ende ${rev.last.toFixed(2)}`);
+}

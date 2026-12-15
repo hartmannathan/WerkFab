@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} settings of the file adopted as defaults (post processor properties).",
+ "fester Höhe": "a fixed height",
+ ", danach {0} auf {1}": ", then {0} to {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Tool change: retract Z with {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ Program logic (JavaScript) is not executed – please compare the first program with the previous one (Utilities → Compare NC programs).",
+ "NC-Programm:": "NC program:",
+ "Werkzeugwechsel: Z freifahren": "Tool change: retract Z",
+ "Feste Z-Höhe": "Fixed Z height",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Retract in Z before and after every TOOL CALL and at the program end, without M91. Before the first TOOL CALL the fixed Z height always applies (M140 needs an active tool)",
+ "Werkzeugwechsel: Z-Höhe": "Tool change: Z height",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Fixed Z height for retracting at the tool change, in the workpiece coordinate system",
+ "Werkzeugwechsel: Achse wegfahren": "Tool change: move axis away",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "After retracting in Z, move one axis away from the workpiece before the tool is changed",
+ "Werkzeugwechsel: Position der Achse": "Tool change: axis position",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Position of the axis that is moved away at the tool change",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 at program end",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Put the tool away at the end (TOOL CALL 0 Z)"
+}

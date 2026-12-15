@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "NC editor",
+ "NC-Datei öffnen in": "Open NC file in",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "Where “Open NC file in editor” shows the program. The external editor needs the desktop app.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (NC program window)",
+ "Externer NC-Editor": "External NC editor",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "Program used to open the NC program, e.g. CIMCO Edit. Empty: CIMCO Edit if it is installed, otherwise the program the system opens the file with.",
+ "Nach einem installierten CIMCO Edit suchen": "Search for an installed CIMCO Edit",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit was not found.",
+ "CIMCO Edit suchen": "Find CIMCO Edit",
+ "Der externe NC-Editor braucht die Desktop-App.": "The external NC editor needs the desktop app.",
+ "{0} im externen NC-Editor geöffnet": "{0} opened in the external NC editor",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "External NC editor not found: {0} (Settings → Manufacture → NC editor)",
+ "Externer NC-Editor: {0}": "External NC editor: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "Open the program in the external NC editor, e.g. CIMCO Edit (Settings → Manufacture → NC editor)",
+ "↗ Externer Editor": "↗ External editor"
+}

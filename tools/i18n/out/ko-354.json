@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "NC 편집기",
+ "NC-Datei öffnen in": "NC 파일을 열 위치",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "“편집기에서 NC 파일 열기”가 프로그램을 표시하는 위치입니다. 외부 편집기에는 데스크톱 앱이 필요합니다.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab(NC 프로그램 창)",
+ "Externer NC-Editor": "외부 NC 편집기",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "NC 프로그램을 여는 데 사용할 프로그램(예: CIMCO Edit). 비어 있음: CIMCO Edit가 설치되어 있으면 CIMCO Edit, 그렇지 않으면 시스템이 파일을 여는 프로그램.",
+ "Nach einem installierten CIMCO Edit suchen": "설치된 CIMCO Edit 검색",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit를 찾을 수 없습니다.",
+ "CIMCO Edit suchen": "CIMCO Edit 검색",
+ "Der externe NC-Editor braucht die Desktop-App.": "외부 NC 편집기에는 데스크톱 앱이 필요합니다.",
+ "{0} im externen NC-Editor geöffnet": "{0}을(를) 외부 NC 편집기에서 열었습니다",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "외부 NC 편집기를 찾을 수 없음: {0} (환경설정 → 제조 → NC 편집기)",
+ "Externer NC-Editor: {0}": "외부 NC 편집기: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "외부 NC 편집기에서 프로그램 열기(예: CIMCO Edit) (환경설정 → 제조 → NC 편집기)",
+ "↗ Externer Editor": "↗ 외부 편집기"
+}

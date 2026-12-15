@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} innstillinger fra filen overtatt som standardverdier (egenskaper for postprosessor).",
+ "fester Höhe": "fast høyde",
+ ", danach {0} auf {1}": ", deretter {0} til {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Verktøyskift: frikjør Z med {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ Programlogikk (JavaScript) kjøres ikke – sammenlign det første programmet med det tidligere (Verktøy → Sammenlign NC-programmer).",
+ "NC-Programm:": "NC-program:",
+ "Werkzeugwechsel: Z freifahren": "Verktøyskift: frikjør Z",
+ "Feste Z-Höhe": "Fast Z-høyde",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Frikjør i Z før og etter hvert TOOL CALL og ved programslutt, uten M91. Før det første TOOL CALL gjelder alltid den faste Z-høyden (M140 krever et aktivt verktøy)",
+ "Werkzeugwechsel: Z-Höhe": "Verktøyskift: Z-høyde",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Fast Z-høyde for frikjøring ved verktøyskift, i arbeidsstykkets koordinatsystem",
+ "Werkzeugwechsel: Achse wegfahren": "Verktøyskift: kjør akse bort",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Kjør en akse bort fra arbeidsstykket etter frikjøring i Z, før verktøyet skiftes",
+ "Werkzeugwechsel: Position der Achse": "Verktøyskift: aksens posisjon",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Posisjon for aksen som kjøres bort ved verktøyskift",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 ved programslutt",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Legg bort verktøyet til slutt (TOOL CALL 0 Z)"
+}

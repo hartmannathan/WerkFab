@@ -29,6 +29,12 @@ contextBridge.exposeInMainWorld('werkfabApp', {
     reply: (id, r) => ipcRenderer.send('agent:reply', id, r),
   },
   // 3D printing: a file for the slicer is written to the temp folder and opened (exe: chosen program, else the system's)
+  // NC program in an external NC editor (exe: chosen program; empty: CIMCO Edit where installed, else the system's program)
+  ncEditor: {
+    open: ({ name, text, exe }) => ipcRenderer.invoke('nceditor:open', { name: String(name || 'programm.nc'), text: String(text ?? ''), exe: String(exe || '') }),
+    find: () => ipcRenderer.invoke('nceditor:find'),
+    pick: () => ipcRenderer.invoke('slicer:pick'),
+  },
   slicer: {
     open: ({ name, data, exe }) => ipcRenderer.invoke('slicer:open', { name: String(name || 'werkfab.3mf'), data, exe: String(exe || '') }),
     pick: () => ipcRenderer.invoke('slicer:pick'),

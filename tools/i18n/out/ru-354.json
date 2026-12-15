@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "Редактор УП",
+ "NC-Datei öffnen in": "Открывать NC-файл в",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "Где «Открыть NC-файл в редакторе» показывает программу. Для внешнего редактора нужно настольное приложение.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (окно управляющей программы)",
+ "Externer NC-Editor": "Внешний редактор УП",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "Программа, в которой открывается управляющая программа, например CIMCO Edit. Пусто: CIMCO Edit, если он установлен, иначе программа, которой система открывает файл.",
+ "Nach einem installierten CIMCO Edit suchen": "Искать установленный CIMCO Edit",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit не найден.",
+ "CIMCO Edit suchen": "Найти CIMCO Edit",
+ "Der externe NC-Editor braucht die Desktop-App.": "Для внешнего редактора УП нужно настольное приложение.",
+ "{0} im externen NC-Editor geöffnet": "{0} открыт во внешнем редакторе УП",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "Внешний редактор УП не найден: {0} (Параметры → Производство → Редактор УП)",
+ "Externer NC-Editor: {0}": "Внешний редактор УП: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "Открыть программу во внешнем редакторе УП, например CIMCO Edit (Параметры → Производство → Редактор УП)",
+ "↗ Externer Editor": "↗ Внешний редактор"
+}

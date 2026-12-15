@@ -1,0 +1,7 @@
+{
+ "Dokumenteinheiten": "დოკუმენტის ერთეულები",
+ "Das Dokument rechnet in Millimetern": "დოკუმენტი მილიმეტრებში ითვლის",
+ "Alle auf Postprozessor-Vorgaben zurücksetzen": "ყველაფრის დაბრუნება პოსტპროცესორის ნაგულისხმევ მნიშვნელობებზე",
+ "NC-Programm „{0}“ im Dokument gespeichert.": "NC პროგრამა „{0}“ შენახულია დოკუმენტში.",
+ "Als NC-Programm im Dokument speichern, ohne die Datei zu schreiben": "NC პროგრამად შენახვა დოკუმენტში, ფაილის ჩაწერის გარეშე"
+}

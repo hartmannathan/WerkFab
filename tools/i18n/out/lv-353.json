@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} faila iestatījumi pārņemti kā noklusējuma vērtības (postprocesora īpašības).",
+ "fester Höhe": "fiksēts augstums",
+ ", danach {0} auf {1}": ", pēc tam {0} uz {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Instrumenta maiņa: atvirzīšana Z asī – {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ Programmas loģika (JavaScript) netiek izpildīta – lūdzu, salīdziniet pirmo programmu ar līdzšinējo (Utilītas → Salīdzināt NC programmas).",
+ "NC-Programm:": "NC programma:",
+ "Werkzeugwechsel: Z freifahren": "Instrumenta maiņa: atvirzīšana Z asī",
+ "Feste Z-Höhe": "Fiksēts Z augstums",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Atvirzīt Z asī pirms un pēc katra TOOL CALL un programmas beigās, bez M91. Pirms pirmā TOOL CALL vienmēr tiek izmantots fiksētais Z augstums (M140 nepieciešams aktīvs instruments)",
+ "Werkzeugwechsel: Z-Höhe": "Instrumenta maiņa: Z augstums",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Fiksēts Z augstums atvirzīšanai instrumenta maiņas laikā, detaļas koordinātu sistēmā",
+ "Werkzeugwechsel: Achse wegfahren": "Instrumenta maiņa: pārvietot asi prom",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Pēc atvirzīšanas Z asī pārvietot vienu asi prom no detaļas, pirms tiek mainīts instruments",
+ "Werkzeugwechsel: Position der Achse": "Instrumenta maiņa: ass pozīcija",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Tās ass pozīcija, kas instrumenta maiņas laikā tiek pārvietota prom",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 programmas beigās",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Beigās nolikt instrumentu (TOOL CALL 0 Z)"
+}

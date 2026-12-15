@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} nastavení souboru převzato jako výchozí hodnoty (vlastnosti postprocesoru).",
+ "fester Höhe": "pevná výška",
+ ", danach {0} auf {1}": ", poté {0} na {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Výměna nástroje: odjezd v Z – {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ Logika programu (JavaScript) se neprovádí – první program prosím porovnejte s dosavadním (Nástroje → Porovnat NC programy).",
+ "NC-Programm:": "NC program:",
+ "Werkzeugwechsel: Z freifahren": "Výměna nástroje: odjezd v Z",
+ "Feste Z-Höhe": "Pevná výška Z",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Před každým TOOL CALL a po něm a na konci programu odjet v Z, bez M91. Před prvním TOOL CALL platí vždy pevná výška Z (M140 potřebuje aktivní nástroj)",
+ "Werkzeugwechsel: Z-Höhe": "Výměna nástroje: výška Z",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Pevná výška Z pro odjezd při výměně nástroje, v souřadném systému obrobku",
+ "Werkzeugwechsel: Achse wegfahren": "Výměna nástroje: odjet osou",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Po odjezdu v Z odjet jednou osou od obrobku, než se vymění nástroj",
+ "Werkzeugwechsel: Position der Achse": "Výměna nástroje: poloha osy",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Poloha osy, kterou se při výměně nástroje odjíždí",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 na konci programu",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Na konci odložit nástroj (TOOL CALL 0 Z)"
+}

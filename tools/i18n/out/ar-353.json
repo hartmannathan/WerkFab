@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "تم اعتماد {0} من إعدادات الملف كقيم افتراضية (خصائص المعالج اللاحق).",
+ "fester Höhe": "ارتفاع ثابت",
+ ", danach {0} auf {1}": "، ثم {0} إلى {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "تغيير الأداة: تراجع Z – {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ منطق البرنامج (JavaScript) لا يُنفَّذ – يُرجى مقارنة البرنامج الأول بالبرنامج السابق (الأدوات المساعدة → مقارنة برامج NC).",
+ "NC-Programm:": "برنامج NC:",
+ "Werkzeugwechsel: Z freifahren": "تغيير الأداة: تراجع Z",
+ "Feste Z-Höhe": "ارتفاع Z ثابت",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "التراجع في Z قبل وبعد كل TOOL CALL وعند نهاية البرنامج، بدون M91. قبل أول TOOL CALL يُطبَّق دائمًا ارتفاع Z الثابت (M140 يتطلب أداة نشطة)",
+ "Werkzeugwechsel: Z-Höhe": "تغيير الأداة: ارتفاع Z",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "ارتفاع Z ثابت للتراجع عند تغيير الأداة، في نظام إحداثيات قطعة العمل",
+ "Werkzeugwechsel: Achse wegfahren": "تغيير الأداة: إبعاد محور",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "بعد التراجع في Z، إبعاد محور عن قطعة العمل قبل تغيير الأداة",
+ "Werkzeugwechsel: Position der Achse": "تغيير الأداة: موضع المحور",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "موضع المحور الذي يُبعَد عند تغيير الأداة",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 عند نهاية البرنامج",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "إعادة الأداة في النهاية (TOOL CALL 0 Z)"
+}

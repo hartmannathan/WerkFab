@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "ファイルの設定 {0} 件を既定値として取り込みました（ポストプロセッサのプロパティ）。",
+ "fester Höhe": "固定高さ",
+ ", danach {0} auf {1}": "、その後 {0} を {1} へ",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "工具交換: Z 退避 – {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ プログラムロジック（JavaScript）は実行されません – 最初のプログラムを従来のものと比較してください（ユーティリティ → NC プログラムの比較）。",
+ "NC-Programm:": "NCプログラム:",
+ "Werkzeugwechsel: Z freifahren": "工具交換: Z 退避",
+ "Feste Z-Höhe": "固定 Z 高さ",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "各 TOOL CALL の前後とプログラム終了時に、M91 を使わずに Z 方向へ退避します。最初の TOOL CALL の前は常に固定 Z 高さが適用されます（M140 には有効な工具が必要）",
+ "Werkzeugwechsel: Z-Höhe": "工具交換: Z 高さ",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "工具交換時の退避に使う固定 Z 高さ（ワーク座標系）",
+ "Werkzeugwechsel: Achse wegfahren": "工具交換: 軸を退避",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Z 方向に退避した後、工具を交換する前に 1 つの軸をワークから離します",
+ "Werkzeugwechsel: Position der Achse": "工具交換: 軸の位置",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "工具交換時に退避させる軸の位置",
+ "TOOL CALL 0 am Programmende": "プログラム終了時に TOOL CALL 0",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "終了時に工具を戻す（TOOL CALL 0 Z）"
+}

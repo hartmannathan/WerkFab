@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "NC-editor",
+ "NC-Datei öffnen in": "Åbn NC-fil i",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "Hvor »Åbn NC-fil i editor« viser programmet. Den eksterne editor kræver desktop-appen.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (NC-programvindue)",
+ "Externer NC-Editor": "Ekstern NC-editor",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "Program, som NC-programmet åbnes med, f.eks. CIMCO Edit. Tom: CIMCO Edit, hvis det er installeret, ellers det program, som systemet åbner filen med.",
+ "Nach einem installierten CIMCO Edit suchen": "Søg efter et installeret CIMCO Edit",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit blev ikke fundet.",
+ "CIMCO Edit suchen": "Søg efter CIMCO Edit",
+ "Der externe NC-Editor braucht die Desktop-App.": "Den eksterne NC-editor kræver desktop-appen.",
+ "{0} im externen NC-Editor geöffnet": "{0} åbnet i den eksterne NC-editor",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "Ekstern NC-editor ikke fundet: {0} (Indstillinger → Fremstilling → NC-editor)",
+ "Externer NC-Editor: {0}": "Ekstern NC-editor: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "Åbn programmet i den eksterne NC-editor, f.eks. CIMCO Edit (Indstillinger → Fremstilling → NC-editor)",
+ "↗ Externer Editor": "↗ Ekstern editor"
+}

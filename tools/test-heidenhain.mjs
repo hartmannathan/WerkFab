@@ -194,3 +194,41 @@ for (const [vname, props] of Object.entries(VARIANTS)) {
   const b483 = post.postProcess(p, g, null, { postId: 'heidenhain', props: { toolCheck: 'both', ttTeeth: true } }).code;
   ok('Werkzeug prüfen: 483 mit Einzelschneiden', /TCH PROBE 483 WERKZEUG MESSEN ~/.test(b483) && /Q341=\+1 ;SCHNEIDENVERMESSUNG/.test(b483));
 }
+
+// ---- own retract around the tool change, and the settings of an imported .cps as defaults ----
+{
+  const g = gens[0];
+  const run = props => post.postProcess(p, g, null, { postId: 'heidenhain', props }).code.split('\n').map(l => l.replace(/^\d+ /, ''));
+  const around = (c, k) => ({ before: c.slice(Math.max(0, k - 4), k), after: c[k + 1] });
+  const base = run({});
+  const c = run({ tcRetract: 'm140', tcRetractZ: 200, tcAxis: 'y', tcAxisPos: 300, toolCall0: true });
+  const calls = c.map((l, i) => i).filter(i => /^TOOL CALL \d+ Z/.test(c[i]) && !/^TOOL CALL 0/.test(c[i]));
+  const first = around(c, calls[0]);
+  ok('Werkzeugwechsel: vor dem ersten TOOL CALL feste Z-Höhe, dann Y weg', first.before.includes('L Z+200.000 R0 FMAX') && first.before.includes('L Y+300.000 R0 FMAX') && first.before.indexOf('L Z+200.000 R0 FMAX') < first.before.indexOf('L Y+300.000 R0 FMAX') && !first.before.some(l => /M140/.test(l)), first.before.join(' | '));
+  ok('Werkzeugwechsel: nach jedem TOOL CALL M140 MB MAX', calls.every(k => /^M140 MB MAX/.test(c[k + 1])), calls.map(k => c[k + 1]).filter(l => !/^M140/.test(l)).slice(0, 3).join(' | '));
+  const later = calls.slice(1).map(k => around(c, k));
+  ok('Werkzeugwechsel: vor jedem weiteren TOOL CALL M140 MB MAX, dann Y weg', later.length > 2 && later.every(a => { const z = a.before.findIndex(l => /^M140 MB MAX/.test(l)), y = a.before.indexOf('L Y+300.000 R0 FMAX'); return z >= 0 && y > z; }), `${later.length} Wechsel`);
+  ok('Werkzeugwechsel: kein doppeltes M140 hintereinander', !c.some((l, i) => /^M140 MB MAX/.test(l) && /^M140 MB MAX/.test(c[i + 1] || '')));
+  const end = c.slice(-6);
+  ok('Werkzeugwechsel: am Programmende freifahren, Y weg, TOOL CALL 0 Z vor M30', end.indexOf('TOOL CALL 0 Z') > end.indexOf('L Y+300.000 R0 FMAX') && end.indexOf('M30') === end.indexOf('TOOL CALL 0 Z') + 1, end.join(' | '));
+  const fixed = run({ tcRetract: 'height', tcRetractZ: 150, tcAxis: 'x', tcAxisPos: -250 });
+  ok('Werkzeugwechsel: feste Höhe und X-Achse', fixed.filter(l => l === 'L Z+150.000 R0 FMAX').length >= 2 * calls.length && fixed.filter(l => l === 'L X-250.000 R0 FMAX').length === calls.length + 1 && !fixed.includes('TOOL CALL 0 Z'));
+  ok('Werkzeugwechsel: aus = Programm unverändert', !base.some(l => /^L Y\+300\.000 R0 FMAX$|^TOOL CALL 0 Z$/.test(l)) && run({ tcRetract: 'off', tcAxis: 'off' }).join('\n') === base.join('\n'));
+  const issues = lintHeidenhain(post.postProcess(p, g, null, { postId: 'heidenhain', props: { tcRetract: 'm140', tcAxis: 'y', toolCall0: true } }).code).filter(i => !/vor dem ersten TOOL CALL/.test(i.msg));
+  ok('Werkzeugwechsel: Klartext fehlerfrei', issues.length === 0, lintSummary(issues).slice(0, 4).map(s => `${s.n}× ${s.msg} [${s.first}]`).join(' ‖ '));
+
+  const { convertCps } = await import('../js/interop.js');
+  const cps = `description = "Heidenhain";\nvendor = "Heidenhain";\nlongDescription = "Test post for TNC controls.";\nextension = "h";\ncapabilities = CAPABILITY_MILLING;\nminimumChordLength = spatial(0.5, MM);\nminimumCircularRadius = spatial(0.02, MM);\nmaximumCircularRadius = spatial(500, MM);\nallowHelicalMoves = false;\nproperties = {\n  preloadTool: {\n    title: "Preload tool",\n    type : "boolean",\n    value: true,\n    scope: "post"\n  },\n  optionalStop: {\n    title: "Optional stop",\n    value: true\n  },\n  safePositionMethod: {\n    title : "Safe Retracts",\n    type  : "enum",\n    values: [\n      {title:"Clearance Height", id:"clearanceHeight"},\n      {title:"M91", id:"M91"}\n    ],\n    value: "M91",\n    scope: "post"\n  },\n  useM140: {\n    title: "Use M140",\n    value: true\n  },\n  preferredTilt: {\n    title: "Prefer tilt",\n    type : "integer",\n    value: 1\n  },\n  toolChangeRetractMax: {\n    title: "Z",\n    value: "m140"\n  },\n  toolChangeRetractHeight: {\n    title: "H",\n    value: 180\n  },\n  toolChangeMoveAxis: {\n    title: "A",\n    value: "Y"\n  },\n  toolChangeMovePosition: {\n    title: "P",\n    value: 280\n  }\n};\nfunction onOpen() {\n}\nfunction onClose() {\n  writeBlock("TOOL CALL 0 Z");\n  writeBlock(mFormat.format(30));\n}\n`;
+  const { def, report } = convertCps(cps, 'my-hh.cps');
+  const D = def.propDefaults || {};
+  ok('Import .cps (Heidenhain): Einstellungen werden Vorgaben', D.preloadTool === true && D.optionalStop === true && D.safeRetract === 'm91' && D.useM140 === true && D.preferTilt === 'pos', JSON.stringify(D));
+  ok('Import .cps (Heidenhain): Freifahren beim Werkzeugwechsel und TOOL CALL 0', D.tcRetract === 'm140' && D.tcRetractZ === 180 && D.tcAxis === 'y' && D.tcAxisPos === 280 && D.toolCall0 === true);
+  ok('Import .cps (Heidenhain): Bogengrenzen und Helix', D.minChord === 0.5 && D.minArcRadius === 0.02 && D.maxArcRadius === 500 && D.allowHelical === false);
+  ok('Import .cps (Heidenhain): Bericht nennt die Übernahme', report.some(r => /Vorgaben übernommen/.test(r)) && report.some(r => /M140 MB MAX, danach Y auf 280/.test(r)));
+  const own = post.copyPost(def, 'imp', 'Importiert');
+  const vals = post.postProps(own, {}), over = post.postProps(own, { optionalStop: false });
+  ok('Import .cps (Heidenhain): Vorgaben gelten, eigene Werte gehen vor', vals.optionalStop === true && vals.tcAxisPos === 280 && over.optionalStop === false && post.postProps(post.findPost(p, 'heidenhain'), {}).optionalStop === false);
+  const pi = { ...p, posts: [own] };
+  const ci = post.postProcess(pi, g, null, { postId: 'imp', props: {} }).code;
+  ok('Import .cps (Heidenhain): Programm mit den Vorgaben der Datei', /\d+ L Y\+280\.000 R0 FMAX/.test(ci) && /\d+ TOOL CALL 0 Z\n\d+ M30/.test(ci) && /\d+ TOOL DEF \d+/.test(ci) && /\d+ M1\n/.test(ci));
+}

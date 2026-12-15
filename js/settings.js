@@ -101,6 +101,8 @@ export const DEFAULTS = {
   arcs: true,
   lineNumbers: false,
   simSpeed: 20,
+  ncEditor: 'builtin',      // builtin | external: where "NC-Datei im Editor öffnen" shows the program (external: desktop app only)
+  ncEditorPath: '',         // external NC editor; empty = CIMCO Edit where it is installed, else the program the system opens the file with
   // 3D-Druck
   exportQuality: 'standard', // view | standard | fine | finest: how finely solids are divided into triangles for STL / 3MF / OBJ
   slicerPath: '',           // program the "An Slicer senden" file is opened with (desktop app); empty = the program the system opens 3MF with

@@ -106,6 +106,45 @@ ipcMain.handle('slicer:open', async (_e, { name, data, exe }) => {
     return { error: String(err.message || err) };
   }
 });
+// "Im externen NC-Editor öffnen": the program goes to a folder of its own in the temp folder and is opened with the chosen
+// editor; without one, with CIMCO Edit where it is installed, else with the program the system uses for the file
+const findNcEditor = () => {
+  if (process.platform !== 'win32') return '';
+  for (const root of [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.ProgramW6432].filter(Boolean)) {
+    const base = path.join(root, 'CIMCO');
+    let dirs = [];
+    try { dirs = fs.readdirSync(base, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort().reverse(); } catch { continue; }
+    for (const d of ['', ...dirs]) {
+      const exe = path.join(base, d, 'CIMCOEdit.exe');
+      if (fs.existsSync(exe)) return exe;
+    }
+  }
+  return '';
+};
+ipcMain.handle('nceditor:find', () => findNcEditor());
+ipcMain.handle('nceditor:open', async (_e, { name, text, exe }) => {
+  try {
+    const safe = String(name).replace(/[^\w\-. äöüÄÖÜß]/g, '_').slice(0, 120) || 'programm.nc';
+    const dir = path.join(app.getPath('temp'), 'werkfab-nc');
+    await fs.promises.mkdir(dir, { recursive: true });
+    const file = path.join(dir, safe);
+    await fs.promises.writeFile(file, String(text ?? ''), 'latin1');
+    const prog = exe || findNcEditor();
+    if (prog) {
+      if (!fs.existsSync(prog) || !fs.statSync(prog).isFile() && !/\.app$/i.test(prog)) return { error: `program not found: ${prog}`, code: 'notfound', exe: prog, file };
+      const { spawn } = require('child_process');
+      const child = process.platform === 'darwin' && /\.app$/i.test(prog) ? spawn('open', ['-a', prog, file], { detached: true, stdio: 'ignore' }) : spawn(prog, [file], { detached: true, stdio: 'ignore' });
+      child.on('error', () => {});
+      child.unref();
+    } else {
+      const err = await shell.openPath(file);
+      if (err) return { error: err, file };
+    }
+    return { ok: true, file, exe: prog };
+  } catch (err) {
+    return { error: String(err.message || err) };
+  }
+});
 // "An Maschine senden": NC program to the control. proto lsv2 = Heidenhain (the protocol of TNCremo, TCP port
 // 19000), ftp = FTP server of the control, share = network folder, dnc = drip feed over a serial device server
 const lsv2 = require('./lsv2.cjs');

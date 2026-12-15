@@ -1,0 +1,19 @@
+{
+ "{0} Einstellungen der Datei als Vorgaben übernommen (Postprozessor-Eigenschaften).": "{0} réglages du fichier repris comme valeurs par défaut (propriétés du post-processeur).",
+ "fester Höhe": "une hauteur fixe",
+ ", danach {0} auf {1}": ", puis {0} à {1}",
+ "Werkzeugwechsel: Z freifahren mit {0}{1}": "Changement d'outil : dégagement en Z avec {0}{1}",
+ "⚠ Programmlogik (JavaScript) wird nicht ausgeführt – das erste Programm bitte mit dem bisherigen vergleichen (Dienstprogramme → NC-Programme vergleichen).": "⚠ La logique du programme (JavaScript) n'est pas exécutée – veuillez comparer le premier programme avec le précédent (Utilitaires → Comparer des programmes CN).",
+ "NC-Programm:": "Programme CN :",
+ "Werkzeugwechsel: Z freifahren": "Changement d'outil : dégager en Z",
+ "Feste Z-Höhe": "Hauteur Z fixe",
+ "Vor und nach jedem TOOL CALL und am Programmende in Z freifahren, ohne M91. Vor dem ersten TOOL CALL gilt immer die feste Z-Höhe (M140 braucht ein aktives Werkzeug)": "Dégager en Z avant et après chaque TOOL CALL et en fin de programme, sans M91. Avant le premier TOOL CALL, la hauteur Z fixe s'applique toujours (M140 nécessite un outil actif)",
+ "Werkzeugwechsel: Z-Höhe": "Changement d'outil : hauteur Z",
+ "Feste Z-Höhe für das Freifahren beim Werkzeugwechsel, im Werkstück-Koordinatensystem": "Hauteur Z fixe pour le dégagement lors du changement d'outil, dans le système de coordonnées de la pièce",
+ "Werkzeugwechsel: Achse wegfahren": "Changement d'outil : écarter un axe",
+ "Nach dem Freifahren in Z eine Achse vom Werkstück wegfahren, bevor das Werkzeug gewechselt wird": "Après le dégagement en Z, écarter un axe de la pièce avant de changer l'outil",
+ "Werkzeugwechsel: Position der Achse": "Changement d'outil : position de l'axe",
+ "Position der Achse, die beim Werkzeugwechsel weggefahren wird": "Position de l'axe écarté lors du changement d'outil",
+ "TOOL CALL 0 am Programmende": "TOOL CALL 0 en fin de programme",
+ "Werkzeug am Ende ablegen (TOOL CALL 0 Z)": "Déposer l'outil à la fin (TOOL CALL 0 Z)"
+}

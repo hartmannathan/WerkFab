@@ -4235,6 +4235,8 @@ function genGeodesic3d(op, t, P, h, stock, ctx, project) {
   }
   let maxD = 0;
   for (const v of D) if (v < Infinity && v > maxD) maxD = v;
+  // "Querzustellungsrichtung umkehren": the passes are counted from the far side towards the guide curve
+  if (op.geoReverse) for (let k = 0; k < D.length; k++) if (D[k] < Infinity) D[k] = maxD - D[k];
   // "Anzahl der Bahnen begrenzen": only so many passes, counted from the guide curve (or the outline)
   const nL = Math.min(op.limitPasses && +op.maxPasses >= 1 ? Math.round(+op.maxPasses) : Infinity, Math.max(0, Math.ceil((maxD - so / 2) / so)));
   const lev = m => so / 2 + m * so;
@@ -4258,7 +4260,7 @@ function genGeodesic3d(op, t, P, h, stock, ctx, project) {
       if (cut.length === 2) segsByL[m].push(cut); else if (cut.length === 4) segsByL[m].push([cut[0], cut[1]], [cut[2], cut[3]]);
     }
   }
-  const runs = [];
+  const runs = [], levelEnd = [];
   for (const segs of segsByL) {
     const kk = p => `${Math.round(p[0] * 1e4)},${Math.round(p[1] * 1e4)}`, ends = new Map();
     segs.forEach((sg, i) => { for (const p of sg) { const key = kk(p); let l = ends.get(key); if (!l) ends.set(key, (l = [])); l.push(i); } });
@@ -4282,9 +4284,12 @@ function genGeodesic3d(op, t, P, h, stock, ctx, project) {
       const line = bwd.reverse().concat(fwd);
       if (polyLen(line) > res * 2) runs.push(...dropRuns(densify(line, step), hm, t, stl, h.bottom, inside));
     }
+    levelEnd.push(runs.length);
   }
   if (!runs.length) throw new Error('Keine Bahnen – Bahnabstand oder Bereich prüfen');
-  emitRuns(P, nearestOrder(runs, r => r[0]), t, hm, stl, h.bottom, so * 2);
+  // reversed: pass by pass from the far side (the order of the levels is kept, nearest first within a level)
+  const ordered = op.geoReverse ? levelEnd.flatMap((e, m) => nearestOrder(runs.slice(m ? levelEnd[m - 1] : 0, e), r => r[0])) : nearestOrder(runs, r => r[0]);
+  emitRuns(P, ordered, t, hm, stl, h.bottom, so * 2);
 }
 
 // ---------- driver ----------

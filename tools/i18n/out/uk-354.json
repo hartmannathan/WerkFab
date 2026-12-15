@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "NC-редактор",
+ "NC-Datei öffnen in": "Відкривати файл NC у",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "Де «Відкрити файл NC у редакторі» показує програму. Для зовнішнього редактора потрібен настільний застосунок.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (вікно NC-програми)",
+ "Externer NC-Editor": "Зовнішній NC-редактор",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "Програма, якою відкривається NC-програма, наприклад CIMCO Edit. Порожньо: CIMCO Edit, якщо його встановлено, інакше програма, якою система відкриває файл.",
+ "Nach einem installierten CIMCO Edit suchen": "Шукати встановлений CIMCO Edit",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit не знайдено.",
+ "CIMCO Edit suchen": "Знайти CIMCO Edit",
+ "Der externe NC-Editor braucht die Desktop-App.": "Для зовнішнього NC-редактора потрібен настільний застосунок.",
+ "{0} im externen NC-Editor geöffnet": "{0} відкрито в зовнішньому NC-редакторі",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "Зовнішній NC-редактор не знайдено: {0} (Налаштування → Виробництво → NC-редактор)",
+ "Externer NC-Editor: {0}": "Зовнішній NC-редактор: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "Відкрити програму в зовнішньому NC-редакторі, наприклад CIMCO Edit (Налаштування → Виробництво → NC-редактор)",
+ "↗ Externer Editor": "↗ Зовнішній редактор"
+}

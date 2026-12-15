@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "NC едитор",
+ "NC-Datei öffnen in": "Отвори NC датотеку у",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "Где „Отвори NC датотеку у едитору“ приказује програм. Спољни едитор захтева десктоп апликацију.",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab (прозор NC програма)",
+ "Externer NC-Editor": "Спољни NC едитор",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "Програм којим се отвара NC програм, нпр. CIMCO Edit. Празно: CIMCO Edit ако је инсталиран, иначе програм којим систем отвара датотеку.",
+ "Nach einem installierten CIMCO Edit suchen": "Тражи инсталирани CIMCO Edit",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Edit није пронађен.",
+ "CIMCO Edit suchen": "Тражи CIMCO Edit",
+ "Der externe NC-Editor braucht die Desktop-App.": "Спољни NC едитор захтева десктоп апликацију.",
+ "{0} im externen NC-Editor geöffnet": "{0} отворено у спољном NC едитору",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "Спољни NC едитор није пронађен: {0} (Подешавања → Производња → NC едитор)",
+ "Externer NC-Editor: {0}": "Спољни NC едитор: {0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "Отвори програм у спољном NC едитору, нпр. CIMCO Edit (Подешавања → Производња → NC едитор)",
+ "↗ Externer Editor": "↗ Спољни едитор"
+}

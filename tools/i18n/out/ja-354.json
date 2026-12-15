@@ -1,0 +1,17 @@
+{
+ "NC-Editor": "NCエディタ",
+ "NC-Datei öffnen in": "NCファイルを開く場所",
+ "Wo „NC-Datei im Editor öffnen“ das Programm zeigt. Der externe Editor braucht die Desktop-App.": "「NCファイルをエディタで開く」でプログラムを表示する場所。外部エディタにはデスクトップアプリが必要です。",
+ "WerkFab (NC-Programm-Fenster)": "WerkFab（NCプログラムウィンドウ）",
+ "Externer NC-Editor": "外部NCエディタ",
+ "Programm, mit dem das NC-Programm geöffnet wird, z. B. CIMCO Edit. Leer: CIMCO Edit, wenn es installiert ist, sonst das Programm, mit dem das System die Datei öffnet.": "NCプログラムを開くプログラム（例：CIMCO Edit）。空欄：CIMCO Editがインストールされていればそれを、なければシステムがファイルを開く既定のプログラムを使用します。",
+ "Nach einem installierten CIMCO Edit suchen": "インストール済みのCIMCO Editを検索",
+ "CIMCO Edit wurde nicht gefunden.": "CIMCO Editが見つかりませんでした。",
+ "CIMCO Edit suchen": "CIMCO Editを検索",
+ "Der externe NC-Editor braucht die Desktop-App.": "外部NCエディタにはデスクトップアプリが必要です。",
+ "{0} im externen NC-Editor geöffnet": "{0}を外部NCエディタで開きました",
+ "Externer NC-Editor nicht gefunden: {0} (Einstellungen → Fertigung → NC-Editor)": "外部NCエディタが見つかりません：{0}（基本設定 → 製造 → NCエディタ）",
+ "Externer NC-Editor: {0}": "外部NCエディタ：{0}",
+ "Programm im externen NC-Editor öffnen, z. B. CIMCO Edit (Einstellungen → Fertigung → NC-Editor)": "プログラムを外部NCエディタで開く（例：CIMCO Edit）（基本設定 → 製造 → NCエディタ）",
+ "↗ Externer Editor": "↗ 外部エディタ"
+}
