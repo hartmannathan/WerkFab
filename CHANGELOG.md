@@ -1,5 +1,24 @@
 # Änderungen
 
+## v1.0.0-rc.68 – 2026-12-16
+
+### Erklärungen mit Bildern im ganzen Programm
+
+- **Jede Feldzeile kann ihre Erklärung zeigen**: Bisher hatten nur ein Teil der Felder in Operationen, Setup, Gelenken und Features eine Erklärung mit zwei Bildern. Jetzt sind es rund 800 Erklärungen: alle Reiter der Operationen (Fräsen, Drehen, Bohren, Antasten), das Setup, die Konstruktions-Features samt Name und „Unterdrückt“, Netz- und Flächenschritte, Skizzenbefehle, Zeichnung, Schneidprogramm, Maschinen- und Postprozessor-Einstellungen, Normteile, Bild nachzeichnen, Szene und Anzeige. Der Mauszeiger auf der Beschriftung zeigt den Text und zwei Bilder, die den Unterschied der Einstellung zeigen.
+
+### Konstruktion
+- **Blech, Erklärungen mit Bildern**: Alle Felder der Blech-Eigenschaften (Blechregel, Biegeberechnung, K-Faktor, Laschenmaß, Ecke, Eckfreistellung, Schlitze, jede Zeile der Laschen mit Abstand, Seitenlaschen, Biegeradius, Lasche an Lasche, Saum und Zungen) und der Dialoge Eckabschluss, Durch Biegung verbinden, Auftrennung, Neue Blechregel, In Blech umwandeln, Mantel, Übergang und Schachteln sowie Perforieren und Pfadflansch zeigen beim Verweilen eine Erklärung mit zwei Bildern – 56 neue Erklärungen.
+
+### Fertigung
+- **Simulation läuft flüssig**: Je Bild werden nur noch die Zeilen des Rohteils neu geschrieben, die der Fräser gerade berührt hat, und die Flächennormalen werden nicht mehr für das ganze Rohteil neu berechnet. Am Beispielteil bei 60-fachem Tempo: vorher rund 60 ms je Bild, jetzt rund 4 ms. Bei sehr hohem Tempo bleibt das Bild flüssig; die Simulation läuft dann etwas langsamer, statt zu stocken.
+- **Einstellungen der Operationen merken**: Eine neue Operation beginnt mit den Einstellungen, die bei dieser Art zuletzt verwendet wurden (Zustellungen, Aufmaße, Durchgänge, Verbindungen – nicht Name, Werkzeug, Geometrie und Höhen). Im Kontextmenü der Operation: „Als Standard speichern“ legt die Einstellungen dieser Operation als festen Standard ihrer Art ab, „Standard zurücksetzen“ stellt die Vorgaben wieder her, „Letzte Einstellungen merken“ schaltet das Merken aus oder ein. Gilt für alle Dokumente.
+- **2D-Kontur, Richtungspfeil**: Auf jeder gewählten Kontur zeigt ein Pfeil die Fahrtrichtung des Fräsers – abhängig von Gleichlauf oder Gegenlauf und von innen oder außen; bei offenen Ketten entlang der Kette.
+- **2D-Kontur, „Offene Kette“**: Mehrere offene Ketten lassen sich nacheinander wählen – eine Kante, die die gerade gewählte Kette nicht berührt, beginnt eine neue Kette (bisher kam sie in dieselbe Kette).
+
+### NC-Programm und Postprozessor
+- **Postprozessor-Editor**: „Kreisbögen ausgeben“ wirkt jetzt – ausgeschaltet schreibt ein eigener Postprozessor alle Bögen als kurze Geraden. Die Felder „Kühlmittel je Operation“ und „Bohrzyklen verwenden“ sind entfernt, sie hatten keine Wirkung; Bohrzyklen schaltet man wie bisher am NC-Programm.
+- **Heidenhain, „Werkzeugwechsel: Z freifahren“ mit M140 MB MAX**: Vor dem Werkzeugwechsel und am Programmende fährt das Werkzeug nicht mehr erst auf die Sicherheitshöhe und dann mit M140 hoch – der Rückzug ist nur noch `M140 MB MAX` (mit M5).
+
 ## v1.0.0-rc.67 – 2026-12-16
 
 ### Fertigung

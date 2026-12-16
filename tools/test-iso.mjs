@@ -160,3 +160,14 @@ for (const [id, dialect] of Object.entries(POSTS)) {
   const helix = c => count(c, /\bG0?[23]\b.*\bZ-?\d/);
   ok('Integriert: Helixbewegungen aus – keine Bögen mit Z', helix(helOn) > 0 && helix(helOff) === 0 && lintIso(helOff, { dialect: 'fanuc' }).length === 0, `mit Helix ${helix(helOn)}, ohne ${helix(helOff)}`);
 }
+
+// ---- an own post processor with "Kreisbögen ausgeben" switched off writes no arcs ----
+{
+  const g = gens[0];
+  const base = post.allPosts(p).find(x => x.id === 'fanuc');
+  p.posts = [{ ...JSON.parse(JSON.stringify(base)), id: 'own-noarcs', name: 'Eigen ohne Bögen', builtin: false, arcs: false }, { ...JSON.parse(JSON.stringify(base)), id: 'own-arcs', name: 'Eigen mit Bögen', builtin: false }];
+  const n = c => (c.match(/^\s*(N\d+\s+)?G0?[23]\b/gm) || []).length;
+  const off = post.postProcess(p, g, null, { postId: 'own-noarcs' }).code, on = post.postProcess(p, g, null, { postId: 'own-arcs' }).code;
+  ok('Eigener Postprozessor: „Kreisbögen ausgeben“ aus – keine G2/G3', n(on) > 0 && n(off) === 0, `mit ${n(on)}, ohne ${n(off)}`);
+  delete p.posts;
+}

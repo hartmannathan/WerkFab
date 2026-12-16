@@ -1,0 +1,9 @@
+{
+ "Als Standard speichern": "Zapisz jako domyślne",
+ "Standard für „{0}“ gespeichert – neue Operationen dieser Art beginnen mit diesen Einstellungen": "Ustawienia domyślne dla „{0}” zapisane – nowe operacje tego rodzaju zaczynają się od tych ustawień",
+ "Standard zurücksetzen": "Przywróć domyślne",
+ "Standard für „{0}“ zurückgesetzt": "Ustawienia domyślne dla „{0}” przywrócone",
+ "Letzte Einstellungen merken": "Zapamiętaj ostatnie ustawienia",
+ "Neue Operationen beginnen mit den zuletzt verwendeten Einstellungen ihrer Art": "Nowe operacje zaczynają się od ostatnio używanych ustawień swojego rodzaju",
+ "Neue Operationen beginnen mit den Vorgaben (oder dem gespeicherten Standard)": "Nowe operacje zaczynają się od ustawień fabrycznych (lub zapisanych ustawień domyślnych)"
+}

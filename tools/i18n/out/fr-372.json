@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "Un point de la courbe avec ses coordonnées X, Y et Z. La courbe passe d'un point au suivant dans l'ordre des points.",
+ "Punkt tief": "Point bas",
+ "Punkt angehoben": "Point relevé",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "De combien la face est prolongée aux arêtes sélectionnées.",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "Largeur de la surface réglée, mesurée à partir de l'arête sélectionnée."
+}

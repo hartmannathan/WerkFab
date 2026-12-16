@@ -1,0 +1,9 @@
+{
+ "Als Standard speichern": "ნაგულისხმევად შენახვა",
+ "Standard für „{0}“ gespeichert – neue Operationen dieser Art beginnen mit diesen Einstellungen": "ნაგულისხმევი „{0}“-ისთვის შენახულია – ამ ტიპის ახალი ოპერაციები ამ პარამეტრებით იწყება",
+ "Standard zurücksetzen": "ნაგულისხმევის ჩამოყრა",
+ "Standard für „{0}“ zurückgesetzt": "ნაგულისხმევი „{0}“-ისთვის ჩამოყრილია",
+ "Letzte Einstellungen merken": "ბოლო პარამეტრების დამახსოვრება",
+ "Neue Operationen beginnen mit den zuletzt verwendeten Einstellungen ihrer Art": "ახალი ოპერაციები თავისი ტიპის ბოლოს გამოყენებული პარამეტრებით იწყება",
+ "Neue Operationen beginnen mit den Vorgaben (oder dem gespeicherten Standard)": "ახალი ოპერაციები ქარხნული პარამეტრებით (ან შენახული ნაგულისხმევით) იწყება"
+}

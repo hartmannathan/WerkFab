@@ -1,0 +1,9 @@
+{
+ "Als Standard speichern": "Save as default",
+ "Standard für „{0}“ gespeichert – neue Operationen dieser Art beginnen mit diesen Einstellungen": "Default for “{0}” saved – new operations of this type start with these settings",
+ "Standard zurücksetzen": "Reset default",
+ "Standard für „{0}“ zurückgesetzt": "Default for “{0}” reset",
+ "Letzte Einstellungen merken": "Remember last settings",
+ "Neue Operationen beginnen mit den zuletzt verwendeten Einstellungen ihrer Art": "New operations start with the last used settings of their type",
+ "Neue Operationen beginnen mit den Vorgaben (oder dem gespeicherten Standard)": "New operations start with the factory settings (or the saved default)"
+}

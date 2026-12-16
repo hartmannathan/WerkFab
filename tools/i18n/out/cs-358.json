@@ -1,0 +1,9 @@
+{
+ "Als Standard speichern": "Uložit jako výchozí",
+ "Standard für „{0}“ gespeichert – neue Operationen dieser Art beginnen mit diesen Einstellungen": "Výchozí nastavení pro „{0}“ uloženo – nové operace tohoto druhu začínají s tímto nastavením",
+ "Standard zurücksetzen": "Obnovit výchozí",
+ "Standard für „{0}“ zurückgesetzt": "Výchozí nastavení pro „{0}“ obnoveno",
+ "Letzte Einstellungen merken": "Pamatovat poslední nastavení",
+ "Neue Operationen beginnen mit den zuletzt verwendeten Einstellungen ihrer Art": "Nové operace začínají s naposledy použitým nastavením svého druhu",
+ "Neue Operationen beginnen mit den Vorgaben (oder dem gespeicherten Standard)": "Nové operace začínají s továrním nastavením (nebo s uloženým výchozím)"
+}

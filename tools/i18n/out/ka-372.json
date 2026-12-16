@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "მრუდის წერტილი თავისი X, Y და Z კოორდინატებით. მრუდი წერტილების რიგის მიხედვით გადის ერთიდან მომდევნომდე.",
+ "Punkt tief": "წერტილი დაბლა",
+ "Punkt angehoben": "წერტილი აწეული",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "რამდენით გრძელდება წახნაგი არჩეულ წიბოებთან.",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "ხაზოვანი ზედაპირის სიგანე, არჩეული წიბოდან გაზომილი."
+}

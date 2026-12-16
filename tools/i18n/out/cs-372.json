@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "Bod křivky se souřadnicemi X, Y a Z. Křivka probíhá v pořadí bodů od jednoho k dalšímu.",
+ "Punkt tief": "Bod nízko",
+ "Punkt angehoben": "Bod zvednutý",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "O kolik se plocha na vybraných hranách prodlouží.",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "Šířka přímkové plochy, měřeno od vybrané hrany."
+}

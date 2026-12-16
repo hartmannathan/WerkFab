@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "نقطة من المنحنى بإحداثياتها X و Y و Z. يمر المنحنى من نقطة إلى التالية حسب ترتيب النقاط.",
+ "Punkt tief": "النقطة منخفضة",
+ "Punkt angehoben": "النقطة مرفوعة",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "مقدار تمديد الوجه عند الحواف المحددة.",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "عرض السطح المسطّر، مقاسًا من الحافة المحددة."
+}

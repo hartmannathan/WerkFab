@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "Un punto de la curva con sus coordenadas X, Y y Z. La curva recorre los puntos en su orden, de uno al siguiente.",
+ "Punkt tief": "Punto bajo",
+ "Punkt angehoben": "Punto elevado",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "Cuánto se prolonga la cara en las aristas seleccionadas.",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "Anchura de la superficie reglada, medida desde la arista seleccionada."
+}

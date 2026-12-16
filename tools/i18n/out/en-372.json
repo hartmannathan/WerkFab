@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "A point of the curve with its X, Y and Z coordinates. The curve runs from one point to the next in the order of the points.",
+ "Punkt tief": "Point low",
+ "Punkt angehoben": "Point raised",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "By how much the face is extended at the selected edges.",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "Width of the ruled surface, measured from the selected edge."
+}

@@ -209,6 +209,8 @@ for (const [vname, props] of Object.entries(VARIANTS)) {
   const later = calls.slice(1).map(k => around(c, k));
   ok('Werkzeugwechsel: vor jedem weiteren TOOL CALL M140 MB MAX, dann Y weg', later.length > 2 && later.every(a => { const z = a.before.findIndex(l => /^M140 MB MAX/.test(l)), y = a.before.indexOf('L Y+300.000 R0 FMAX'); return z >= 0 && y > z; }), `${later.length} Wechsel`);
   ok('Werkzeugwechsel: kein doppeltes M140 hintereinander', !c.some((l, i) => /^M140 MB MAX/.test(l) && /^M140 MB MAX/.test(c[i + 1] || '')));
+  const m5 = c.map((l, i) => i).filter(i => /^M140 MB MAX M5$/.test(c[i])), prev = i => { let j = i - 1; while (j >= 0 && (/^;/.test(c[j]) || !c[j].trim())) j--; return c[j] || ''; };
+  ok('Werkzeugwechsel mit M140: davor nicht erst auf die Sicherheitshöhe', m5.length >= calls.length - 1 && m5.every(i => !/^L Z[+-][\d.]+ R0 FMAX/.test(prev(i))) && !c.some(l => /^L Z[+-][\d.]+ R0 FMAX M5$/.test(l)), `${m5.length}/${calls.length} ` + m5.filter(i => /^L Z/.test(prev(i))).slice(0, 3).map(i => c.slice(i - 3, i + 1).join(' | ')).join(' ‖ ') + ' ‖ ' + c.filter(l => /^L Z[+-][\d.]+ R0 FMAX M5$/.test(l)).slice(0, 2).join(' | '));
   const end = c.slice(-6);
   ok('Werkzeugwechsel: am Programmende freifahren, Y weg, TOOL CALL 0 Z vor M30', end.indexOf('TOOL CALL 0 Z') > end.indexOf('L Y+300.000 R0 FMAX') && end.indexOf('M30') === end.indexOf('TOOL CALL 0 Z') + 1, end.join(' | '));
   const fixed = run({ tcRetract: 'height', tcRetractZ: 150, tcAxis: 'x', tcAxisPos: -250 });

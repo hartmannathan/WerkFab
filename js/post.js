@@ -973,9 +973,11 @@ export function runPost(def, project, gen, opts = {}) {
   const tcOn = hh && !lathe && (P.tcRetract === 'm140' || P.tcRetract === 'height' || P.tcAxis === 'x' || P.tcAxis === 'y');
   const tcZ = first => (P.tcRetract === 'm140' && !first ? 'M140 MB MAX' : P.tcRetract === 'm140' || P.tcRetract === 'height' ? `L Z${W.num(+P.tcRetractZ || 0)} R0 FMAX` : null);
   const tcAway = () => (P.tcAxis === 'x' || P.tcAxis === 'y' ? `L ${P.tcAxis.toUpperCase()}${W.num(+P.tcAxisPos || 0)} R0 FMAX` : null);
+  // with M140 MB MAX the tool is not taken to the clearance height first: that retract becomes the M140 itself
+  const m140Only = (l, i, ls) => (P.tcRetract === 'm140' && /^L Z\{safe\} R0 FMAX( M5)?$/.test(l) && ls.slice(0, i).every(q => !/^TOOL CALL/.test(q)) && ls.slice(i).some(q => /^TOOL CALL|^M30\b|^M2\b|^END PGM/.test(q)) ? l.replace('L Z{safe} R0 FMAX', 'M140 MB MAX') : l);
   const tcTpl = (tpl, first) => {
     if (!tcOn || !tpl) return tpl;
-    const ls = String(tpl).split('\n'), k = ls.findIndex(l => /^TOOL CALL/.test(l));
+    const ls = String(tpl).split('\n').map(m140Only), k = ls.findIndex(l => /^TOOL CALL/.test(l));
     if (k < 0) return tpl;
     const at = k > 0 && /^#/.test(ls[k - 1]) ? k - 1 : k; // the tool comment stays with its TOOL CALL
     const after = tcZ(false);
@@ -986,7 +988,7 @@ export function runPost(def, project, gen, opts = {}) {
   };
   const tcFoot = tpl => {
     if (!tpl || !hh || lathe || (!tcOn && !P.toolCall0)) return tpl;
-    const ls = String(tpl).split('\n'), k = ls.findIndex(l => /^M30\b|^M2\b|^END PGM/.test(l));
+    const ls = String(tpl).split('\n').map(m140Only), k = ls.findIndex(l => /^M30\b|^M2\b|^END PGM/.test(l));
     if (k < 0) return tpl;
     const z = tcZ(false), has = ls.slice(0, k).some(l => z != null && l.startsWith(z));
     return [...ls.slice(0, k), ...(tcOn ? [has ? null : z, tcAway()] : []), P.toolCall0 ? 'TOOL CALL 0 Z' : null, ...ls.slice(k)].filter(l => l != null).join('\n');
@@ -1573,8 +1575,8 @@ export function runPost(def, project, gen, opts = {}) {
       const mxOut = !!mx && ['heidenhain', 'sinumerik', 'fanuc'].includes(fam) && tilt.identity && !okuma;
       const src = mx && !mxOut && mx.upright ? mx.upright : r.moves;
       const arcLim = { maxR: +P.maxArcRadius, minR: +P.minArcRadius, minChord: +P.minChord };
-      let moves = P.arcs !== false && !lathe && !r.rotary && !mxOut ? fitArcs(src, tolA, helixOk && P.allowHelical !== false, arcLim) : src;
-      if (planeTpl && P.arcs !== false && P.planeArcs !== false && !lathe && !r.rotary && !mxOut) moves = fitPlaneArcs(moves, tolA);
+      let moves = P.arcs !== false && def.arcs !== false && !lathe && !r.rotary && !mxOut ? fitArcs(src, tolA, helixOk && P.allowHelical !== false, arcLim) : src;
+      if (planeTpl && P.arcs !== false && def.arcs !== false && P.planeArcs !== false && !lathe && !r.rotary && !mxOut) moves = fitPlaneArcs(moves, tolA);
       // rapids as moves with a high feed (built-in property): all of them, or those that move in more than one axis,
       // or those that move along the tool axis and across it at once
       if (!lathe && !r.rotary && !mxOut && P.rapidMap && P.rapidMap !== 'keep' && +P.rapidFeed > 0) {
@@ -1854,6 +1856,16 @@ export function runPost(def, project, gen, opts = {}) {
     footer = W.tag(String(footer || '').replace('{coolantoff}', offs.filter(Boolean).join('\n')), 'footer');
   }
   W.expand(footer, { ...base, coolanton: '', coolantoff: '' });
+  // M140 MB MAX at the tool change and at the end: the retract to the clearance height that ends the operation
+  // before it is left out – the tool goes up in one move
+  if (hh && !lathe && P.tcRetract === 'm140') for (let i = W.out.length - 1; i > 0; i--) {
+    if (!/^M140 MB MAX( M5)?$/.test(W.out[i].text || '')) continue;
+    for (let j = i - 1; j >= 0; j--) {
+      if (W.out[j].blank || W.out[j].comment) continue;
+      if (!/^L Z[+-][\d.]+ R0 FMAX$/.test(W.out[j].text || '')) break;
+      W.out.splice(j, 1); i--;
+    }
+  }
   if (hh && P.tcpm && !lathe) {
     const end = W.out.findIndex(l => /^M30\b|^M2\b/.test(l.text));
     if (end >= 0) W.out.splice(end, 0, { text: P.tcpmCode === 'm128' ? 'M129' : 'FUNCTION RESET TCPM' });

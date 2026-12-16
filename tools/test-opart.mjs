@@ -21,7 +21,10 @@ ok('Bilder unterscheiden sich', new Set(OP_ART_KEYS.filter(k => !['rough3d', 'tw
   const { readFileSync } = await import('node:fs');
   const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
   ok('Einstellungen mit Erklärung: jede hat einen Text', PARAM_TIP_KEYS.length >= 110 && PARAM_TIP_KEYS.every(k => paramTip(k).length > 12));
-  const gone = PARAM_TIP_KEYS.filter(k => !main.includes(`'${k.split('|').pop()}'`));
+  // labels built from a template in main.js (Profil 1, X-Bezug …) or taken from the joint table in assembly.js
+  const asm = readFileSync(new URL('../js/assembly.js', import.meta.url), 'utf8');
+  const built = [[/^(Profil|Kurve) [12]$/, /row\(`(Profil|Kurve) \$\{i \+ 1\}`/], [/^[XYZ]-Bezug$/, /-Bezug`/], [/^[XYZ]-Achse umkehren$/, /-Achse umkehren`/]];
+  const gone = PARAM_TIP_KEYS.filter(k => { const l = k.split('|').pop(); return !main.includes(`'${l}'`) && !(k.startsWith('joint|') && asm.includes(`'${l}'`)) && !built.some(([re, src]) => re.test(l) && src.test(main)); });
   ok('… und steht so als Beschriftung im Dialog', gone.length === 0, gone.join(' | '));
   const pics = PARAM_TIP_KEYS.filter(k => paramArt(k));
   const badP = pics.filter(k => { const s = paramArt(k); return (s.match(/<svg/g) || []).length !== 2 || (s.match(/<figcaption>[^<]+<\/figcaption>/g) || []).length !== 2 || /NaN|undefined|Infinity/.test(s) || s.length > 30000; });

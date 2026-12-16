@@ -1,0 +1,9 @@
+{
+ "Als Standard speichern": "既定として保存",
+ "Standard für „{0}“ gespeichert – neue Operationen dieser Art beginnen mit diesen Einstellungen": "「{0}」の既定を保存しました – この種類の新しいオペレーションはこの設定で始まります",
+ "Standard zurücksetzen": "既定をリセット",
+ "Standard für „{0}“ zurückgesetzt": "「{0}」の既定をリセットしました",
+ "Letzte Einstellungen merken": "前回の設定を記憶",
+ "Neue Operationen beginnen mit den zuletzt verwendeten Einstellungen ihrer Art": "新しいオペレーションは、その種類で最後に使用した設定で始まります",
+ "Neue Operationen beginnen mit den Vorgaben (oder dem gespeicherten Standard)": "新しいオペレーションは初期設定（または保存した既定）で始まります"
+}

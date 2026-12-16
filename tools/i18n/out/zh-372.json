@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "曲线上的一个点及其 X、Y、Z 坐标。曲线按点的顺序从一个点走到下一个点。",
+ "Punkt tief": "点较低",
+ "Punkt angehoben": "点已抬高",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "面在所选边处延长多少。",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "直纹曲面的宽度，从所选边量起。"
+}

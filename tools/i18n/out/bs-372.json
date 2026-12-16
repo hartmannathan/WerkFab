@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "Tačka krive sa svojim koordinatama X, Y i Z. Kriva prolazi redoslijedom tačaka od jedne do sljedeće.",
+ "Punkt tief": "Tačka nisko",
+ "Punkt angehoben": "Tačka podignuta",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "Za koliko se ploha produžava na odabranim ivicama.",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "Širina pravčaste površine, mjereno od odabrane ivice."
+}

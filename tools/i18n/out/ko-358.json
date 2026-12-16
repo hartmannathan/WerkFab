@@ -1,0 +1,9 @@
+{
+ "Als Standard speichern": "기본값으로 저장",
+ "Standard für „{0}“ gespeichert – neue Operationen dieser Art beginnen mit diesen Einstellungen": "“{0}”의 기본값 저장됨 – 이 유형의 새 작업은 이 설정으로 시작합니다",
+ "Standard zurücksetzen": "기본값 재설정",
+ "Standard für „{0}“ zurückgesetzt": "“{0}”의 기본값 재설정됨",
+ "Letzte Einstellungen merken": "마지막 설정 기억",
+ "Neue Operationen beginnen mit den zuletzt verwendeten Einstellungen ihrer Art": "새 작업은 해당 유형에서 마지막으로 사용한 설정으로 시작합니다",
+ "Neue Operationen beginnen mit den Vorgaben (oder dem gespeicherten Standard)": "새 작업은 초기 설정(또는 저장된 기본값)으로 시작합니다"
+}

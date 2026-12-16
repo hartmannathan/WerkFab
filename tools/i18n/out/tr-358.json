@@ -1,0 +1,9 @@
+{
+ "Als Standard speichern": "Varsayılan olarak kaydet",
+ "Standard für „{0}“ gespeichert – neue Operationen dieser Art beginnen mit diesen Einstellungen": "“{0}” için varsayılan kaydedildi – bu türdeki yeni operasyonlar bu ayarlarla başlar",
+ "Standard zurücksetzen": "Varsayılanı sıfırla",
+ "Standard für „{0}“ zurückgesetzt": "“{0}” için varsayılan sıfırlandı",
+ "Letzte Einstellungen merken": "Son ayarları hatırla",
+ "Neue Operationen beginnen mit den zuletzt verwendeten Einstellungen ihrer Art": "Yeni operasyonlar kendi türlerinin son kullanılan ayarlarıyla başlar",
+ "Neue Operationen beginnen mit den Vorgaben (oder dem gespeicherten Standard)": "Yeni operasyonlar fabrika ayarlarıyla (veya kaydedilen varsayılanla) başlar"
+}

@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "座標 X、Y、Z を持つ曲線上の点。曲線は点の順に、1 つの点から次の点へと通ります。",
+ "Punkt tief": "点が低い",
+ "Punkt angehoben": "点を持ち上げた状態",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "選択したエッジで面を延長する量。",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "選択したエッジから測ったルールド サーフェスの幅。"
+}

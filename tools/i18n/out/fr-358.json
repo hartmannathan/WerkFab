@@ -1,0 +1,9 @@
+{
+ "Als Standard speichern": "Enregistrer par défaut",
+ "Standard für „{0}“ gespeichert – neue Operationen dieser Art beginnen mit diesen Einstellungen": "Valeurs par défaut de « {0} » enregistrées – les nouvelles opérations de ce type démarrent avec ces réglages",
+ "Standard zurücksetzen": "Réinitialiser les valeurs par défaut",
+ "Standard für „{0}“ zurückgesetzt": "Valeurs par défaut de « {0} » réinitialisées",
+ "Letzte Einstellungen merken": "Mémoriser les derniers réglages",
+ "Neue Operationen beginnen mit den zuletzt verwendeten Einstellungen ihrer Art": "Les nouvelles opérations démarrent avec les derniers réglages utilisés pour leur type",
+ "Neue Operationen beginnen mit den Vorgaben (oder dem gespeicherten Standard)": "Les nouvelles opérations démarrent avec les réglages d’usine (ou les valeurs par défaut enregistrées)"
+}

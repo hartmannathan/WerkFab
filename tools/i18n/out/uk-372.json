@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "Точка кривої з координатами X, Y та Z. Крива проходить у порядку точок від однієї до наступної.",
+ "Punkt tief": "Точка внизу",
+ "Punkt angehoben": "Точка піднята",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "На скільки грань подовжується біля вибраних ребер.",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "Ширина лінійчатої поверхні, виміряна від вибраного ребра."
+}

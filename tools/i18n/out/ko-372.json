@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "X, Y, Z 좌표를 가진 곡선의 점입니다. 곡선은 점의 순서대로 한 점에서 다음 점으로 이어집니다.",
+ "Punkt tief": "점이 낮음",
+ "Punkt angehoben": "점을 올림",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "선택한 모서리에서 면을 얼마나 연장할지 지정합니다.",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "선택한 모서리에서 잰 룰드 서피스의 폭입니다."
+}

@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "Un punto della curva con le sue coordinate X, Y e Z. La curva passa da un punto al successivo nell'ordine dei punti.",
+ "Punkt tief": "Punto basso",
+ "Punkt angehoben": "Punto sollevato",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "Di quanto la faccia viene prolungata sugli spigoli selezionati.",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "Larghezza della superficie rigata, misurata dallo spigolo selezionato."
+}

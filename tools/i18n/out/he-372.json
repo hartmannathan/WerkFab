@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "נקודה של העקומה עם הקואורדינטות X, Y ו-Z שלה. העקומה עוברת מנקודה אחת לבאה לפי סדר הנקודות.",
+ "Punkt tief": "נקודה נמוכה",
+ "Punkt angehoben": "נקודה מוגבהת",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "בכמה הפאה מוארכת בקצוות שנבחרו.",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "רוחב משטח הישרים, נמדד מהקצה שנבחר."
+}

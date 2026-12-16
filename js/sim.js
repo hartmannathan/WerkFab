@@ -143,6 +143,7 @@ export class StockSim {
     this.bottomGeo = this.layered ? bottom : null;
     this.fullIdx = idx;
     this.emptyCount = -1;
+    this.dj0 = Infinity; this.dj1 = -1; this.all = true;
     this.group.add(this.topMesh, new THREE.Mesh(this.walls, this.mat), new THREE.Mesh(bottom, this.mat));
     this.reset();
   }
@@ -152,6 +153,7 @@ export class StockSim {
     if (!this.stock.shape) this.h.fill(this.stock.top);
     else for (let j = 0; j < this.ny; j++) for (let i = 0; i < this.nx; i++) this.h[j * this.nx + i] = Math.max(this.stock.bottom, stockTopAt(this.stock, this.stock.minX + i * this.dx, this.stock.minY + j * this.dy));
     this.dirty = true;
+    this.all = true;
     this.update();
   }
 
@@ -189,6 +191,9 @@ export class StockSim {
           removed += Math.max(0, hv - Math.max(zc, this.b[row + i]));
           this.h[row + i] = zc;
           this.dirty = true;
+    this.all = true;
+          if (j < this.dj0) this.dj0 = j;
+          if (j > this.dj1) this.dj1 = j;
         }
       }
     }
@@ -205,7 +210,7 @@ export class StockSim {
     let removed = 0;
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const zc = tiltedEdgeZ(minX + i * this.dx, minY + j * this.dy, T, ax, r, cr, L), k = j * this.nx + i, hv = this.h[k];
-      if (hv > zc) { removed += Math.max(0, hv - Math.max(zc, this.b[k])); this.h[k] = zc; this.dirty = true; }
+      if (hv > zc) { removed += Math.max(0, hv - Math.max(zc, this.b[k])); this.h[k] = zc; this.dirty = true; if (j < this.dj0) this.dj0 = j; if (j > this.dj1) this.dj1 = j; }
     }
     return { removed, shankHit: false };
   }
@@ -291,6 +296,7 @@ export class StockSim {
     }
     if (this.topMesh) this.topMesh.material = this.part ? this.cmpMat : this.mat;
     this.dirty = true;
+    this.all = true;
     this.update();
   }
 
@@ -318,10 +324,15 @@ export class StockSim {
     this.dirty = false;
     const bot = this.stock.bottom;
     const pos = this.top.attributes.position.array;
-    for (let k = 0; k < this.h.length; k++) pos[k * 3 + 2] = Math.max(this.b[k], this.h[k]);
+    // only the rows a cut has touched since the last picture are written and sent to the graphics card (all of them
+    // after a reset or a change of the comparison) – the whole field every frame made the simulation stutter
+    const part = !this.all && this.dj0 <= this.dj1, k0 = part ? this.dj0 * this.nx : 0, k1 = part ? (this.dj1 + 1) * this.nx : this.h.length;
+    this.dj0 = Infinity; this.dj1 = -1; this.all = false;
+    for (let k = k0; k < k1; k++) pos[k * 3 + 2] = Math.max(this.b[k], this.h[k]);
+    const range = at => { at.clearUpdateRanges(); if (part) at.addUpdateRange(k0 * 3, (k1 - k0) * 3); at.needsUpdate = true; };
     if (this.part) {
       const col = this.top.attributes.color.array, tol = this.cmpTol;
-      for (let k = 0; k < this.h.length; k++) {
+      for (let k = k0; k < k1; k++) {
         const z = Math.max(bot, this.h[k]);
         let r, g, b;
         if (this.layered && !(this.h[k] > this.b[k] + 1e-3)) { if (this.T[k] <= bot + tol) { r = 0.25; g = 0.72; b = 0.32; } else { r = 0.88; g = 0.2; b = 0.2; } }
@@ -330,7 +341,7 @@ export class StockSim {
         else { const t = Math.min(1, (z - this.hi[k]) / 3); r = 0.55 - 0.45 * t; g = 0.72 - 0.42 * t; b = 0.95; } // material left: lighter = little, darker = a lot
         col[k * 3] = r; col[k * 3 + 1] = g; col[k * 3 + 2] = b;
       }
-      this.top.attributes.color.needsUpdate = true;
+      range(this.top.attributes.color);
     }
     // layered stock: columns without material (cut through, or air from the previous setup) are left out
     if (this.layered) {
@@ -349,12 +360,11 @@ export class StockSim {
         this.bottomGeo.setIndex(ix);
       }
     }
-    this.top.attributes.position.needsUpdate = true;
-    this.top.computeVertexNormals();
+    // (no vertex normals: the materials are flat shaded, the facets get their light from the picture itself)
+    range(this.top.attributes.position);
     const wpos = this.walls.attributes.position.array;
     this.ring.forEach((g, k) => { wpos[k * 6 + 2] = Math.max(this.b[g], this.h[g]); });
     this.walls.attributes.position.needsUpdate = true;
-    this.walls.computeVertexNormals();
   }
 
   dispose() {

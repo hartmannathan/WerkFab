@@ -1,0 +1,7 @@
+{
+ "Ein Punkt der Kurve mit seinen Koordinaten X, Y und Z. Die Kurve läuft in der Reihenfolge der Punkte von einem zum nächsten.": "Eğrinin X, Y ve Z koordinatlarıyla bir noktası. Eğri, noktaların sırasına göre birinden diğerine ilerler.",
+ "Punkt tief": "Nokta alçak",
+ "Punkt angehoben": "Nokta yükseltilmiş",
+ "Um wie viel die Fläche an den gewählten Kanten verlängert wird.": "Yüzeyin seçilen kenarlarda ne kadar uzatılacağı.",
+ "Breite der Regelfläche, von der gewählten Kante aus gemessen.": "Çizgisel yüzeyin, seçilen kenardan ölçülen genişliği."
+}

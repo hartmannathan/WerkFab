@@ -1,0 +1,9 @@
+{
+ "Als Standard speichern": "Сохранить как стандарт",
+ "Standard für „{0}“ gespeichert – neue Operationen dieser Art beginnen mit diesen Einstellungen": "Стандарт для «{0}» сохранён – новые операции этого типа начинаются с этими настройками",
+ "Standard zurücksetzen": "Сбросить стандарт",
+ "Standard für „{0}“ zurückgesetzt": "Стандарт для «{0}» сброшен",
+ "Letzte Einstellungen merken": "Запоминать последние настройки",
+ "Neue Operationen beginnen mit den zuletzt verwendeten Einstellungen ihrer Art": "Новые операции начинаются с последними использованными настройками своего типа",
+ "Neue Operationen beginnen mit den Vorgaben (oder dem gespeicherten Standard)": "Новые операции начинаются с заводскими настройками (или сохранённым стандартом)"
+}

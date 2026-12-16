@@ -175,7 +175,8 @@ function sel(options, value, set) {
 const chk = (checked, set) => h('input', { type: 'checkbox', checked: !!checked, onchange: e => set(e.target.checked) });
 // in the dialog of an operation or a feature the name of a setting carries its explanation, with pictures (js/opart.js);
 // tipCtx: 'op' in an operation, the kind of feature in a feature dialog
-let tipCtx = '';
+// 'ui' everywhere else (side panels, libraries, settings, dialogs without a context of their own)
+let tipCtx = 'ui';
 const tipLabel = (el, label) => { const key = tipCtx && typeof label === 'string' ? paramKey(label, tipCtx) : ''; if (key) { el.dataset.hint = paramTip(key); el.classList.add('has-tip'); if (paramArt(key)) el.dataset.art = 'param:' + key; } return el; };
 const row = (label, ctl) => h('div', { class: 'row' }, tipLabel(h('label', null, label), label), ctl);
 const sec = t => h('div', { class: 'sec' }, t);
@@ -1482,6 +1483,42 @@ function pxTube(a, c, mat, px = PX_EDGE) {
   cyl.renderOrder = 12;
   return cyl;
 }
+// The arrow of a chosen contour: the direction of travel. Closed: outside with climb milling runs clockwise seen from
+// above, inside counter-clockwise, conventional the other way; open: climb along the chain, conventional against it.
+function contourTravel(c, op, up) {
+  const climb = op.direction !== 'conventional';
+  let pts = c.pts;
+  if (c.closed) {
+    const nw = new THREE.Vector3();
+    for (let i = 0; i < pts.length; i++) nw.add(new THREE.Vector3().crossVectors(pts[i], pts[(i + 1) % pts.length]));
+    const ccw = nw.dot(up) > 0, wantCW = (c.side !== 'in') === climb;
+    if (ccw === wantCW) pts = pts.slice().reverse();
+    pts = [...pts, pts[0]];
+  } else if (!climb) pts = pts.slice().reverse();
+  return pts;
+}
+const matContourArrow = new THREE.MeshBasicMaterial({ color: 0xff922b, depthTest: false, transparent: true });
+function contourArrow(c, op, up) {
+  const pts = contourTravel(c, op, up), size = Math.max(0.2, vp.worldPerPixel() * 30);
+  let total = 0;
+  for (let i = 0; i + 1 < pts.length; i++) total += pts[i].distanceTo(pts[i + 1]);
+  if (!(total > 1e-6)) return null;
+  // a little way after the start, so it does not sit on the start point
+  let d = Math.min(total * 0.2, size * 1.5), at = null, dir = null;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const l = pts[i].distanceTo(pts[i + 1]);
+    if (l < 1e-9) continue;
+    if (d <= l) { dir = pts[i + 1].clone().sub(pts[i]).normalize(); at = pts[i].clone().addScaledVector(dir, d); break; }
+    d -= l;
+  }
+  if (!at) return null;
+  const g = new THREE.Group(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const head = new THREE.Mesh(new THREE.ConeGeometry(size * 0.28, size * 0.7, 20), matContourArrow), shaft = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.09, size * 0.09, size * 0.8, 12), matContourArrow);
+  head.position.set(0, size * 0.35, 0); shaft.position.set(0, -size * 0.4, 0);
+  g.add(head, shaft); g.quaternion.copy(q); g.position.copy(at);
+  head.renderOrder = shaft.renderOrder = 14;
+  return g;
+}
 function polyTubes(pts, mat, closed = true) {
   const g = new THREE.Group();
   for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) { const t = pxTube(pts[i], pts[(i + 1) % pts.length], mat); if (t) g.add(t); }
@@ -1674,7 +1711,7 @@ function camSelSketch(op, setup, bodies) {
     bottom = Math.min(bottom, lz);
     low[id] = side === 'out' && deep ? 'deep' : lz;
     if (side === 'out' && deep) toBottom = true;
-    shown.push({ pts: l3, closed: true });
+    shown.push({ pts: l3, closed: true, side });
     return id;
   };
   // A chosen face in 2D clearing: the edges of its outline with no wall beside them are open. The cutter may run out
@@ -1854,7 +1891,14 @@ function camSelClick(op, e, hit, m) {
     if (eh && (!hit || eh.distance <= hit.distance + vp.worldPerPixel() * 6)) {
       const eb = m.bodies[eh.object.userData.body], ref = edgeMidpoint(eb, eb.segEdge[Math.floor(eh.index / 2)]);
       if (sub === 'open') {
-        const ti = cur[state.pick.sel]?.kind === 'chain' && cur[state.pick.sel].open ? state.pick.sel : -1;
+        let ti = cur[state.pick.sel]?.kind === 'chain' && cur[state.pick.sel].open ? state.pick.sel : -1;
+        // several open chains: an edge of another open chain belongs to that one, and an edge that does not touch the
+        // chain being filled starts a new chain (or goes on with the one it touches)
+        const isOpen = q => q.kind === 'chain' && q.open, ends = r => { const p = edgePtsAt(r)?.pts; return p?.length ? [p[0], p[p.length - 1]] : []; };
+        const mineE = ends(ref), touches = q => q.refs.some(r => ends(r).some(a => mineE.some(b => a.distanceTo(b) < 1e-3)));
+        const own = cur.findIndex(q => isOpen(q) && q.refs.some(r => near(r, ref)));
+        if (own >= 0) ti = state.pick.sel = own;
+        else if (ti >= 0 && mineE.length && !touches(cur[ti])) { ti = cur.findIndex(q => isOpen(q) && touches(q)); if (ti >= 0) state.pick.sel = ti; }
         if (ti < 0) { state.pick.sel = n0; return upd(S => S.push({ kind: 'chain', open: true, refs: [ref], rev: false })); }
         if (cur[ti].refs.length === 1 && near(cur[ti].refs[0], ref)) state.pick.sel = null;
         return upd(S => { const q = S[ti]; q.refs = q.refs.slice(); const k = q.refs.findIndex(r => near(r, ref)); if (k >= 0) q.refs.splice(k, 1); else q.refs.push(ref); if (!q.refs.length) S.splice(ti, 1); });
@@ -2237,6 +2281,8 @@ function rebuildScene() {
       // the contour selection as it is resolved: every outline that will be run, open chains with a point at their start
       for (const c of [...selShown(cop, st0), ...(cop.stockSels?.length ? selShown({ ...cop, id: cop.id + '#stk', sels: cop.stockSels }, st0) : [])]) {
         vp.paths.add(polyTubes(c.pts, matEdgeSelMesh, c.closed));
+        // 2D contour: an arrow on every contour shows the way the cutter runs (climb or conventional, inside or outside)
+        if (cop.type === 'contour' && c.pts.length > 1) { const ar = contourArrow(c, cop, setupUp(st0)); if (ar) vp.paths.add(ar); }
         if (!c.closed) {
           const dot = new THREE.Points(new THREE.BufferGeometry().setFromPoints([c.pts[0]]), new THREE.PointsMaterial({ color: 0x40c057, size: 11, sizeAttenuation: false, depthTest: false, transparent: true }));
           dot.renderOrder = 13;
@@ -4353,6 +4399,9 @@ function opMenu(e, op) {
     { sep: true },
     { label: 'Notiz bearbeiten', onclick: async () => { const v = await askValue('Notiz', op.note || ''); if (v != null) editOp(op.id, x => (x.note = v)); } },
     { label: 'Als Vorlage speichern', onclick: async () => { const n = await askValue('Name der Vorlage:', op.name); if (!n) return; saveJ('openfab.templates.v1', [...templates(), { id: uid('tp'), name: n, ops: [opTemplate(op, state.project.cam.tools)] }]); status(`Vorlage „${n}“ gespeichert`); } },
+    { label: 'Als Standard speichern', disabled: op.type === 'manual', onclick: () => { saveJ('openfab.opDefaults.v1', { ...loadJ('openfab.opDefaults.v1', {}), [opMemKey(op)]: opKeep(op) }); status(`Standard für „${OP_TYPES[op.type]}“ gespeichert – neue Operationen dieser Art beginnen mit diesen Einstellungen`); } },
+    { label: 'Standard zurücksetzen', disabled: !loadJ('openfab.opDefaults.v1', {})[opMemKey(op)] && !loadJ('openfab.opLast.v1', {})[opMemKey(op)], onclick: () => { for (const k of ['openfab.opDefaults.v1', 'openfab.opLast.v1']) { const d = loadJ(k, {}); delete d[opMemKey(op)]; saveJ(k, d); } status(`Standard für „${OP_TYPES[op.type]}“ zurückgesetzt`); } },
+    { label: 'Letzte Einstellungen merken', icon: opRemember() ? '✓' : '', onclick: () => { const on = !opRemember(); try { localStorage.setItem('openfab.opRemember', on ? '1' : '0'); } catch { /* no storage */ } status(on ? 'Neue Operationen beginnen mit den zuletzt verwendeten Einstellungen ihrer Art' : 'Neue Operationen beginnen mit den Vorgaben (oder dem gespeicherten Standard)'); } },
     { label: 'Werkzeugbibliothek', onclick: openToolLibrary },
     { label: 'Werkzeug ersetzen …', disabled: !op.tool, onclick: () => openReplaceTool(op.tool) },
     { label: 'Bahn stutzen …', onclick: () => trimOpPath(op.id) },
@@ -4769,7 +4818,20 @@ function setRollback(i) {
 // ---------- properties ----------
 function setTitle(t) { $('#propsTitle').textContent = t; }
 const editFeature = (id, fn) => commit(p => fn(p.features.find(f => f.id === id)));
-const editOp = (id, fn) => commit(p => fn(p.cam.ops.find(o => o.id === id)));
+// The settings of an operation that the next one of its kind starts with: what was set last ("Letzte Einstellungen
+// merken"), or what was saved with "Als Standard speichern". Only plain values – no name, tool, geometry or heights
+// that belong to one part.
+const OP_NOKEEP = new Set(['id', 'type', 'name', 'enabled', 'setup', 'tool', 'sketch', 'entities', 'geomSource', 'note', 'folder', 'pattern', 'toolAxis', 'swarfMulti', 'bottom', 'bottomOffset', 'z', 'zStart', 'zEnd', 'dia', 'majorDia', 'wrapDia', 'pitchDia', 'restDia', 'manualKind', 'manualText', 'manualSec', 'stockFrom']);
+const opKeep = op => Object.fromEntries(Object.entries(op).filter(([k, v]) => !OP_NOKEEP.has(k) && !/Pts$/.test(k) && !(/^t[a-z]/.test(op.type) && ['width', 'length', 'count', 'startAngle', 'angles'].includes(k)) && (v === null || ['string', 'number', 'boolean'].includes(typeof v))));
+const opMemKey = op => op.type + (op.toolAxis ? ':' + op.toolAxis : '') + (op.swarfMulti ? ':multi' : '');
+const opRemember = () => { try { return localStorage.getItem('openfab.opRemember') !== '0'; } catch { return false; } };
+const opPreset = op => loadJ('openfab.opDefaults.v1', {})[opMemKey(op)] || (opRemember() ? loadJ('openfab.opLast.v1', {})[opMemKey(op)] : null) || null;
+let opRememberOff = false;
+const editOp = (id, fn) => {
+  const r = commit(p => fn(p.cam.ops.find(o => o.id === id)));
+  if (!opRememberOff && opRemember()) { const o = state.project.cam.ops.find(x => x.id === id); if (o && o.type !== 'manual') saveJ('openfab.opLast.v1', { ...loadJ('openfab.opLast.v1', {}), [opMemKey(o)]: opKeep(o) }); }
+  return r;
+};
 
 // common CAD/CAM-style command dialog: a feature or operation opened in the panel gets
 // OK / Abbrechen. Abbrechen rolls back every change made while it was open
@@ -5319,7 +5381,8 @@ function propsFeature(b, f) {
   setTitle(FEATURE_TYPES[f.type].toUpperCase());
   const err = allErrors()[f.id];
   const ed = fn => editFeature(f.id, fn);
-  b.append(row('Name', txt(f.name, v => ed(x => (x.name = v)))));
+  tipCtx = f.type;
+  try { b.append(row('Name', txt(f.name, v => ed(x => (x.name = v))))); } finally { tipCtx = 'ui'; }
   const builder = {
     sketch: propsSketch, extrude: propsExtrude, revolve: propsRevolve, hole: propsHole,
     box: propsPrimitive, cylinder: propsPrimitive, sphere: propsPrimitive,
@@ -5331,8 +5394,9 @@ function propsFeature(b, f) {
     pointcloud: propsPointCloud, curve3d: propsCurve3d,
   }[f.type] || propsExtra;
   tipCtx = f.type;
-  try { builder(b, f, ed); } finally { tipCtx = ''; }
-  if (f.type !== 'sketch') b.append(row('Unterdrückt', chk(f.suppressed, v => ed(x => (x.suppressed = v)))));
+  try { builder(b, f, ed); } finally { tipCtx = 'ui'; }
+  tipCtx = f.type;
+  try { if (f.type !== 'sketch') b.append(row('Unterdrückt', chk(f.suppressed, v => ed(x => (x.suppressed = v))))); } finally { tipCtx = 'ui'; }
   if (f.type === 'plane') b.append(h('div', { class: 'btns' }, btn('Skizze auf dieser Ebene', () => sketchOnPlaneFeature(f.id), 'primary')));
   if (err) b.append(h('p', { class: 'err' }, '⚠ ' + err));
   else if (getModel().notes?.[f.id]) b.append(h('p', { class: 'warn' }, '⚠ ' + getModel().notes[f.id]));
@@ -5863,7 +5927,7 @@ function propsCurve3d(b, f, ed) {
   const n = { line: 99, arc: 3, spline: 99, point: 99 }[f.kind] || 99;
   b.append(row('Art', h('span', null, { line: '3D-Linie', arc: '3D-Bogen (3 Punkte)', spline: '3D-Spline', point: '3D-Punkte' }[f.kind] || f.kind)),
     sec('PUNKTE'),
-    ...(f.pts || []).map((q, i) => h('div', { class: 'row' }, h('label', null, `P${i + 1}`),
+    ...(f.pts || []).map((q, i) => h('div', { class: 'row' }, tipLabel(h('label', null, `P${i + 1}`), 'Punkt'),
       h('div', { class: 'xyz' }, ...[0, 1, 2].map(k => num(q[k], v => ed(x => (x.pts[i][k] = v)))),
         h('button', { class: 'btn', title: 'Punkt entfernen', onclick: () => ed(x => x.pts.splice(i, 1)) }, '×')))),
     h('div', { class: 'btns' }, btn(pk ? '✓ Fertig' : 'Punkte anklicken', () => (pk ? (state.pick = null, showBanner(null), renderAll()) : startPointPick(f.id, 'pts', n)), pk ? 'on' : 'primary'),
@@ -6235,6 +6299,8 @@ const imageSize = url => new Promise(res => { const im = new Image(); im.onload 
 // (names and other texts always start fresh)
 const DLG_KEY = 'werkfab.dialogValues.v1';
 const dlgMemory = () => { try { return JSON.parse(localStorage.getItem(DLG_KEY) || '{}') || {}; } catch { return {}; } };
+// dialogs whose fields have explanations with pictures: the context their labels are looked up in (see opart.js)
+const DLG_TIP_CTX = { 'Eckabschluss': 'sheet', 'Durch Biegung verbinden': 'sheet', 'Neue Blechregel': 'sheet', 'Auftrennung': 'sheetrip', 'Körper → Blech': 'sheetbody', 'Mantel (Rohr / Kegel)': 'sheetshell', 'Übergang (eckig auf rund)': 'sheettrans', 'Schachteln': 'nest' };
 function formDialog(title, fields, okLabel = 'OK') {
   return new Promise(resolve => {
     // lists that only number their entries (pick one of the saved views …) are not remembered
@@ -6254,6 +6320,8 @@ function formDialog(title, fields, okLabel = 'OK') {
       }
       resolve(v);
     };
+    const wasCtx = tipCtx;
+    tipCtx = DLG_TIP_CTX[title] || 'ui';
     const rows = fields.filter(f => f.label != null).map(f => {
       if (f.options) return row(f.label, sel(f.options, f.value, v => (vals[f.key] = v)));
       if (f.check) return row(f.label, chk(f.value, v => (vals[f.key] = v)));
@@ -6267,6 +6335,7 @@ function formDialog(title, fields, okLabel = 'OK') {
       });
       return row(f.label, f.unit ? h('div', { class: 'unit' }, i, h('span', null, isLen ? lenUnit() : f.unit)) : i);
     });
+    tipCtx = wasCtx;
     back.append(h('div', { class: 'modal', style: 'height:auto;width:min(440px,calc(100vw - 32px))' },
       h('div', { class: 'modal-head' }, title.toUpperCase(), h('button', { onclick: () => done(null) }, '✕')),
       h('div', { style: 'padding:12px 16px;display:grid;gap:6px' }, ...rows, ...fields.filter(f => f.hint).map(f => h('p', { class: 'hint' }, f.hint))),
@@ -7108,7 +7177,8 @@ const testApi = {
   hideBody(id) { state.hiddenBodies.add(id); rebuildScene(); },
   // manufacturing: the operations, a change to one, its result in short, and the contour selection
   camOps: () => JSON.parse(JSON.stringify(state.project.cam.ops)),
-  camEdit: (id, patch) => editOp(id, o => Object.assign(o, patch)),
+  camEdit: (id, patch) => { opRememberOff = true; try { return editOp(id, o => Object.assign(o, patch)); } finally { opRememberOff = false; } },
+  opPreset: op => opPreset(op), opRememberOff: v => (opRememberOff = !!v),
   camPatch: fn => commit(fn),
   camNc: postId => agentApi.nc(null, postId),
   camResult(id) {
@@ -7141,6 +7211,7 @@ const testApi = {
   faceLoops(bi, fid) { return faceLoops3D(getModel().bodies[bi], fid).map(l => l.map(v => [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)])); },
   pick: () => state.pick && { ...state.pick },
   camSelSketch(id) { const op = camOp(id), st = state.project.cam.setups.find(x => x.id === op.setup) || state.project.cam.setups[0]; try { return plainSel(camSelSketch(op, st, getModel().bodies)); } catch (e) { return { error: String(e.message || e) }; } },
+  camSelTravel(id) { const op = camOp(id), st = state.project.cam.setups.find(x => x.id === op.setup) || state.project.cam.setups[0]; return selShown(op, st).map(c => contourTravel(c, op, setupUp(st)).map(v => [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)])); },
   camSelShown(id) { const op = camOp(id), st = state.project.cam.setups.find(x => x.id === op.setup) || state.project.cam.setups[0]; return selShown(op, st).map(c => ({ closed: c.closed, n: c.pts.length, z: +c.pts[0].z.toFixed(3) })); },
   flatFaces(bi = 0) { const b = getModel().bodies[bi], up = new THREE.Vector3(0, 0, 1), out = []; for (const [fid, hgt] of flatFaces(b, up)) { const t = b.faceOf.indexOf(fid); out.push({ fid, h: +hgt.toFixed(3), ref: faceRefPoint(b, t), loops: faceLoops3D(b, fid).length }); } return out; },
 };
@@ -7955,7 +8026,7 @@ function propsSheet(b, f, ed) {
       const setFl = fn => ed(x => { x.flanges ||= []; let q = x.flanges.find(z => z.edge === k); if (!q) x.flanges.push(q = { edge: k, on: false, h: 15, angle: 90 }); fn(q); });
       const h1 = h('input', { type: 'text', value: fl.h, title: 'Laschenlänge (gerader Teil) mm', onchange: ev => setFl(q => (q.h = parseFloat(ev.target.value.replace(',', '.')) || q.h)) });
       const a1 = h('input', { type: 'text', value: fl.angle, title: 'Biegewinkel °', onchange: ev => setFl(q => (q.angle = parseFloat(ev.target.value.replace(',', '.')) || q.angle)) });
-      b.append(h('div', { class: 'flange-row' }, chk(fl.on, v => setFl(q => (q.on = v))), h('span', null, arc ? (arc.full ? `Kante ${k + 1} (Kreis R${f2(arc.R)}, ${f2(arc.L)} mm)` : `Kante ${k + 1} (Bogen R${f2(arc.R)}, ${f2(arc.L)} mm)`) : `Kante ${k + 1} (${f2(e.L)} mm)`), lenField(h1), h('small', null, lenUnit()), a1, h('small', null, '°')));
+      b.append(h('div', { class: 'flange-row' }, chk(fl.on, v => setFl(q => (q.on = v))), tipLabel(h('span', null, arc ? (arc.full ? `Kante ${k + 1} (Kreis R${f2(arc.R)}, ${f2(arc.L)} mm)` : `Kante ${k + 1} (Bogen R${f2(arc.R)}, ${f2(arc.L)} mm)`) : `Kante ${k + 1} (${f2(e.L)} mm)`), 'Kante'), lenField(h1), h('small', null, lenUnit()), a1, h('small', null, '°')));
       if (!fl.on) return;
       // flange on flange: further bends on the free edge of this flange (+ = same way round, − = the other way)
       const numIn = (val, title, fn) => h('input', { type: 'text', value: val, title, onchange: ev => { const v = parseFloat(ev.target.value.replace(',', '.')); if (Number.isFinite(v) && v !== 0) setFl(q => fn(q, v)); } });
@@ -7963,24 +8034,24 @@ function propsSheet(b, f, ed) {
       const radIn = (cur, fn) => h('input', { type: 'text', value: cur ?? '', placeholder: 'R', title: 'Biegeradius innen dieser Biegung in mm (leer = wie beim Blech eingestellt)', onchange: ev => { const tx = ev.target.value.trim().replace(',', '.'), v = parseFloat(tx); setFl(q => fn(q, tx !== '' && Number.isFinite(v) && v >= 0 ? v : null)); } });
       const setR = (o, v) => { if (v == null) delete o.r; else o.r = v; };
       (fl.next || []).forEach((nx, j) => b.append(h('div', { class: 'flange-row flange-sub flange-next' },
-        h('span', null, Math.abs(+nx.angle) > 179 ? `↳ Saum ${j + 2}` : `↳ Lasche ${j + 2}`),
+        tipLabel(h('span', null, Math.abs(+nx.angle) > 179 ? `↳ Saum ${j + 2}` : `↳ Lasche ${j + 2}`), Math.abs(+nx.angle) > 179 ? 'Saum' : 'Lasche an Lasche'),
         lenField(numIn(nx.h, 'Laschenlänge (gerader Teil) mm', (q, v) => (q.next[j].h = Math.max(0, v)))), h('small', null, lenUnit()),
         numIn(nx.angle, 'Biegewinkel ° (+ gleiche Richtung wie die erste Biegung, − Gegenrichtung)', (q, v) => (q.next[j].angle = Math.max(-180, Math.min(180, v)))), h('small', null, '°'),
         radIn(nx.r, (q, v) => setR(q.next[j], v)),
         btn('✕', () => setFl(q => q.next.splice(j, 1))))));
       // partial flange: distance from the start and from the end of the edge (0 = up to the corner / the relief)
       const offIn = (key, title) => h('input', { type: 'text', value: +fl[key] || 0, title, onchange: ev => { const v = parseFloat(ev.target.value.replace(',', '.')); setFl(q => (q[key] = Number.isFinite(v) && v > 0 ? v : 0)); } });
-      b.append(h('div', { class: 'flange-row flange-sub' }, h('span', null, 'Abstand Anfang / Ende'), lenField(offIn('offA', 'Abstand der Lasche vom Kantenanfang in mm (0 = bis zur Ecke)')), h('small', null, lenUnit()), lenField(offIn('offB', 'Abstand der Lasche vom Kantenende in mm (0 = bis zur Ecke)')), h('small', null, lenUnit())));
+      b.append(h('div', { class: 'flange-row flange-sub' }, tipLabel(h('span', null, 'Abstand Anfang / Ende'), 'Abstand Anfang / Ende'), lenField(offIn('offA', 'Abstand der Lasche vom Kantenanfang in mm (0 = bis zur Ecke)')), h('small', null, lenUnit()), lenField(offIn('offB', 'Abstand der Lasche vom Kantenende in mm (0 = bis zur Ecke)')), h('small', null, lenUnit())));
       // flanges on the two side edges of this flange (straight edges only)
       if (!arc) {
         const sideIn = (key, sub, title, len) => { const q = fl[key] || {}; return lenFieldIf(len, h('input', { type: 'text', value: sub === 'h' ? +q.h || 0 : q.angle ?? 90, title, onchange: ev => { const v = parseFloat(ev.target.value.replace(',', '.')); setFl(x => { x[key] ||= { h: 0, angle: 90 }; if (sub === 'h') x[key].h = Number.isFinite(v) && v > 0 ? v : 0; else if (Number.isFinite(v) && v !== 0) x[key].angle = Math.max(-180, Math.min(180, v)); if (!(x[key].h > 0) && sub === 'h') delete x[key]; }); } })); };
         for (const [key, name] of [['sideA', 'Seitenlasche am Anfang'], ['sideB', 'Seitenlasche am Ende']]) {
-          b.append(h('div', { class: 'flange-row flange-sub' }, h('span', null, name),
+          b.append(h('div', { class: 'flange-row flange-sub' }, tipLabel(h('span', null, name), name),
             sideIn(key, 'h', 'Länge der Lasche an der Seitenkante dieser Lasche (0 = keine). An einer geschlossenen Ecke schließt sie die Ecke: Sie liegt innen an der Nachbarlasche an.', true), h('small', null, lenUnit()),
             sideIn(key, 'angle', 'Biegewinkel ° (+ zur Seite hin, zu der diese Lasche gebogen ist, − von ihr weg)', false), h('small', null, '°')));
         }
       }
-      b.append(h('div', { class: 'flange-row flange-sub' }, h('span', null, 'Biegeradius'), lenField(radIn(fl.r, (q, v) => setR(q, v))), h('small', null, lenUnit())));
+      b.append(h('div', { class: 'flange-row flange-sub' }, tipLabel(h('span', null, 'Biegeradius'), 'Biegeradius'), lenField(radIn(fl.r, (q, v) => setR(q, v))), h('small', null, lenUnit())));
       // a hem: the edge folded back on itself (open: the gap of one thickness; closed: pressed flat)
       const tt = +f.thickness || 1, hem = (r, sg) => setFl(q => { q.next ||= []; q.next.push({ h: f2(Math.max(4 * tt, 5)), angle: 180 * sg, r }); });
       b.append(h('div', { class: 'btns flange-holebtns' }, btn('+ Lasche an Lasche', () => setFl(q => { q.next ||= []; q.next.push({ h: 10, angle: 90 }); })),
@@ -7991,7 +8062,7 @@ function propsSheet(b, f, ed) {
         ...(fl.tabs ? [] : [btn('+ Zungen', () => setFl(q => { q.tabs = { n: arc?.full ? 4 : 2, w: f2(Math.max(5, Math.min(20, (arc ? arc.L : e.L) / 6))), len: tt }; }))])));
       if (fl.tabs) {
         const tin = (key, title, min) => h('input', { type: 'text', value: +fl.tabs[key] || 0, title, onchange: ev => { const v = parseFloat(ev.target.value.replace(',', '.')); if (Number.isFinite(v) && v >= min) setFl(q => (q.tabs[key] = key === 'n' ? Math.round(v) : v)); } });
-        b.append(h('div', { class: 'flange-row flange-sub flange-next' }, h('span', null, '↳ Zungen'),
+        b.append(h('div', { class: 'flange-row flange-sub flange-next' }, tipLabel(h('span', null, '↳ Zungen'), 'Zungen'),
           tin('n', 'Anzahl der Zungen, gleichmäßig über die Lasche verteilt', 1), h('small', null, '×'),
           lenField(tin('w', 'Breite einer Zunge entlang der Kante in mm', 0.1)), h('small', null, lenUnit()),
           tin('len', 'Länge der Zunge über das Laschenende hinaus in mm (üblich: Dicke des Gegenstücks)', 0.1),
@@ -8736,7 +8807,7 @@ const SETUP_ICONS = {
   origin: '<svg viewBox="0 0 20 20"><path d="M3 7l6-3 6 3v7l-6 3-6-3z" fill="#c9d1d9" opacity=".85"/><path d="M3 7l6 3 6-3M9 10v7" stroke="#8a96a3" fill="none"/><circle cx="15" cy="14" r="2.6" fill="#2aa8e6"/></svg>',
 };
 
-function propsSetup(...args) { tipCtx = 'setup'; try { return propsSetupBody(...args); } finally { tipCtx = ''; } }
+function propsSetup(...args) { tipCtx = 'setup'; try { return propsSetupBody(...args); } finally { tipCtx = 'ui'; } }
 function propsSetupBody(b) {
   const id = activeSetupId();
   const s = state.project.cam.setups.find(x => x.id === id);
@@ -9450,7 +9521,7 @@ function contourSelUI(put, op, ed, model, bnd = false, fld = 'sels') {
   }
 }
 
-function propsOp(b, op) { tipCtx = 'op'; try { return propsOpBody(b, op); } finally { tipCtx = ''; } }
+function propsOp(b, op) { tipCtx = 'op'; try { return propsOpBody(b, op); } finally { tipCtx = 'ui'; } }
 function propsOpBody(b, op) {
   setTitle(`${OP_TYPES[op.type].toUpperCase()} : ${String(op.name).toUpperCase()}`);
   const p = state.project;
@@ -11402,8 +11473,8 @@ function renderPostEditor() {
     Nn('Nachkommastellen', 'decimals', null, { int: true, min: 0 }), C('Nullen am Ende kürzen', 'trimZeros'), C('Dezimalpunkt immer (X10.)', 'decimalPoint'), C('Vorzeichen immer (+)', 'signed'),
     sec('VERHALTEN'),
     C('Modale G-Codes (G1 nicht wiederholen)', 'modalCodes'), C('F nach Eilgang erneut ausgeben', 'feedAfterRapid'),
-    C('Achsen je Operation neu ausgeben', 'resetModalPerOp'), C('Kühlmittel je Operation', 'coolantPerOp'),
-    C('Kreisbögen ausgeben', 'arcs'), C('Bohrzyklen verwenden', 'useDrillCycle'),
+    C('Achsen je Operation neu ausgeben', 'resetModalPerOp'),
+    C('Kreisbögen ausgeben', 'arcs'),
     sec('KOMMENTARE'),
     T('Format ({text})', 'comment'), C('Nur ASCII-Zeichen', 'asciiComments'),
     sec('SATZNUMMERN'),
@@ -13457,6 +13528,8 @@ function addOp(type, opt = {}) {
   else if (opt.opName) op.name = nextName(p.cam.ops, opt.opName);
   if (opt.swarfMulti) { op.swarfMulti = true; op.swarfPasses = 2; }
   if (opt.batch) return op;
+  // the next operation of a kind starts with the saved standard, or with what was set last
+  { const pre = opPreset(op); if (pre) Object.assign(op, opKeep({ ...pre, type: op.type })); }
   pendingNew = { id, depth: undoDepth() };
   commit(pp => { if (opt.libTool) op.tool = toolIntoDoc(pp.cam.tools, opt.libTool).id;
     if (type === 'probe') { const k = pp.cam.ops.findIndex(o => o.setup === setupId); pp.cam.ops.splice(k < 0 ? pp.cam.ops.length : k, 0, op); } else pp.cam.ops.push(op); });
@@ -14305,7 +14378,7 @@ function addJointManual() {
   select('joint', id);
 }
 
-function propsJoint(...args) { tipCtx = 'joint'; try { return propsJointBody(...args); } finally { tipCtx = ''; } }
+function propsJoint(...args) { tipCtx = 'joint'; try { return propsJointBody(...args); } finally { tipCtx = 'ui'; } }
 function propsJointBody(b, j) {
   setTitle('GELENK');
   const ed = fn => commit(pp => fn(pp.assembly.joints.find(x => x.id === j.id)));
@@ -17562,9 +17635,14 @@ function placeTool() {
   $('#simProgress').value = sim.total ? Math.round((sim.t / sim.total) * 1000) : 0;
 }
 
-function advance(dt) {
+// budget (ms): while playing, the cutting of one picture stops after this time and the rest of the step is dropped –
+// at a high speed the picture stays fluid instead of freezing for the whole step
+function advance(dt, budget = 0) {
   let rem = dt;
+  const t0 = budget ? performance.now() : 0;
+  let n = 0;
   while (rem > 0 && sim.idx < sim.segs.length) {
+    if (budget && (++n & 15) === 0 && performance.now() - t0 > budget) break;
     const s = sim.segs[sim.idx];
     const left = s.dur * (1 - sim.prog);
     if (rem >= left) {
@@ -17606,7 +17684,7 @@ vp.onFrame = dt => {
   if (!sim.open) return;
   if (!sim.segs) buildSim();
   if (sim.playing) {
-    advance(dt * +$('#simSpeed').value);
+    advance(Math.min(dt, 0.1) * +$('#simSpeed').value, 14);
     simStock().update();
     if (cmpOn() && performance.now() - (sim.cmpAt || 0) > 250) { sim.cmpAt = performance.now(); updateCompareInfo(); }
     placeTool();

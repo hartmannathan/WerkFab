@@ -1,0 +1,9 @@
+{
+ "Als Standard speichern": "Tallenna oletukseksi",
+ "Standard für „{0}“ gespeichert – neue Operationen dieser Art beginnen mit diesen Einstellungen": "Oletus kohteelle ”{0}” tallennettu – uudet tämäntyyppiset operaatiot alkavat näillä asetuksilla",
+ "Standard zurücksetzen": "Palauta oletus",
+ "Standard für „{0}“ zurückgesetzt": "Oletus kohteelle ”{0}” palautettu",
+ "Letzte Einstellungen merken": "Muista viimeisimmät asetukset",
+ "Neue Operationen beginnen mit den zuletzt verwendeten Einstellungen ihrer Art": "Uudet operaatiot alkavat tyyppinsä viimeksi käytetyillä asetuksilla",
+ "Neue Operationen beginnen mit den Vorgaben (oder dem gespeicherten Standard)": "Uudet operaatiot alkavat tehdasasetuksilla (tai tallennetulla oletuksella)"
+}

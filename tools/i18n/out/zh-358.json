@@ -1,0 +1,9 @@
+{
+ "Als Standard speichern": "保存为默认值",
+ "Standard für „{0}“ gespeichert – neue Operationen dieser Art beginnen mit diesen Einstellungen": "已保存“{0}”的默认值 – 此类新操作将以这些设置开始",
+ "Standard zurücksetzen": "重置默认值",
+ "Standard für „{0}“ zurückgesetzt": "已重置“{0}”的默认值",
+ "Letzte Einstellungen merken": "记住上次设置",
+ "Neue Operationen beginnen mit den zuletzt verwendeten Einstellungen ihrer Art": "新操作以其类型上次使用的设置开始",
+ "Neue Operationen beginnen mit den Vorgaben (oder dem gespeicherten Standard)": "新操作以出厂设置（或已保存的默认值）开始"
+}
