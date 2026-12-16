@@ -9886,7 +9886,8 @@ function propsOpBody(b, op) {
         op.flatType === 'scallop' ? C('Offene Taschen optimieren', 'flatOpen') : null,
         op.flatType === 'scallop' ? C('Spirale', 'flatSpiral') : null,
         op.flatType === 'scallop' ? null : row('Bahnwinkel', num(op.angle || 0, v => ed(x => (x.angle = v)), { unit: '°' })),
-        op.flatType === 'scallop' ? null : C('Schlichtdurchgang am Umriss', 'flatFinish'),
+        op.flatType === 'scallop' ? (op.flatOpen ? null : C('Schlichtdurchgang', 'flatFinish')) : C('Schlichtdurchgang am Umriss', 'flatFinish'),
+        op.flatType === 'scallop' && !op.flatOpen && op.flatFinish ? N('Schlichtzugabe', 'flatFinishStock', { min: 0.01, allowEmpty: true, ph: 'halber Bahnabstand, höchstens 0,5' }) : null,
         h('p', { class: 'hint' }, 'Bearbeitet nur flache Bereiche (Neigung bis zum Grenzwinkel) – exakt auf ihrer Höhe.'));
       stockSec(false);
       break;
@@ -9914,6 +9915,11 @@ function propsOpBody(b, op) {
     case 'geodesic3d':
       put('passes', N('Bahnabstand', 'stepoverMm', { min: 0.01 }),
         op.type === 'geodesic3d' ? C('Querzustellungsrichtung umkehren', 'geoReverse') : null,
+        op.type === 'geodesic3d' ? C('Spirale', 'geoSpiral') : null,
+        op.type === 'geodesic3d' && !op.geoSpiral ? C('Nach Bereich sortieren', 'geoByArea', true) : null,
+        op.type === 'geodesic3d' ? C('Schnitte an Begrenzungen', 'geoBoundary') : null,
+        op.type === 'geodesic3d' ? C('Spitzen an Schnittpunkten entfernen', 'geoRidges') : null,
+        op.type === 'geodesic3d' ? N('Minimaler Schneidradius', 'minCutRadius', { min: 0, allowEmpty: true, ph: '0' }) : null,
         op.type === 'geodesic3d' ? C('Anzahl der Bahnen begrenzen', 'limitPasses') : null,
         op.type === 'geodesic3d' && op.limitPasses ? row('Anzahl der Bahnen', num(op.maxPasses ?? 3, v => ed(x => (x.maxPasses = Math.max(1, Math.round(v ?? 3)))), { unit: null, min: 1, int: true })) : null);
       if (op.type === 'blend3d') for (const [flag, cnt, hgt, label] of [['blendIn', 'blendInCount', 'blendInHeight', 'Einfahrdurchgänge'], ['blendOut', 'blendOutCount', 'blendOutHeight', 'Ausfahrdurchgänge']]) {
@@ -9950,8 +9956,12 @@ function propsOpBody(b, op) {
       put('passes', N('Zustellung Z', 'stepdown', { ph: '0.5' }), N('Aufmaß', 'stockToLeave'));
       break;
     case 'trough':
-      put('passes', N('Schnitttiefe (radial)', 'stepdown', { ph: '1.5' }), N('Aufmaß', 'stockToLeave'), N('Ende Z (Futterseite)', 'zEnd', { allowEmpty: true, ph: 'Teilunterkante' }),
-        C('Als Steuerungszyklus ausgeben', 'ctrlCycle'),
+      put('passes', row('Strategie', sel([['plain', 'Längsschnitte'], ['adaptive', 'Adaptives Schruppen']], op.roughStyle === 'adaptive' ? 'adaptive' : 'plain', v => ed(x => (x.roughStyle = v)))),
+        op.roughStyle === 'adaptive' ? N('Radius der Ein- und Ausfahrbögen', 'adaptiveRadius', { min: 0.05, allowEmpty: true, ph: 'Schnitttiefe' }) : null,
+        op.roughStyle === 'adaptive' ? C('Beide Richtungen', 'adaptiveBoth', true) : null,
+        op.roughStyle === 'adaptive' ? h('p', { class: 'hint' }, 'Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.') : null,
+        N('Schnitttiefe (radial)', 'stepdown', { ph: '1.5' }), N('Aufmaß', 'stockToLeave'), N('Ende Z (Futterseite)', 'zEnd', { allowEmpty: true, ph: 'Teilunterkante' }),
+        op.roughStyle === 'adaptive' ? null : C('Als Steuerungszyklus ausgeben', 'ctrlCycle'),
         op.ctrlCycle ? h('p', { class: 'hint' }, r?.turnCycle ? `Kontur mit ${r.turnCycle.pts.length} Punkten – Okuma: G85 (LAP) mit Kontur G81…G80, Fanuc: G71 P…Q…. Die Steuerung schruppt mit ihrer eigenen Aufteilung; die Simulation hier ist die WerkFab-Bahn.` : r?.turnCycleWhy ? `⚠ ${r.turnCycleWhy} – wird als Bahn ausgegeben.` : 'Außenkonturen, die zur Futterseite stetig ansteigen, gehen als Schruppzyklus der Steuerung (Okuma G85, Fanuc G71).') : null);
       break;
     case 'tfinish':
@@ -10143,6 +10153,7 @@ function propsOpBody(b, op) {
         h('p', { class: 'hint' }, 'Das Werkzeug fräst in Kreisen, deren Mitte entlang der Nut wandert. Es ist nie über die volle Breite im Eingriff – das erlaubt große Zustelltiefen und schont Fräser und Spindel. Der Fräser sollte etwa 60 % der Nutbreite haben.'));
       if (!troch) put('passes', C('Schlichtdurchgang wiederholen', 'repeatFinish'));
       put('passes', N('Tangentiale Verlängerung', 'slotExt', { min: 0, allowEmpty: true, ph: '0' }));
+      if (!troch) put('passes', N('Rückzugsabstand', 'slotBackoff', { min: 0, allowEmpty: true, ph: '0' }));
       put('passes', C('Als Steuerungszyklus ausgeben', 'ctrlCycle'),
         op.ctrlCycle ? h('p', { class: 'hint' }, r?.pocketCycle ? `Nut erkannt (${r.pocketCycle.pockets.length}) – Heidenhain: CYCL DEF 253 an der Nutmitte, Sinumerik: Taschenzyklus. Die Steuerung fräst mit ihrer eigenen Strategie; die Simulation hier zeigt die Bahn.` : r?.pocketCycleWhy ? `⚠ ${r.pocketCycleWhy} – wird als Bahn ausgegeben.` : 'Gerade Nuten (Langloch oder Linie mit Nutbreite) gehen als Nutzyklus der Steuerung heraus.')
           : h('p', { class: 'hint' }, 'Aus: die Nut wird als Bahn mit Koordinaten ausgegeben.'));

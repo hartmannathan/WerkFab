@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "영역별 정렬",
+ "Schnitte an Begrenzungen": "경계 절삭",
+ "Längsschnitte": "길이 방향 절삭",
+ "Adaptives Schruppen": "적응형 황삭",
+ "Radius der Ein- und Ausfahrbögen": "진입 및 진출 원호 반경",
+ "Schnitttiefe": "절입 깊이",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "모든 절삭은 원호를 따라 소재에 진입하고 다시 빠져나옵니다. 절삭날의 부하가 부드럽게 증가하고 감소합니다. “양방향”은 척 쪽과 척 반대쪽으로 번갈아 절삭합니다 – 원형 인서트 전용입니다.",
+ "Rückzugsabstand": "후퇴 거리",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "적응형 황삭은 공구 경로로 출력됩니다"
+}

@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "Сортирај по области",
+ "Schnitte an Begrenzungen": "Резови на границама",
+ "Längsschnitte": "Уздужни резови",
+ "Adaptives Schruppen": "Адаптивна груба обрада",
+ "Radius der Ein- und Ausfahrbögen": "Полупречник улазних и излазних лукова",
+ "Schnitttiefe": "Дубина резања",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "Сваки рез улази у материјал по луку и тако из њега излази; оптерећење сечива благо расте и опада. „Оба смера“ сече наизменично ка стезној глави и од ње – само за округле резне плочице.",
+ "Rückzugsabstand": "Растојање повлачења",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "Адаптивна груба обрада исписује се као путања"
+}

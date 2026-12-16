@@ -68,6 +68,12 @@ ok('Beide Richtungen: wie ohne Angabe', Math.abs(again.cut - both.cut) < 1e-6 &&
   const zs = s0?.error ? 0 : Math.min(...feeds(s0).map(m => m.z));
   const s2 = slot({ slotExt: 4 });
   ok('Nut, Tangentiale Verlängerung: die Nut wird an beiden Enden länger', !s2?.error && Math.abs(lenAt(s2, zs) - lenAt(s0, zs) - 8) < 0.01, s2?.error || `${lenAt(s0, zs).toFixed(1)} → ${lenAt(s2, zs).toFixed(1)} mm`);
+  {
+    const s3 = slot({ slotBackoff: 3 });
+    const lastCut = r => { const m = r.moves; let i = m.length - 1; while (i > 0 && (m[i].t === 'r' || m[i].z > zs + 1e-6)) i--; return m[i]; };
+    const e0 = s0?.error ? null : lastCut(s0), e3 = s3?.error ? null : lastCut(s3);
+    ok('Nut, Rückzugsabstand: das Werkzeug fährt vor dem Abheben 3 mm zurück', !!e0 && !!e3 && Math.abs(Math.hypot(e3.x - e0.x, e3.y - e0.y) - 3) < 1e-6 && Math.abs(lenAt(s3, zs) - lenAt(s0, zs) - 3) < 0.01, s3?.error || (e0 && e3 ? `Ende ${e0.x.toFixed(1)} → ${e3.x.toFixed(1)}` : ''));
+  }
   ok('Nut, Schlichtdurchgang wiederholen: der Grund wird zweimal gefahren', !s0?.error && !s1?.error && Math.abs(lenAt(s1, zs) - 2 * lenAt(s0, zs)) < 0.5, s0?.error || s1?.error || `${lenAt(s0, zs).toFixed(1)} → ${lenAt(s1, zs).toFixed(1)} mm`);
 }
 {
@@ -150,4 +156,43 @@ ok('Beide Richtungen: wie ohne Angabe', Math.abs(again.cut - both.cut) < 1e-6 &&
   ok('Geodätisch, 2 Bahnen: am Umriss – umgekehrt in der Mitte', !near.r?.error && !far.r?.error && near.n > 20 && far.n > 20 && far.mean < near.mean - 0.2, near.r?.error || far.r?.error || `Abstand von der Mitte ${near.mean.toFixed(2)} → ${far.mean.toFixed(2)}`);
   const all = geo({}), rev = geo({ geoReverse: true });
   ok('Geodätisch umgekehrt: alle Bahnen, von innen nach außen', !rev.r?.error && Math.abs(rev.n - all.n) < all.n * 0.2 && rev.first < rev.last - 0.2, rev.r?.error || `${all.n} / ${rev.n} Punkte, Anfang ${rev.first.toFixed(2)}, Ende ${rev.last.toFixed(2)}`);
+}
+{
+  // "Geodätische Linie": spiral, order by area, passes along the edge of the area
+  const geo = extra => {
+    const p = testProject();
+    p.cam.ops = [{ id: 'o1', name: 'geo', setup: 'S1', enabled: true, type: 'geodesic3d', tool: 'T4', stockToLeave: 0, stepoverMm: 3, ...extra }];
+    const r = cam.generateSetup(p, bodies, p.cam.setups[0], null, null).results.get('o1');
+    const m = r?.moves || [];
+    let cut = 0, lifts = 0;
+    for (let i = 1; i < m.length; i++) { if (!Number.isFinite(m[i - 1].x)) continue; if (m[i].t === 'r') { if (m[i - 1].t !== 'r') lifts++; } else cut += Math.hypot(m[i].x - m[i - 1].x, m[i].y - m[i - 1].y, m[i].z - m[i - 1].z); }
+    return { r, cut, lifts };
+  };
+  const plain = geo({}), spiral = geo({ geoSpiral: true }), edge = geo({ geoBoundary: true }), lvl = geo({ geoByArea: false });
+  ok('Geodätisch, Spirale: weniger Abheber, etwa gleiche Schnittlänge', !spiral.r?.error && spiral.lifts < plain.lifts && Math.abs(spiral.cut - plain.cut) < plain.cut * 0.25, spiral.r?.error || `Abheber ${plain.lifts} → ${spiral.lifts}, Schnitt ${plain.cut.toFixed(0)} → ${spiral.cut.toFixed(0)} mm`);
+  ok('Geodätisch, Schnitte an Begrenzungen: zusätzliche Bahn am Rand', !edge.r?.error && edge.cut > plain.cut + 50, edge.r?.error || `Schnitt ${plain.cut.toFixed(0)} → ${edge.cut.toFixed(0)} mm`);
+  ok('Geodätisch, nicht nach Bereich sortiert: dieselben Bahnen in anderer Reihenfolge', !lvl.r?.error && Math.abs(lvl.cut - plain.cut) < plain.cut * 0.02, lvl.r?.error || `Schnitt ${plain.cut.toFixed(0)} / ${lvl.cut.toFixed(0)} mm, Abheber ${plain.lifts} / ${lvl.lifts}`);
+}
+{
+  // "Geodätische Linie": pass along the ridges, smallest cutting radius; "Flach" (offset): finishing pass
+  const gen = o => {
+    const p = testProject();
+    p.cam.ops = [{ id: 'o1', name: 'x', setup: 'S1', enabled: true, stockToLeave: 0, stepoverMm: 3, ...o }];
+    const r = cam.generateSetup(p, bodies, p.cam.setups[0], null, null).results.get('o1');
+    const m = r?.moves || [];
+    let cut = 0, sharp = 0;
+    for (let i = 1; i < m.length; i++) if (m[i].t !== 'r' && Number.isFinite(m[i - 1].x)) cut += Math.hypot(m[i].x - m[i - 1].x, m[i].y - m[i - 1].y, m[i].z - m[i - 1].z);
+    // turns of more than 60° between two cutting moves of some length
+    for (let i = 2; i < m.length; i++) {
+      if (m[i].t === 'r' || m[i - 1].t === 'r' || !Number.isFinite(m[i - 2].x)) continue;
+      const ax = m[i - 1].x - m[i - 2].x, ay = m[i - 1].y - m[i - 2].y, bx = m[i].x - m[i - 1].x, by = m[i].y - m[i - 1].y, la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+      if (la > 0.3 && lb > 0.3 && (ax * bx + ay * by) / (la * lb) < 0.5) sharp++;
+    }
+    return { r, cut, sharp };
+  };
+  const g0 = gen({ type: 'geodesic3d', tool: 'T4' }), g1 = gen({ type: 'geodesic3d', tool: 'T4', geoRidges: true }), g2 = gen({ type: 'geodesic3d', tool: 'T4', minCutRadius: 4 });
+  ok('Geodätisch, Spitzen an Schnittpunkten entfernen: zusätzliche Bahnen auf den Graten', !g1.r?.error && g1.cut > g0.cut + 20, g1.r?.error || `Schnitt ${g0.cut.toFixed(0)} → ${g1.cut.toFixed(0)} mm`);
+  ok('Geodätisch, Minimaler Schneidradius 4: weniger scharfe Ecken', !g2.r?.error && g2.cut > g0.cut * 0.5 && g2.sharp < g0.sharp, g2.r?.error || `scharfe Ecken ${g0.sharp} → ${g2.sharp}, Schnitt ${g0.cut.toFixed(0)} → ${g2.cut.toFixed(0)} mm`);
+  const f0 = gen({ type: 'flat3d', tool: 'T1', flatType: 'scallop' }), f1 = gen({ type: 'flat3d', tool: 'T1', flatType: 'scallop', flatFinish: true, flatFinishStock: 0.4 });
+  ok('Flach (Versatz), Schlichtdurchgang: Ringe mit Zugabe, am Ende der Umriss', !f0.r?.error && !f1.r?.error && Math.abs(f1.cut - f0.cut) > 5 && f1.cut > f0.cut * 0.7, f0.r?.error || f1.r?.error || `Schnitt ${f0.cut.toFixed(0)} → ${f1.cut.toFixed(0)} mm`);
 }

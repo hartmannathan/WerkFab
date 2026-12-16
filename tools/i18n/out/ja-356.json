@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "領域順に並べ替え",
+ "Schnitte an Begrenzungen": "境界での切削",
+ "Längsschnitte": "長手方向切削",
+ "Adaptives Schruppen": "アダプティブ荒加工",
+ "Radius der Ein- und Ausfahrbögen": "進入・退出円弧の半径",
+ "Schnitttiefe": "切込み深さ",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "各切削は円弧を描いて材料に入り、円弧を描いて出ます。切れ刃への負荷は緩やかに増減します。「両方向」はチャックに向かう方向と離れる方向に交互に切削します – 丸駒チップ専用です。",
+ "Rückzugsabstand": "後退距離",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "アダプティブ荒加工はツールパスとして出力されます"
+}

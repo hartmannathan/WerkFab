@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "დალაგება არის მიხედვით",
+ "Schnitte an Begrenzungen": "ჭრები საზღვრებზე",
+ "Längsschnitte": "გრძივი ჭრები",
+ "Adaptives Schruppen": "ადაპტიური უხეში დამუშავება",
+ "Radius der Ein- und Ausfahrbögen": "შესვლისა და გამოსვლის რკალების რადიუსი",
+ "Schnitttiefe": "ჭრის სიღრმე",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "ყოველი ჭრა რკალზე შედის მასალაში და ასევე გამოდის; მჭრელ კიდეზე დატვირთვა რბილად იზრდება და მცირდება. „ორივე მიმართულება“ მონაცვლეობით ჭრის ვაზნისკენ და ვაზნიდან მოშორებით – მხოლოდ მრგვალი მჭრელი ფირფიტებისთვის.",
+ "Rückzugsabstand": "უკან დახევის მანძილი",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "ადაპტიური უხეში დამუშავება გამოიტანება ტრაექტორიად"
+}

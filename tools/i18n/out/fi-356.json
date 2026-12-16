@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "Järjestä alueen mukaan",
+ "Schnitte an Begrenzungen": "Lastut rajoilla",
+ "Längsschnitte": "Pituussuuntaiset lastut",
+ "Adaptives Schruppen": "Adaptiivinen karkeatyöstö",
+ "Radius der Ein- und Ausfahrbögen": "Sisään- ja ulosajokaarten säde",
+ "Schnitttiefe": "Leikkaussyvyys",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "Jokainen lastu vierii kaarta pitkin materiaaliin ja siitä pois; särmän kuormitus kasvaa ja pienenee pehmeästi. ”Molemmat suunnat” leikkaa vuorotellen istukkaa kohti ja istukasta poispäin – vain pyöreille teräpaloille.",
+ "Rückzugsabstand": "Peruutusetäisyys",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "Adaptiivinen karkeatyöstö tulostetaan ratana"
+}

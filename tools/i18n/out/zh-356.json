@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "按区域排序",
+ "Schnitte an Begrenzungen": "边界切削",
+ "Längsschnitte": "纵向切削",
+ "Adaptives Schruppen": "自适应粗加工",
+ "Radius der Ein- und Ausfahrbögen": "切入和切出圆弧半径",
+ "Schnitttiefe": "切削深度",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "每次切削都沿圆弧滚入材料再滚出；切削刃上的载荷平缓地上升和下降。“双向”交替朝向卡盘和背离卡盘切削 – 仅适用于圆刀片。",
+ "Rückzugsabstand": "回退距离",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "自适应粗加工以刀具路径输出"
+}

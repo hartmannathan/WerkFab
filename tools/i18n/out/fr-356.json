@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "Trier par zone",
+ "Schnitte an Begrenzungen": "Passes aux limites",
+ "Längsschnitte": "Passes longitudinales",
+ "Adaptives Schruppen": "Ébauche adaptative",
+ "Radius der Ein- und Ausfahrbögen": "Rayon des arcs d’entrée et de sortie",
+ "Schnitttiefe": "Profondeur de passe",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "Chaque passe entre dans la matière en roulant sur un arc et en ressort de même ; la charge sur l’arête de coupe monte et descend en douceur. « Les deux sens » coupe alternativement vers le mandrin et en s’en éloignant – uniquement pour les plaquettes rondes.",
+ "Rückzugsabstand": "Distance de recul",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "L’ébauche adaptative est sortie sous forme de trajectoire"
+}

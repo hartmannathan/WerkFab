@@ -1362,10 +1362,11 @@ function smoothLoops(loops, op) {
 // walls, and whatever of the part stands higher than the face, keep their distance R. allowed: where the cutter
 // centre may be without that. Returns the wider area (wide) and the stock beside the open edges that is cut with it.
 function faceOpenZone(g, t, R, allowed, sb) {
-  const fo = g.sk?.camFaceOpen, lines = [], walls = [], keeps = [];
+  const fo = g.sk?.camFaceOpen, lines = [], walls = [], keeps = [], faces = [];
   if (fo) for (const i of g.items) {
     const f = fo[i.e.id];
     if (!f) continue;
+    faces.push(toC(i.poly));
     lines.push(...f.lines.map(l => l.map(g.X.tr)));
     walls.push(...(f.walls || []).map(l => l.map(g.X.tr)));
     keeps.push(...(f.keep || []).filter(q => q.length > 2).map(q => q.map(g.X.tr)));
@@ -1374,12 +1375,31 @@ function faceOpenZone(g, t, R, allowed, sb) {
   const band = (pts, d, round) => { const L = CL(), co = new L.ClipperOffset(2, 0.01 * S), out = new L.Paths(); co.AddPath(toC(pts), L.JoinType.jtRound, round ? L.EndType.etOpenRound : L.EndType.etOpenButt); co.Execute(out, d * S); return out; };
   const over = t.dia * 1.5 + 1, un = a => clip(a, null, 'ctUnion');
   const keepC = unionEvenOdd(keeps.map(toC));
-  let wide = un([...allowed, ...clip(un(lines.flatMap(l => band(l, over))), offsetPaths(sb, t.dia / 2 + 1), 'ctIntersection')]);
+  // only the side of an open edge that faces away from the face counts: a band round the edge would reach across a
+  // narrow face and its wall into whatever lies behind (a bore, a lower floor) and clear that as well
+  const faceC = unionEvenOdd(faces), thin = un(walls.flatMap(l => band(l, 0.01, true)));
+  const probes = [];
+  for (const l of lines) for (let k = 0; k + 1 < l.length; k++) {
+    const a = l[k], b = l[k + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (d < 1e-6) continue;
+    const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], nx = -(b[1] - a[1]) / d * 0.05, ny = (b[0] - a[0]) / d * 0.05;
+    for (const q of [[m[0] + nx, m[1] + ny], [m[0] - nx, m[1] - ny]]) if (!faceC.some(p => pointInPoly(q, fromC(p)))) probes.push(q);
+  }
+  const outside = d => {
+    let z = clip(un(lines.flatMap(l => band(l, d))), faceC, 'ctDifference');
+    if (thin.length) z = clip(z, thin, 'ctDifference');
+    // (pieces of one outline with their openings: a piece counts when a point just outside an open edge lies in it)
+    const outer = z.filter(p => CL().Clipper.Orientation(p)), holes = z.filter(p => !CL().Clipper.Orientation(p));
+    const good = outer.filter(p => { const pl = fromC(p); return probes.some(q => pointInPoly(q, pl)); });
+    return good.length ? clip(good, holes.map(h => h.slice().reverse()), 'ctDifference') : [];
+  };
+  const inner = clip(un(lines.flatMap(l => band(l, R + 0.01))), faceC, 'ctIntersection');
+  let wide = un([...allowed, ...inner, ...clip(outside(over), offsetPaths(sb, t.dia / 2 + 1), 'ctIntersection')]);
   const wallC = un(walls.flatMap(l => band(l, R - 0.002, true)));
   if (wallC.length) wide = clip(wide, wallC, 'ctDifference');
   if (keepC.length) wide = clip(wide, offsetPaths(keepC, R - 0.002), 'ctDifference');
   if (!wide.length) return null;
-  let more = clip(un(lines.flatMap(l => band(l, t.dia * 2 + 1))), sb, 'ctIntersection');
+  let more = clip(outside(t.dia * 2 + 1), sb, 'ctIntersection');
   if (keepC.length) more = clip(more, keepC, 'ctDifference');
   return { wide, more };
 }
@@ -2765,8 +2785,21 @@ function genSlot(op, t, P, h, project) {
       const seq = lv.length % 2 ? line.slice().reverse() : line;
       for (const q of seq.slice(1)) P.feed(q[0], q[1], h.bottom, t.finishFeed ?? t.feed);
     }
+    // "Rückzugsabstand": before lifting off, the tool goes back along the centre line by this length, so it
+    // does not lift off where it stood against the end of the slot
+    const wide = e.type === 'slot' && +e.w > t.dia + 0.01;
+    if (+op.slotBackoff > 0 && !wide && lv.length) {
+      const passes = lv.length + (op.repeatFinish ? 1 : 0);
+      const back = (passes % 2 ? line : line.slice().reverse()).slice().reverse();
+      let left = +op.slotBackoff;
+      for (let i = 1; i < back.length && left > 1e-9; i++) {
+        const a = back[i - 1], b = back[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = Math.min(1, left / (L || 1));
+        P.feed(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, h.bottom, t.feed);
+        left -= L;
+      }
+    }
     // wider slot: finish the walls with one loop on size at the bottom
-    if (e.type === 'slot' && +e.w > t.dia + 0.01) {
+    if (wide) {
       const poly = ensureCCW(entityPolys(e)[0].map(X.tr));
       for (const loop of offsetPaths([toC(poly)], -(t.dia / 2 + (+op.stockToLeave || 0))).map(fromC)) {
         const l = rotateNearest(loop, P.p);
@@ -3653,7 +3686,13 @@ function genFlat3d(op, t, P, h, stock, ctx) {
         region = offsetPaths(region, -so);
       }
     };
-    if (!op.flatOpen) rings(flatRegion());
+    // "Schlichtdurchgang": the rings keep a finishing allowance off the outline, which is taken with one pass at the end
+    const finAl = op.flatFinish ? (+op.flatFinishStock > 0 ? +op.flatFinishStock : Math.min(so * 0.5, 0.5)) : 0;
+    if (!op.flatOpen && finAl) {
+      const R0 = flatRegion();
+      rings(offsetPaths(R0, -finAl));
+      for (const path of R0.map(fromC)) if (path.length > 2) runs.push(...dropRuns(densify(path, step, true), hm, t, stl, h.bottom, flat));
+    } else if (!op.flatOpen) rings(flatRegion());
     else {
       // "Offene Taschen optimieren": a flat area that has a wall on one side and is open on another gets passes
       // that follow the wall, each further away by the stepover; every pass runs out over the open edges and the
@@ -4235,6 +4274,18 @@ function genGeodesic3d(op, t, P, h, stock, ctx, project) {
   }
   let maxD = 0;
   for (const v of D) if (v < Infinity && v > maxD) maxD = v;
+  // "Spitzen an Schnittpunkten entfernen": where passes coming from two sides meet, a ridge is left between the
+  // last two of them – one more pass runs along every such line (the cells no neighbour across lies further away)
+  let ridge = null;
+  if (op.geoRidges) {
+    ridge = new Uint8Array(nx * ny);
+    const lim = res * 0.25, fin = q => D[q] < Infinity;
+    for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
+      const k = j * nx + i, d = D[k];
+      if (!(d < Infinity) || d < so * 0.75) continue;
+      for (const [a, b] of [[k - 1, k + 1], [k - nx, k + nx], [k - nx - 1, k + nx + 1], [k - nx + 1, k + nx - 1]]) if (fin(a) && fin(b) && d > D[a] + lim && d > D[b] + lim) { ridge[k] = 1; break; }
+    }
+  }
   // "Querzustellungsrichtung umkehren": the passes are counted from the far side towards the guide curve
   if (op.geoReverse) for (let k = 0; k < D.length; k++) if (D[k] < Infinity) D[k] = maxD - D[k];
   // "Anzahl der Bahnen begrenzen": only so many passes, counted from the guide curve (or the outline)
@@ -4260,8 +4311,10 @@ function genGeodesic3d(op, t, P, h, stock, ctx, project) {
       if (cut.length === 2) segsByL[m].push(cut); else if (cut.length === 4) segsByL[m].push([cut[0], cut[1]], [cut[2], cut[3]]);
     }
   }
-  const runs = [], levelEnd = [];
-  for (const segs of segsByL) {
+  const minR = +op.minCutRadius > 0 ? +op.minCutRadius : 0;
+  // the crossing segments of one level joined to lines
+  const chain = segs => {
+    const lines = [];
     const kk = p => `${Math.round(p[0] * 1e4)},${Math.round(p[1] * 1e4)}`, ends = new Map();
     segs.forEach((sg, i) => { for (const p of sg) { const key = kk(p); let l = ends.get(key); if (!l) ends.set(key, (l = [])); l.push(i); } });
     const used = new Uint8Array(segs.length);
@@ -4281,15 +4334,81 @@ function genGeodesic3d(op, t, P, h, stock, ctx, project) {
           (back ? bwd : fwd).push(other);
         }
       }
-      const line = bwd.reverse().concat(fwd);
-      if (polyLen(line) > res * 2) runs.push(...dropRuns(densify(line, step), hm, t, stl, h.bottom, inside));
+      let line = bwd.reverse().concat(fwd);
+      // "Minimaler Schneidradius": closed passes do not turn tighter than this (corners rounded both ways)
+      if (minR > 0 && line.length > 3 && Math.hypot(line[0][0] - line[line.length - 1][0], line[0][1] - line[line.length - 1][1]) < 1e-3) {
+        const o = offsetPaths(offsetPaths(offsetPaths([toC(line.slice(0, -1))], -minR), 2 * minR), -minR).map(fromC).filter(l => l.length > 2);
+        for (const l of o) lines.push([...l, l[0]]);
+        continue;
+      }
+      if (polyLen(line) > res * 2) lines.push(line);
     }
+    return lines;
+  };
+  const drop = pts => dropRuns(pts, hm, t, stl, h.bottom, inside);
+  const linesByL = segsByL.map(chain);
+  const runs = [], levelEnd = [];
+  if (op.geoSpiral) {
+    // "Spirale": closed passes that lie one stepover apart are joined to one path – during each turn the tool
+    // moves over to the next pass, so it never stops to step over. Open passes stay as they are.
+    const isRing = l => l.length > 3 && Math.hypot(l[0][0] - l[l.length - 1][0], l[0][1] - l[l.length - 1][1]) < 1e-3;
+    const lv = linesByL.map(ls => ls.map(l => (isRing(l) ? { pts: densify(l, step).slice(0, -1), child: false } : { open: l })));
+    const near = (pts, q) => { let b = 0, bd = Infinity; for (let i = 0; i < pts.length; i++) { const d = (pts[i][0] - q[0]) ** 2 + (pts[i][1] - q[1]) ** 2; if (d < bd) { bd = d; b = i; } } return b; };
+    const reach = (so * 2.5 + step) ** 2;
+    for (let k = 0; k < lv.length; k++) for (const first of lv[k]) {
+      if (first.open) { runs.push(...drop(densify(first.open, step))); continue; }
+      if (first.child) continue;
+      const rings = [first];
+      for (let q = k + 1; q < lv.length; q++) {
+        const prev = rings[rings.length - 1].pts;
+        const next = lv[q].find(r => r.pts && !r.child && (() => { const j = near(prev, r.pts[0]); return (prev[j][0] - r.pts[0][0]) ** 2 + (prev[j][1] - r.pts[0][1]) ** 2 <= reach; })());
+        if (!next) break;
+        next.child = true; rings.push(next);
+      }
+      let start = 0, path = [], whole = true;
+      const loop = (pts, s0) => { for (let i = 0; i <= pts.length; i++) path.push(pts[(s0 + i) % pts.length]); };
+      const emit = () => { if (path.length > 1) runs.push(...drop(path)); path = []; };
+      loop(rings[0].pts, 0);
+      for (let c = 0; c + 1 < rings.length; c++) {
+        const R0 = rings[c].pts, R1 = rings[c + 1].pts, m = R0.length;
+        let j = 0, close = false;
+        for (let i = 1; i <= m; i++) {
+          const p = R0[(start + i) % m], u = i / m;
+          j = near(R1, p);
+          close = (R1[j][0] - p[0]) ** 2 + (R1[j][1] - p[1]) ** 2 <= reach;
+          path.push(close ? [p[0] + (R1[j][0] - p[0]) * u, p[1] + (R1[j][1] - p[1]) * u] : p);
+        }
+        if (close) { start = j; whole = false; }
+        else { emit(); loop(R1, 0); start = 0; whole = true; }
+      }
+      if (rings.length > 1 && !whole) loop(rings[rings.length - 1].pts, start);
+      emit();
+    }
+  } else for (const lines of linesByL) {
+    for (const line of lines) runs.push(...drop(densify(line, step)));
     levelEnd.push(runs.length);
   }
-  if (!runs.length) throw new Error('Keine Bahnen – Bahnabstand oder Bereich prüfen');
-  // reversed: pass by pass from the far side (the order of the levels is kept, nearest first within a level)
-  const ordered = op.geoReverse ? levelEnd.flatMap((e, m) => nearestOrder(runs.slice(m ? levelEnd[m - 1] : 0, e), r => r[0])) : nearestOrder(runs, r => r[0]);
-  emitRuns(P, ordered, t, hm, stl, h.bottom, so * 2);
+  // "Schnitte an Begrenzungen": one more pass along the edge of the machining area, where the passes end
+  const edge = [];
+  if (op.geoBoundary) {
+    const segs = [], fin = k => (D[k] < Infinity ? 1 : 0);
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const k = j * nx + i, w = [fin(k), fin(k + 1), fin(k + 1 + nx), fin(k + nx)], n = w[0] + w[1] + w[2] + w[3];
+      if (n === 0 || n === 4) continue;
+      const cut = [];
+      for (let e = 0; e < 4; e++) if (w[e] !== w[(e + 1) % 4]) { const p = C[e], q = C[(e + 1) % 4]; cut.push([hm.minX + (i + (p[0] + q[0]) / 2) * res, hm.minY + (j + (p[1] + q[1]) / 2) * res]); }
+      if (cut.length === 2) segs.push(cut); else if (cut.length === 4) segs.push([cut[0], cut[1]], [cut[2], cut[3]]);
+    }
+    // half a cell inside the edge: the points are pulled onto the nearest cell that belongs to the area
+    for (const line of chain(segs)) edge.push(...dropRuns(densify(line, step), hm, t, stl, h.bottom, () => true));
+  }
+  if (ridge) for (const l of maskLines(hm, ridge)) if (polyLen(l) > so) edge.push(...dropRuns(densify(l, step), hm, t, stl, h.bottom, () => true));
+  if (!runs.length && !edge.length) throw new Error('Keine Bahnen – Bahnabstand oder Bereich prüfen');
+  // level by level (reversed stepover direction, or "Nach Bereich sortieren" off): the order of the levels is
+  // kept, nearest first within a level. Else one area after the other, always the nearest pass next.
+  const byLevel = !op.geoSpiral && (op.geoReverse || op.geoByArea === false);
+  const ordered = op.geoSpiral ? runs : byLevel ? levelEnd.flatMap((e, m) => nearestOrder(runs.slice(m ? levelEnd[m - 1] : 0, e), r => r[0])) : nearestOrder(runs, r => r[0]);
+  emitRuns(P, [...ordered, ...nearestOrder(edge, r => r[0])], t, hm, stl, h.bottom, so * 2);
 }
 
 // ---------- driver ----------

@@ -166,3 +166,32 @@ for (const cycles of [false, true]) {
     ok(`${name}: keine ungültigen Werte oder offenen Platzhalter`, !bad, bad ? `„${bad[0]}“ in Zeile ${res.code.slice(0, bad.index).split('\n').length}` : '');
   }
 }
+{
+  // adaptive roughing: the same material as the straight cuts, entered and left on arcs, both ways along Z
+  const { p, st, bodies } = turnCase(false);
+  const run = (extra, type = 'trough') => {
+    const q = JSON.parse(JSON.stringify(p)), o = q.cam.ops.find(x => x.type === type);
+    Object.assign(o, extra);
+    const r = cam.generateSetup(q, bodies, q.cam.setups.find(x => x.id === st.id) || st, null, null).results.get(o.id);
+    const m = r?.moves || [], low = new Map();
+    let fwd = 0, back = 0;
+    for (let i = 1; i < m.length; i++) {
+      if (m[i].t === 'r') continue;
+      const a = m[i - 1], b = m[i], n = Math.max(1, Math.ceil(Math.abs(b.z - a.z) / 0.25));
+      if (Math.abs(b.x - a.x) < 1e-6) { if (b.z < a.z - 1e-6) fwd += a.z - b.z; else if (b.z > a.z + 1e-6) back += b.z - a.z; }
+      for (let k = 0; k <= n; k++) { const z = a.z + ((b.z - a.z) * k) / n, x = a.x + ((b.x - a.x) * k) / n, key = Math.round(z * 2); if (!(low.get(key) <= x)) low.set(key, x); }
+    }
+    return { r, low, fwd, back, sample: m[1] };
+  };
+  const plain = run({}), ad = run({ roughStyle: 'adaptive' }), one = run({ roughStyle: 'adaptive', adaptiveBoth: false });
+  // limit: the finished contour (the finishing pass of the same part); with one direction also the straight cuts
+  const fin = run({ stockToLeave: 0 }, 'tfinish');
+  let gouge = 0, deeper = 0, leftMax = 0, n = 0;
+  for (const [k, x] of plain.low) { const y = ad.low.get(k), y1 = one.low.get(k), fz = fin.low.get(k); if (y == null) continue; n++; if (fz != null) gouge = Math.max(gouge, fz - y, fz - (y1 ?? y)); if (y1 != null) deeper = Math.max(deeper, x - y1); leftMax = Math.max(leftMax, y - x); }
+  ok('Adaptives Schruppen (Drehen): Bahn ohne Fehler', !ad.r?.error && ad.r?.moves?.length > 10 && n > 20, ad.r?.error || `${ad.r?.moves?.length} Bewegungen`);
+  ok('… schneidet nirgends unter die Fertigkontur', gouge < 0.02 && fin.low.size > 20, `${gouge.toFixed(3)} mm`);
+  ok('… eine Richtung: nirgends tiefer als die Längsschnitte (± Raster)', deeper < 0.2, `${deeper.toFixed(3)} mm`);
+  ok('… lässt höchstens eine Schnitttiefe mehr stehen', leftMax < 1.6, `${leftMax.toFixed(2)} mm`);
+  ok('… beide Richtungen: Schnitte zum Futter hin und zurück', ad.back > ad.fwd * 0.3 && plain.back < plain.fwd * 0.05, `hin ${ad.fwd.toFixed(0)}, zurück ${ad.back.toFixed(0)} mm (Längsschnitte: ${plain.fwd.toFixed(0)} / ${plain.back.toFixed(0)})`);
+  ok('… eine Richtung: nur zum Futter hin', !one.r?.error && one.back < one.fwd * 0.05, one.r?.error || `hin ${one.fwd.toFixed(0)}, zurück ${one.back.toFixed(0)} mm`);
+}

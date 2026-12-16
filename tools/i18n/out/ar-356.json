@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "الترتيب حسب المنطقة",
+ "Schnitte an Begrenzungen": "قطعات عند الحدود",
+ "Längsschnitte": "قطعات طولية",
+ "Adaptives Schruppen": "تخشين تكيفي",
+ "Radius der Ein- und Ausfahrbögen": "نصف قطر أقواس الدخول والخروج",
+ "Schnitttiefe": "عمق القطع",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "كل قطعة تدخل إلى المادة على قوس وتخرج منها كذلك؛ فيرتفع الحمل على حافة القطع وينخفض بسلاسة. «الاتجاهان» يقطع بالتناوب نحو الظرف وبعيدًا عنه – للقم المستديرة فقط.",
+ "Rückzugsabstand": "مسافة التراجع",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "يُخرَج التخشين التكيفي كمسار أداة"
+}

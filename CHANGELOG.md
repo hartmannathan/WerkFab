@@ -1,5 +1,14 @@
 # Änderungen
 
+## v1.0.0-rc.67 – 2026-12-16
+
+### Fertigung
+- **Drehen, adaptives Schruppen**: Längsschruppen hat die Strategie „Adaptives Schruppen“ – jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus, mit „Beide Richtungen“ abwechselnd zum Futter hin und zurück (für runde Schneidplatten). In einer Richtung taucht das Werkzeug nur so steil ein, wie es die Schneide zulässt. Der Bogenradius ist einstellbar; ausgegeben wird die Bahn, kein Steuerungszyklus.
+- **Geodätische Linie**: „Spirale“ (geschlossene Bahnen werden zu einer durchgehenden Bahn verbunden, ohne Abheben zwischen den Bahnen), „Nach Bereich sortieren“ (aus: Bahn für Bahn nach Abstand von der Leitkurve) und „Schnitte an Begrenzungen“ (eine zusätzliche Bahn am Rand des Bearbeitungsbereichs), „Spitzen an Schnittpunkten entfernen“ (eine Bahn entlang der Grate, an denen Bahnen von zwei Seiten zusammentreffen) und „Minimaler Schneidradius“ für geschlossene Bahnen.
+- **Flach, Art „Versatz“**: „Schlichtdurchgang“ – die Ringe halten eine Schlichtzugabe vom Umriss, der Umriss wird am Ende in einem Durchgang gefräst.
+- **Nut**: „Rückzugsabstand“ – vor dem Abheben fährt das Werkzeug auf der Mittellinie um dieses Maß zurück und hebt nicht am Nutende ab.
+- **2D-Adaptiv und 2D-Tasche, gewählte Fläche mit offenen Kanten**: Der Fräser läuft nur noch auf der freien Seite über die offene Kante hinaus. Bei einer schmalen Fläche (schmaler als der Fräser, etwa eine Abflachung an einem Rundteil) griff der Auslaufbereich über die Wand hinweg, und dahinter wurde bis in eine Bohrung in der Mitte gefräst.
+
 ## v1.0.0-rc.66 – 2026-12-15
 
 ### NC-Programm und Postprozessor

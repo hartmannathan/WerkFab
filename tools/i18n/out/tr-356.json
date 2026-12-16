@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "Bölgeye göre sırala",
+ "Schnitte an Begrenzungen": "Sınırlarda kesimler",
+ "Längsschnitte": "Boyuna kesimler",
+ "Adaptives Schruppen": "Uyarlanabilir kaba işleme",
+ "Radius der Ein- und Ausfahrbögen": "Giriş ve çıkış yaylarının yarıçapı",
+ "Schnitttiefe": "Kesme derinliği",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "Her kesim malzemeye bir yay üzerinde yuvarlanarak girer ve aynı şekilde çıkar; kesici kenardaki yük yumuşakça artar ve azalır. “Her iki yön” sırayla aynaya doğru ve aynadan uzağa keser – yalnızca yuvarlak kesici uçlar için.",
+ "Rückzugsabstand": "Geri çekilme mesafesi",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "Uyarlanabilir kaba işleme takım yolu olarak çıkarılır"
+}

@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "Sortuj według obszaru",
+ "Schnitte an Begrenzungen": "Przejścia na granicach",
+ "Längsschnitte": "Przejścia wzdłużne",
+ "Adaptives Schruppen": "Obróbka zgrubna adaptacyjna",
+ "Radius der Ein- und Ausfahrbögen": "Promień łuków wejścia i wyjścia",
+ "Schnitttiefe": "Głębokość skrawania",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "Każde przejście wtacza się w materiał po łuku i tak samo z niego wychodzi; obciążenie krawędzi skrawającej łagodnie rośnie i maleje. „Oba kierunki” skrawa na przemian w stronę uchwytu i od uchwytu – tylko dla płytek okrągłych.",
+ "Rückzugsabstand": "Odległość wycofania",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "Obróbka zgrubna adaptacyjna jest wyprowadzana jako ścieżka"
+}

@@ -73,3 +73,18 @@ const span = pts => ({ x0: Math.min(...pts.map(q => q[0])), x1: Math.max(...pts.
   const plain = run(undefined, { type: 'pocket', stepover: 0.5 }), sp = plain.pts.length ? span(plain.pts) : null;
   ok('2D-Tasche ohne offene Kanten: unverändert im Umriss', !plain.r?.error && sp && sp.x1 <= 120 - R + 0.02 && sp.y1 <= 80 - R + 0.02, plain.r?.error || JSON.stringify(sp));
 }
+{
+  // a narrow face (4 mm, narrower than the cutter) at the edge of the plate, a wall on its inner side and nothing
+  // known behind that wall (a bore, a lower floor): the cutter runs out over the open edge only and never gets
+  // behind the wall
+  const N = [[100, 76], [120, 76], [120, 80], [100, 80]];
+  const p = testProject();
+  p.features.push({ id: 'skFace', type: 'sketch', name: 'Konturauswahl', plane: p.features.find(f => f.id === 'skPocket').plane, entities: [{ id: 'f0', type: 'poly', closed: true, pts: N }], camFaceOpen: { f0: { lines: [[[120, 80], [100, 80]]], walls: [[[100, 80], [100, 76], [120, 76], [120, 80]]], keep: [] } } });
+  for (const type of ['adaptive', 'pocket']) {
+    p.cam.ops = [{ id: 'o1', name: 'schmal', setup: 'S1', enabled: true, type, tool: 'T1', sketch: 'skFace', entities: ['f0'], stockToLeave: 0.3, stepdown: 6, stepover: 0.3 }];
+    const g = cam.generateSetup(p, bodies, p.cam.setups[0], null, null), r = g.results.get('o1');
+    const pts = (r?.moves || []).filter(m => m.t === 'f' && Number.isFinite(m.x) && m.z < 16.9);
+    const yMin = pts.length ? Math.min(...pts.map(m => m.y)) : 0;
+    ok(`Schmale Fläche (${type}): nichts hinter der Wand`, !r?.error && pts.length > 3 && yMin >= 76 + 3.3 - 0.02, r?.error || `${pts.length} Punkte, y ab ${yMin.toFixed(2)}`);
+  }
+}

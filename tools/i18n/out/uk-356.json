@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "Упорядкувати за областю",
+ "Schnitte an Begrenzungen": "Проходи вздовж меж",
+ "Längsschnitte": "Поздовжні проходи",
+ "Adaptives Schruppen": "Адаптивна чорнова обробка",
+ "Radius der Ein- und Ausfahrbögen": "Радіус дуг підведення та відведення",
+ "Schnitttiefe": "Глибина різання",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "Кожен прохід входить у матеріал по дузі й так само виходить; навантаження на різальну кромку плавно зростає і спадає. «Обидва напрямки» ріже почергово до патрона і від патрона – лише для круглих пластин.",
+ "Rückzugsabstand": "Відстань відходу",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "Адаптивна чорнова обробка виводиться як траєкторія"
+}

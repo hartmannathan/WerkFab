@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "Ordenar por área",
+ "Schnitte an Begrenzungen": "Pasadas nos límites",
+ "Längsschnitte": "Pasadas lonxitudinais",
+ "Adaptives Schruppen": "Desbaste adaptativo",
+ "Radius der Ein- und Ausfahrbögen": "Raio dos arcos de entrada e saída",
+ "Schnitttiefe": "Profundidade de corte",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "Cada pasada entra no material rodando sobre un arco e sae do mesmo xeito; a carga sobre o fío sobe e baixa suavemente. «Ambos sentidos» corta alternativamente cara ao prato e afastándose del – só para plaquiñas redondas.",
+ "Rückzugsabstand": "Distancia de retroceso",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "O desbaste adaptativo emítese como traxectoria"
+}

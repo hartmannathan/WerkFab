@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "Order by area",
+ "Schnitte an Begrenzungen": "Boundary cuts",
+ "Längsschnitte": "Straight cuts",
+ "Adaptives Schruppen": "Adaptive roughing",
+ "Radius der Ein- und Ausfahrbögen": "Radius of the lead-in and lead-out arcs",
+ "Schnitttiefe": "Depth of cut",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "Every cut rolls into the material on an arc and out again; the load on the cutting edge rises and falls gently. “Both ways” cuts alternately towards the chuck and away from it – only for round inserts.",
+ "Rückzugsabstand": "Backoff distance",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "Adaptive roughing is output as a toolpath"
+}

@@ -1,0 +1,11 @@
+{
+ "Nach Bereich sortieren": "Seřadit podle oblasti",
+ "Schnitte an Begrenzungen": "Řezy na hranicích",
+ "Längsschnitte": "Podélné řezy",
+ "Adaptives Schruppen": "Adaptivní hrubování",
+ "Radius der Ein- und Ausfahrbögen": "Poloměr nájezdových a výjezdových oblouků",
+ "Schnitttiefe": "Hloubka řezu",
+ "Jeder Schnitt rollt auf einem Bogen in das Material und wieder heraus; die Belastung der Schneide steigt und fällt sanft. „Beide Richtungen“ schneidet abwechselnd zum Futter hin und vom Futter weg – nur für runde Schneidplatten.": "Každý řez najíždí do materiálu po oblouku a stejně z něj vyjíždí; zatížení břitu plynule roste a klesá. „Oba směry“ řeže střídavě ke sklíčidlu a od sklíčidla – jen pro kruhové břitové destičky.",
+ "Rückzugsabstand": "Vzdálenost odjetí",
+ "Adaptives Schruppen wird als Bahn ausgegeben": "Adaptivní hrubování se vypisuje jako dráha"
+}

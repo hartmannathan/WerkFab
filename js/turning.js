@@ -254,7 +254,56 @@ function genTurnOp(op, t, st, prof, ctx = {}) {
       // trailing edge angle): an undercut is entered on a ramp from the stock surface, not straight in
       const nz = Math.floor((zTop - zEnd) / dz + 1e-9) + 1, left = new Float64Array(nz).fill(st.r);
       const ramp = Math.tan((Math.max(1, (sh.beta ?? 90) - 2) * Math.PI) / 180);
-      for (let r = st.r - ap; r > minR - 1e-6; r -= ap) {
+      // "Adaptives Schruppen": every pass rolls into the cut on an arc and rolls out of it again, the passes run
+      // alternately towards the chuck and away from it ("Beide Richtungen", for round inserts) – the load on the
+      // insert rises and falls gently and the wear spreads over the cutting edge
+      const adaptive = op.roughStyle === 'adaptive';
+      const phi = Math.min(Math.PI / 2, Math.atan(ramp)), both = adaptive && op.adaptiveBoth !== false;
+      let pass = 0;
+      for (let r = st.r - ap; adaptive && r > minR - 1e-6; r -= ap) {
+        const rl = Math.max(r, minR), iv = [];
+        for (let j = 0, a = -1; j <= nz; j++) {
+          const free = j < nz && need(zTop - j * dz) < rl - 1e-6;
+          if (free && a < 0) a = j;
+          if (!free && a >= 0) { if (j - 1 > a) iv.push([a, j - 1]); a = -1; }
+        }
+        for (const [ja, jb] of iv) {
+          const zA = zTop - ja * dz, zB = zTop - jb * dz, len = zA - zB;
+          const R = Math.min(+op.adaptiveRadius > 0 ? +op.adaptiveRadius : ap, (len * 0.45) / Math.max(0.2, Math.sin(phi)));
+          const back = both && pass % 2 === 1; // from the chuck side towards the front
+          const z0 = back ? zB : zA, z1 = back ? zA : zB, dir = back ? 1 : -1; // dir: sign of the cutting move along Z
+          const arc = (zc, sgn, from, to) => { for (let q = 0; q <= 8; q++) { const th = from + ((to - from) * q) / 8; P.feed(rl + R * (1 - Math.cos(th)), zc + sgn * R * Math.sin(th), q === 0 ? t.plunge : t.feed); } };
+          if (!back && ja === 0) {
+            // in the air in front of the part: straight in
+            P.rapid(clearX, z0 + 1); P.rapid(rl + ap + 0.5, z0 + 1); P.feed(rl, z0 + 1, t.plunge);
+          } else {
+            // roll in: the arc ends tangent to the pass, one arc length inside the interval
+            const xs = rl + R * (1 - Math.cos(phi)), xTop = Math.max(xs, left[back ? jb : ja]) + 0.5;
+            // a round insert goes straight down to the arc; any other one only as steeply as its trailing edge
+            // allows – down a ramp that runs into the arc
+            const dzr = both ? 0 : (xTop - xs) / ramp;
+            P.rapid(clearX, z0); P.rapid(xTop, z0);
+            if (dzr + R * Math.sin(phi) > len * 0.95) {
+              // too short for ramp and arc: down the ramp as far as the interval goes, then out
+              P.feed(Math.max(rl, xTop - len * ramp), z1, t.plunge); P.feed(P.p.x + 0.5, z1 - dir * 0.5, t.feed); P.rapid(clearX, P.p.z);
+              for (let j = ja; j <= jb; j++) left[j] = Math.min(left[j], Math.max(rl, xTop - Math.abs(z0 - (zTop - j * dz)) * ramp));
+              pass++;
+              continue;
+            }
+            P.feed(xs, z0 + dir * dzr, t.plunge);
+            arc(z0 + dir * (dzr + R * Math.sin(phi)), -dir, phi, 0);
+            // round inserts cut both ways: back to the start of the interval, so no corner is left there
+            if (both) P.feed(rl, z0, t.feed);
+          }
+          P.feed(rl, z1, t.feed);
+          if (back && ja === 0) { P.feed(rl, z1 + 1, t.feed); P.rapid(clearX, z1 + 1); }
+          else { arc(z1, -dir, 0, Math.PI / 2); P.rapid(clearX, P.p.z); } // roll out backwards over the cut surface
+          for (let j = ja; j <= jb; j++) left[j] = Math.min(left[j], rl);
+          pass++;
+        }
+        if (rl <= minR + 1e-6) break;
+      }
+      for (let r = st.r - ap; !adaptive && r > minR - 1e-6; r -= ap) {
         const rl = Math.max(r, minR);
         // cut every z interval (top -> chuck) where the finished contour lies below this radius
         let inCut = false, rp = null;
@@ -287,7 +336,8 @@ function genTurnOp(op, t, st, prof, ctx = {}) {
       }
       // the same roughing as the control's cycle (Okuma LAP G85, Fanuc G71 type I): the finished contour
       // (nose compensated) from the face to the chuck side; only for contours that rise steadily
-      if (sh.side !== 'out') ctx.cycleWhy = 'Nur für Außen-Drehmeißel';
+      if (adaptive) ctx.cycleWhy = 'Adaptives Schruppen wird als Bahn ausgegeben';
+      else if (sh.side !== 'out') ctx.cycleWhy = 'Nur für Außen-Drehmeißel';
       else {
         // the finished contour (the allowance goes to the control as U), from the (faced) front face on: in
         // front of it there is nothing for the cycle to cut. A finishing cycle (G70 / G87) follows it as it is.
